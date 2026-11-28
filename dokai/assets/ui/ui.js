@@ -1,7 +1,7 @@
 /* ==========================================================================
-   ui.js — 共通UIデザインシステム補助スクリプト（プログレッシブ・エンハンスメント）
+   ui.js — HANZI ATELIER / 現代語学書スタジオ UI エンジン (v2026-11-28b)
    再生（assets/js/player.js）・採点（assets/js/quiz.js）のロジックには一切触れず、
-   全1,315ページに一貫した東アジア語学書エディトリアルUIを適用する。
+   全1,315ページを「墨色サイドレール＋和紙ステージ＋ハードカバー装丁」のスタジオUIへ昇華する。
    編集後は `python3 tools/sync_assets.py` で dokai 側へ同期。
    ========================================================================== */
 (function () {
@@ -52,7 +52,7 @@
   var lessonFullTitle = (lessonNum && TITLES[lessonNum]) ? TITLES[lessonNum] : (lessonNum ? '第' + lessonNum + '課' : '');
   var lessonZhTitle = lessonFullTitle.replace(/^第\s*\S+?課\s*/, '');
 
-  /* ---- 学習履歴・進捗集計（localStorage） ---- */
+  /* ---- 進捗集計（localStorage） ---- */
   function progress() {
     try { return JSON.parse(localStorage.getItem('kd-progress')) || {}; } catch (e) { return {}; }
   }
@@ -68,7 +68,6 @@
     return decodeURIComponent(u.pathname).replace(/[^\/]*$/, '');
   }
 
-  /* サイト横断・課別の進捗集計（URL階層に依存しない末尾マッチ） */
   var TOTAL_SITE_Q = { kaiwa: 462, dokai: 392 };
   function calcSiteProgress(targetSite, targetLesson) {
     var all = progress(), done = 0;
@@ -86,11 +85,12 @@
       }
     } else if (!targetLesson) {
       tot = TOTAL_SITE_Q[targetSite] || 0;
+    } else {
+      tot = targetSite === 'dokai' ? 28 : (targetLesson <= 7 ? 35 : 31);
     }
     return { done: tot ? Math.min(done, tot) : done, total: tot };
   }
 
-  /* 最近開いた課を記録（トップポータルの「前回の続き」用） */
   if (SITE && lessonNum >= 1 && lessonNum <= 14) {
     try {
       localStorage.setItem('kd-last', JSON.stringify({
@@ -102,7 +102,7 @@
   }
 
   /* ========================================================================
-     0. トップポータル（index.html）のエンハンス
+     0. ROOT PORTAL (index.html — 非対称モノグラフ＋布装ハードカバー二巻組)
      ======================================================================== */
   if (type === 'portal') {
     var mainEl = d.querySelector('main');
@@ -110,43 +110,75 @@
     var kLink = mainEl && mainEl.querySelector('a[href*="kaiwa/k1.html"]');
     var dLink = mainEl && mainEl.querySelector('a[href*="dokai/d1.html"]');
     if (mainEl && h1El && kLink && dLink) {
-      var head = d.createElement('header');
-      head.className = 'kd-portal-head';
-      var kicker = d.createElement('div');
-      kicker.className = 'kd-portal-kicker';
-      kicker.innerHTML = '<span class="kd-seal-dot" aria-hidden="true">語</span><span>愛知淑徳大学 ・ 中国語学習ポータル</span>';
-      var lead = d.createElement('p');
-      lead.className = 'kd-portal-lead';
-      lead.textContent = '音声つきの本文・新出単語・文法解説から自動採点の練習問題まで、課ごとに体系よく学べます。';
-      head.appendChild(kicker);
-      head.appendChild(h1El);
-      head.appendChild(lead);
+      var kSt = calcSiteProgress('kaiwa', 0);
+      var dSt = calcSiteProgress('dokai', 0);
+      var totalDone = kSt.done + dSt.done;
+      var totalAll = kSt.total + dSt.total;
+      var totalPct = totalAll ? Math.round(100 * totalDone / totalAll) : 0;
 
-      var resumeEl = null;
+      var mono = d.createElement('div');
+      mono.className = 'kd-monograph';
+
+      /* Left Editorial Column */
+      var left = d.createElement('section');
+      left.className = 'kd-mono-left';
+
+      var top = d.createElement('div');
+      top.className = 'kd-mono-top';
+      top.innerHTML =
+        '<div style="display:flex;align-items:center;gap:12px">' +
+          '<span class="kd-hanko" aria-hidden="true">語</span>' +
+          '<div class="kd-mono-univ">AICHI SHUKUTOKU UNIVERSITY<br>CHINESE LANGUAGE ATELIER</div>' +
+        '</div>' +
+        '<div class="kd-mono-tategaki" aria-hidden="true">初級会話・読解 全二十八課</div>';
+
+      var heroBox = d.createElement('div');
+      heroBox.className = 'kd-mono-hero';
+      var lead = d.createElement('p');
+      lead.className = 'kd-mono-lead';
+      lead.textContent = '音声点読つきの会話・読解本文、新出語彙帳、文法解説から全854問のインタラクティブ演習までを一冊の手帖のように統合。';
+      heroBox.appendChild(h1El);
+      heroBox.appendChild(lead);
+
+      var ledger = d.createElement('div');
+      ledger.className = 'kd-ledger';
+      ledger.innerHTML =
+        '<div class="kd-ledger-row">' +
+          '<span class="kd-ledger-lbl">TOTAL MASTERY ・ 総合達成度</span>' +
+          '<span class="kd-ledger-num">' + totalDone + ' <small>/ ' + totalAll + ' 問 (' + totalPct + '%)</small></span>' +
+        '</div>' +
+        '<span class="kd-bar" style="background:var(--surface-subtle);height:6px"><i style="width:' + totalPct + '%;background:var(--ink)"></i></span>';
+
       try {
         var last = JSON.parse(localStorage.getItem('kd-last') || 'null');
         if (last && (last.site === 'kaiwa' || last.site === 'dokai') && last.lesson >= 1 && last.lesson <= 14) {
-          resumeEl = d.createElement('a');
+          var resumeEl = d.createElement('a');
           resumeEl.className = 'kd-resume';
           resumeEl.href = last.site + '/' + last.lesson + 'k/' + last.lesson + 'k.html';
           var sLabel = last.site === 'dokai' ? '中国語読解' : '初級中国語会話';
           resumeEl.innerHTML =
-            '<span class="kd-resume-meta">' +
-              '<span class="kd-resume-tag">前回の続きから学習</span>' +
+            '<span>' +
+              '<span class="kd-resume-tag">CONTINUE ・ 前回の続き</span>' +
               '<span class="kd-resume-title"></span>' +
             '</span>' +
-            '<span class="kd-resume-cta">再開する ›</span>';
+            '<span class="kd-resume-cta">再開 →</span>';
           resumeEl.querySelector('.kd-resume-title').textContent =
             sLabel + '　第' + last.lesson + '課' + (last.zh ? '「' + last.zh + '」' : '');
+          ledger.appendChild(resumeEl);
         }
       } catch (e) { }
 
-      var grid = d.createElement('div');
-      grid.className = 'kd-folio-grid';
+      left.appendChild(top);
+      left.appendChild(heroBox);
+      left.appendChild(ledger);
+
+      /* Right Hardcover Volumes */
+      var vols = d.createElement('div');
+      vols.className = 'kd-volumes';
 
       [
-        { el: kLink, key: 'kaiwa', kanji: '話', badge: 'SPOKEN CHINESE ・ 会話篇', go: '会話の課一覧へ →' },
-        { el: dLink, key: 'dokai', kanji: '読', badge: 'READING & GRAMMAR ・ 読解篇', go: '読解の課一覧へ →' }
+        { el: kLink, key: 'kaiwa', st: kSt, tag: '巻一 ・ SPOKEN DIALOGUE', stamp: '14 LESSONS / 462 Q', glyph: '話' },
+        { el: dLink, key: 'dokai', st: dSt, tag: '巻二 ・ LITERARY READING', stamp: '14 LESSONS / 392 Q', glyph: '読' }
       ].forEach(function (cfg) {
         var a = cfg.el;
         var sp = a.querySelector('span');
@@ -154,153 +186,40 @@
         if (sp) sp.remove();
         var mainTitle = trimTxt(a);
         a.textContent = '';
-        add(a, 'kd-folio');
-        add(a, 'kd-folio--' + cfg.key);
-
-        var st = calcSiteProgress(cfg.key, 0);
-        var pct = st.total ? Math.round(100 * st.done / st.total) : 0;
+        add(a, 'kd-vol');
+        add(a, 'kd-vol--' + cfg.key);
+        var pct = cfg.st.total ? Math.round(100 * cfg.st.done / cfg.st.total) : 0;
 
         a.innerHTML =
-          '<span class="kd-folio-kanji" aria-hidden="true">' + cfg.kanji + '</span>' +
-          '<div>' +
-            '<span class="kd-folio-badge">' + cfg.badge + '</span>' +
-            '<div class="kd-folio-title"></div>' +
-            '<span class="kd-folio-sub"></span>' +
+          '<span class="kd-vol-glyph" aria-hidden="true">' + cfg.glyph + '</span>' +
+          '<div class="kd-vol-top">' +
+            '<span class="kd-vol-tag">' + cfg.tag + '</span>' +
+            '<span class="kd-vol-stamp">' + cfg.stamp + '</span>' +
           '</div>' +
-          '<div class="kd-folio-foot">' +
-            '<span class="kd-folio-prog">' +
-              '<span class="kd-folio-prog-txt">演習達成 ' + st.done + ' / ' + st.total + ' 問（' + pct + '%）</span>' +
-              '<span class="kd-folio-bar"><i style="width:' + pct + '%"></i></span>' +
+          '<div class="kd-vol-mid">' +
+            '<div class="kd-vol-title"></div>' +
+            '<span class="kd-vol-sub"></span>' +
+          '</div>' +
+          '<div class="kd-vol-foot">' +
+            '<span class="kd-vol-meter">' +
+              '<span class="kd-vol-meter-txt">進捗 ' + cfg.st.done + ' / ' + cfg.st.total + ' 問（' + pct + '%）</span>' +
+              '<span class="kd-vol-track"><i style="width:' + pct + '%"></i></span>' +
             '</span>' +
-            '<span class="kd-folio-go">' + cfg.go + '</span>' +
+            '<span class="kd-vol-enter">開く →</span>' +
           '</div>';
-        a.querySelector('.kd-folio-title').textContent = mainTitle;
-        a.querySelector('.kd-folio-sub').textContent = subText;
-        grid.appendChild(a);
+        a.querySelector('.kd-vol-title').textContent = mainTitle;
+        a.querySelector('.kd-vol-sub').textContent = subText;
+        vols.appendChild(a);
       });
 
-      var foot = d.createElement('footer');
-      foot.className = 'kd-portal-foot';
-      foot.textContent = '学習の進捗はお使いのブラウザに自動保存されます。';
-
-      mainEl.insertBefore(head, mainEl.firstChild);
-      if (resumeEl) mainEl.appendChild(resumeEl);
-      mainEl.appendChild(grid);
-      mainEl.appendChild(foot);
+      mono.appendChild(left);
+      mono.appendChild(vols);
+      mainEl.appendChild(mono);
     }
     return;
   }
 
-  /* ========================================================================
-     1. 共通コンテキスト・マストヘッド（パンくず＋セクション切替タブ）
-     ======================================================================== */
-  var courseName = SITE === 'dokai' ? '中国語読解' : '初級中国語会話';
-  var courseShort = SITE === 'dokai' ? '読解' : '会話';
-  var sealChar = SITE === 'dokai' ? '読' : '話';
-
-  function buildTopbar() {
-    if (!SITE) return null;
-    var bar = d.createElement('nav');
-    bar.className = 'kd-topbar';
-    bar.setAttribute('aria-label', 'サイトナビゲーション');
-
-    var crumbs = d.createElement('div');
-    crumbs.className = 'kd-crumbs';
-
-    var dot = d.createElement('span');
-    dot.className = 'kd-seal-dot';
-    dot.setAttribute('aria-hidden', 'true');
-    dot.textContent = sealChar;
-    crumbs.appendChild(dot);
-
-    function appendCrumbLink(label, href) {
-      var a = d.createElement('a');
-      a.href = href;
-      a.textContent = label;
-      crumbs.appendChild(a);
-    }
-    function appendSep() {
-      var s = d.createElement('span');
-      s.className = 'kd-crumb-sep';
-      s.setAttribute('aria-hidden', 'true');
-      s.textContent = '/';
-      crumbs.appendChild(s);
-    }
-    function appendCur(label, zh) {
-      var c = d.createElement('span');
-      c.className = 'kd-crumb-cur';
-      if (zh) c.setAttribute('lang', 'zh-CN');
-      c.textContent = label;
-      crumbs.appendChild(c);
-    }
-
-    bar.appendChild(crumbs);
-
-    if (type === 'index') {
-      appendCrumbLink('トップ', '../index.html');
-      appendSep();
-      appendCur(courseName, false);
-      var sw = d.createElement('a');
-      sw.className = 'kd-switch-link';
-      sw.href = SITE === 'dokai' ? '../kaiwa/k1.html' : '../dokai/d1.html';
-      sw.textContent = (SITE === 'dokai' ? '会話篇へ' : '読解篇へ') + ' ⇄';
-      bar.appendChild(sw);
-    } else if (type === 'hub' && lessonNum) {
-      appendCrumbLink('トップ', '../../index.html');
-      appendSep();
-      appendCrumbLink(courseShort, SITE === 'dokai' ? '../d1.html' : '../k1.html');
-      appendSep();
-      appendCur('第' + lessonNum + '課', false);
-
-      var adj = d.createElement('div');
-      adj.className = 'kd-tabs';
-      if (lessonNum > 1) {
-        var pv = d.createElement('a');
-        pv.href = '../' + (lessonNum - 1) + 'k/' + (lessonNum - 1) + 'k.html';
-        pv.textContent = '‹ 第' + (lessonNum - 1) + '課';
-        adj.appendChild(pv);
-      }
-      if (lessonNum < 14) {
-        var nx = d.createElement('a');
-        nx.href = '../' + (lessonNum + 1) + 'k/' + (lessonNum + 1) + 'k.html';
-        nx.textContent = '第' + (lessonNum + 1) + '課 ›';
-        adj.appendChild(nx);
-      }
-      bar.appendChild(adj);
-    } else if (lessonNum) {
-      /* Depth 5: <site>/<N>k/homework/<site>/<file>.html */
-      appendCrumbLink(courseShort, SITE === 'dokai' ? '../../../d1.html' : '../../../k1.html');
-      appendSep();
-      appendCrumbLink('第' + lessonNum + '課' + (lessonZhTitle ? ' ' + lessonZhTitle : ''), '../../' + lessonNum + 'k.html');
-
-      var activeTab = 'hw';
-      if (type === 'reader' && !isPoem) activeTab = 'reader';
-      else if (type === 'vocab') activeTab = 'vocab';
-      else if (type === 'grammar-list' || type === 'grammar') activeTab = 'grammar';
-
-      var tabs = d.createElement('div');
-      tabs.className = 'kd-tabs';
-      [
-        ['reader', '本文', lessonNum + 'k-h-1.html'],
-        ['vocab', '単語', lessonNum + 'k-t1-1.html'],
-        ['grammar', '文法', lessonNum + 'k-p.html'],
-        ['hw', '宿題', lessonNum + 'k-l.html']
-      ].forEach(function (t) {
-        var a = d.createElement('a');
-        a.href = t[2];
-        a.textContent = t[1];
-        if (t[0] === activeTab) {
-          add(a, 'is-active');
-          a.setAttribute('aria-current', 'page');
-        }
-        tabs.appendChild(a);
-      });
-      bar.appendChild(tabs);
-    }
-    return bar;
-  }
-
-  /* ---- 中国語の行に lang=zh（端末の中国語フォントで表示） ---- */
+  /* ---- 中国語・ピンインの lang 指定とキーボード対応 ---- */
   $all('lable[id$="_ch"], lable[id$="_py"]').forEach(function (el) {
     el.setAttribute('lang', /_py$/.test(el.id) ? 'zh-Latn' : 'zh-CN');
   });
@@ -309,8 +228,6 @@
       td.setAttribute('lang', 'zh-CN');
     }
   });
-
-  /* ---- タップで再生できる行をキーボードでも操作可能に ---- */
   $all('lable[onclick]').forEach(function (el) {
     el.setAttribute('role', 'button');
     el.setAttribute('tabindex', '0');
@@ -319,13 +236,74 @@
     });
   });
 
-  /* ---- 本文・単語の表をカード化＆連携 ---- */
+  /* ========================================================================
+     1. 本文・単語のダークコンソール化（1タップ表示切替ピル）＆整列
+     ======================================================================== */
   if (type === 'reader' || type === 'vocab') {
     var titleTbl = d.getElementById('title');
+    var langSel = d.getElementById('language_1');
+
+    /* ダークコンソール内に 1タップ表示切替セグメントを構築（#language_1 は DOM 保持） */
+    if (titleTbl && langSel) {
+      add(langSel, 'kd-sr-select');
+      $all('td', titleTbl).forEach(function (td) {
+        if (td.querySelector('lable') && !td.querySelector('select,input,a')) add(td, 'kd-hide-label');
+        var aBack = td.querySelector('a');
+        if (aBack && txt(aBack) === '戻る') add(td, 'kd-hide-label');
+      });
+
+      var seg = d.createElement('div');
+      seg.className = 'kd-seg';
+      seg.setAttribute('role', 'group');
+      seg.setAttribute('aria-label', '表示選択');
+      var segBtns = [];
+      var activeMode = (langSel.value || 'chinese').trim() || 'chinese';
+      [
+        ['chinese', '中国語'],
+        ['pinyin', '+ピンイン'],
+        ['japanese', '+日本語'],
+        ['everything', '全部']
+      ].forEach(function (m) {
+        var btn = d.createElement('button');
+        btn.type = 'button';
+        btn.className = 'kd-seg-btn';
+        btn.setAttribute('data-mode', m[0]);
+        btn.textContent = m[1];
+        btn.addEventListener('click', function () {
+          activeMode = m[0];
+          langSel.value = m[0];
+          if (window.setViewItem) window.setViewItem(m[0]);
+          else {
+            try { langSel.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) { }
+          }
+          syncSeg(m[0]);
+        });
+        seg.appendChild(btn);
+        segBtns.push(btn);
+      });
+
+      function syncSeg(ev) {
+        if (typeof ev === 'string' && ev) activeMode = ev;
+        else if (ev && typeof ev.detail === 'string' && ev.detail) activeMode = ev.detail;
+        else if (langSel.value && langSel.value.trim()) activeMode = langSel.value.trim();
+        segBtns.forEach(function (btn) {
+          var on = btn.getAttribute('data-mode') === activeMode;
+          btn.classList.toggle('is-active', on);
+          btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+      langSel.parentNode.insertBefore(seg, langSel);
+      langSel.addEventListener('change', function () { syncSeg((langSel.value || '').trim()); });
+      d.addEventListener('kd:viewchange', syncSeg);
+      if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { syncSeg(); });
+      else setTimeout(function () { syncSeg(); }, 0);
+      syncSeg();
+    }
+
     var tables = $all('table').filter(function (x) { return x !== titleTbl && x.querySelector('lable[onclick]'); });
     tables.forEach(function (x) { add(x, 'ui-text'); });
 
-    /* 同一プレフィックス行（中・ピンイン・日）のクロスホバー ＋ 行頭・行末の不要な全角空白を整形 */
+    /* クロスホバー＋行頭・行末の全角スペース除去 */
     $all('.ui-text lable[id]').forEach(function (el) {
       var target = el.querySelector('font') || el;
       if (target.childNodes.length === 1 && target.firstChild.nodeType === 3) {
@@ -348,7 +326,6 @@
     });
 
     if (type === 'reader' && tables[0]) {
-      /* 会話パート番号（単独の 1 / 2 等）をバッジ化 */
       $all('td', tables[0]).forEach(function (td) {
         if (!td.children.length && /^[1-9]$/.test(txt(td))) {
           var num = txt(td);
@@ -358,7 +335,7 @@
       });
       var hint = d.createElement('div');
       hint.className = 'kd-reader-hint';
-      hint.textContent = '♪ 文をタップするとその文の音声を再生します';
+      hint.textContent = '▶ 各行をタップするとネイティブ音声を再生します';
       tables[0].parentNode.insertBefore(hint, tables[0]);
     }
 
@@ -368,9 +345,9 @@
         var theadTr = d.createElement('tr');
         theadTr.className = 'kd-vocab-head';
         theadTr.innerHTML =
-          '<th data-col="ch">中国語</th>' +
-          '<th data-col="py">ピンイン</th>' +
-          '<th data-col="jp">日本語・意味</th>';
+          '<th data-col="ch">語彙 HANZI</th>' +
+          '<th data-col="py">発音 PINYIN</th>' +
+          '<th data-col="jp">語義 MEANING</th>';
         rowCh.parentNode.insertBefore(theadTr, rowCh);
 
         var syncVocabHead = function () {
@@ -396,7 +373,6 @@
     if (!k || a.closest('#title')) return;
     add(a, 'ui-btn');
     add(a, 'ui-btn--' + k);
-    /* 完了ページ（-l-o.html）の文中の「戻る」は段落全体を壊さない */
     if (type === 'done') return;
     var p = a.closest('td,p,h1,div');
     if (p && rows.indexOf(p) < 0) rows.push(p);
@@ -409,31 +385,16 @@
     });
   });
 
-  /* ---- 横にはみ出す表はスクロール枠へ ---- */
-  function wrapWide() {
-    $all('table').forEach(function (x) {
-      if (x.id === 'title' || x.closest('.ui-scroll')) return;
-      if (x.scrollWidth > b.clientWidth + 4) {
-        var w = d.createElement('div');
-        w.className = 'ui-scroll';
-        x.parentNode.insertBefore(w, x);
-        w.appendChild(x);
-      }
-    });
-  }
-  wrapWide();
-  var wrapTimer = 0;
-  function wrapLater() { clearTimeout(wrapTimer); wrapTimer = setTimeout(wrapWide, 150); }
-  d.addEventListener('kd:viewchange', wrapLater);
-  window.addEventListener('resize', wrapLater);
-
   /* ========================================================================
-     2. 文法一覧（-p.html）・文法詳細（-Mp.html）の整形
+     2. 文法一覧（-p.html）・文法詳細（-Mp.html）
      ======================================================================== */
   if (type === 'grammar-list') {
     var gHead = d.createElement('header');
     gHead.className = 'kd-section-head';
-    gHead.innerHTML = '<div class="kd-kicker">GRAMMAR POINTS ・ 文法ポイント</div><h2></h2>';
+    gHead.innerHTML =
+      '<span class="ui-hero-wm" aria-hidden="true">文</span>' +
+      '<div class="kd-kicker">GRAMMAR MONOGRAPH ・ 文法ポイント</div>' +
+      '<h2></h2>';
     gHead.querySelector('h2').textContent = lessonFullTitle ? lessonFullTitle + ' のポイント' : '文法ポイント';
 
     var gTable = d.querySelector('table');
@@ -441,7 +402,6 @@
     legacyH1s.forEach(function (h) {
       if (!h.querySelector('a')) add(h, 'ui-legacy-hidden');
     });
-    /* 上部に置かれていた「戻る」を下部ナビへ移動（要素はそのまま保持） */
     var backRow = legacyH1s.filter(function (h) { return h.querySelector('a'); })[0];
     if (gTable) {
       gTable.parentNode.insertBefore(gHead, gTable);
@@ -450,17 +410,16 @@
   }
 
   if (type === 'grammar') {
-    var sheet = d.createElement('main');
+    var sheet = d.createElement('article');
     sheet.className = 'kd-grammar-sheet';
     var pm = file.match(/-(\d+)p\.html$/);
-    if (pm) {
-      var gk = d.createElement('div');
-      gk.style.cssText = 'font-size:.78rem;font-weight:700;letter-spacing:.08em;color:var(--accent);margin-bottom:4px';
-      gk.textContent = (lessonFullTitle ? lessonFullTitle + ' ・ ' : '') + '文法解説 POINT ' + pad2(parseInt(pm[1], 10));
-      sheet.appendChild(gk);
-    }
+    var banner = d.createElement('div');
+    banner.className = 'kd-grammar-banner';
+    banner.textContent = (lessonFullTitle ? lessonFullTitle + ' ・ ' : '') + 'GRAMMAR POINT ' + (pm ? pad2(parseInt(pm[1], 10)) : '');
+    sheet.appendChild(banner);
+
     Array.prototype.slice.call(b.childNodes).forEach(function (n) {
-      if (n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.tagName === 'STYLE')) return;
+      if (n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'AUDIO')) return;
       sheet.appendChild(n);
     });
     b.insertBefore(sheet, b.firstChild);
@@ -476,14 +435,17 @@
     var hwHead = d.createElement('header');
     hwHead.className = 'kd-section-head';
     hwHead.innerHTML =
-      '<div class="kd-kicker">EXERCISES ・ 宿題メニュー</div>' +
+      '<span class="ui-hero-wm" aria-hidden="true">題</span>' +
+      '<div class="kd-kicker">EXERCISE SETS ・ 宿題ドリル一覧</div>' +
       '<h2></h2>' +
       (lStat.total
         ? '<div class="kd-hero-meter"><span class="kd-bar"><i style="width:' + lPct + '%"></i></span><span>' + lStat.done + ' / ' + lStat.total + ' 問 正解</span></div>'
         : '');
-    hwHead.querySelector('h2').textContent = (lessonFullTitle || '練習問題') + '　問題一覧';
+    hwHead.querySelector('h2').textContent = (lessonFullTitle || '練習問題') + '　演習セット';
 
-    var menuTbl = $all('table')[1] || d.querySelector('table');
+    var allHwTbls = $all('table');
+    if (allHwTbls[0]) add(allHwTbls[0], 'ui-legacy-hidden');
+    var menuTbl = allHwTbls[1] || allHwTbls[0];
     if (menuTbl) menuTbl.parentNode.insertBefore(hwHead, menuTbl);
 
     var idxCounter = 0;
@@ -491,6 +453,7 @@
       var href = a.getAttribute('href') || '';
       var m = href.match(/^(\d+k-l\d*)-1\.html$/);
       if (!m || a.classList.contains('ui-btn')) return;
+      add(a, 'kd-hw-link');
       idxCounter += 1;
       var badge = d.createElement('span');
       badge.className = 'kd-hw-idx';
@@ -521,7 +484,7 @@
 
   if (type === 'done') {
     var dStat = lessonNum ? calcSiteProgress(SITE, lessonNum) : { done: 0, total: 0 };
-    var doneCard = d.createElement('main');
+    var doneCard = d.createElement('section');
     doneCard.className = 'kd-done-card';
     doneCard.innerHTML =
       '<div class="kd-done-seal" aria-hidden="true">完</div>' +
@@ -548,32 +511,60 @@
   }
 
   /* ========================================================================
-     4. 練習問題（854ページ）のスタジオUI・選択肢1タップ連動・インライン空欄対応
+     4. 練習問題（854ページ）— 小問ステッパー＆キーキャップ選択肢＆文中空欄
      ======================================================================== */
   if (type === 'exercise') {
-    /* 進捗ピル */
     var em = file.match(/^(\d+k-l(\d*))-(\d+)\.html$/);
     if (em && SETS[em[1]]) {
+      var setKey = em[1], setNo = em[2], curStep = parseInt(em[3], 10);
+      var pageTotal = SETS[setKey][0];
+
       var pill = d.createElement('div');
       pill.className = 'kd-pill';
       var lab = d.createElement('span');
-      lab.textContent = '問題' + em[2] + '（' + em[3] + ' / ' + SETS[em[1]][0] + '）';
+      lab.className = 'kd-pill-title';
+      lab.textContent = '問題 ' + setNo + '　(' + curStep + ' / ' + pageTotal + ')';
       var dot = d.createElement('span');
       dot.className = 'kd-pill-ok';
       dot.setAttribute('aria-hidden', 'true');
-      pill.appendChild(lab);
-      pill.appendChild(dot);
+
+      /* 小問ダイレクトジャンプ (1 .. N) */
+      var steps = d.createElement('div');
+      steps.className = 'kd-steps';
+      var stepLinks = [];
+      for (var spIdx = 1; spIdx <= pageTotal; spIdx++) {
+        var sa = d.createElement('a');
+        sa.href = setKey + '-' + spIdx + '.html';
+        sa.textContent = spIdx;
+        if (spIdx === curStep) {
+          add(sa, 'is-cur');
+          sa.setAttribute('aria-current', 'step');
+        }
+        steps.appendChild(sa);
+        stepLinks.push({ n: spIdx, el: sa });
+      }
+
       var bar = d.createElement('span');
       bar.className = 'kd-bar';
       bar.innerHTML = '<i></i>';
+
+      pill.appendChild(lab);
+      pill.appendChild(dot);
+      pill.appendChild(steps);
       pill.appendChild(bar);
+
       var upd = function () {
-        var dir = location.pathname.replace(/[^\/]*$/, '');
-        var tot = SETS[em[1]][1], dn = Math.min(setDone(decodeURIComponent(dir), em[1]), tot);
+        var dir = decodeURIComponent(location.pathname.replace(/[^\/]*$/, ''));
+        var tot = SETS[setKey][1], dn = Math.min(setDone(dir, setKey), tot);
         bar.firstChild.style.width = Math.round(100 * dn / tot) + '%';
         bar.title = '正解 ' + dn + ' / ' + tot;
-        var mine = progress()[decodeURIComponent(location.pathname)] || [];
-        dot.textContent = mine.length && mine.length >= $all('[onclick^="doRight("]').length ? '✓ 正解済' : '';
+        var allProg = progress();
+        var mine = allProg[decodeURIComponent(location.pathname)] || [];
+        dot.textContent = mine.length && mine.length >= $all('[onclick^="doRight("]').length ? '✓ CLEAR' : '';
+        stepLinks.forEach(function (sl) {
+          var pKey = dir + setKey + '-' + sl.n + '.html';
+          sl.el.classList.toggle('is-done', !!(allProg[pKey] && allProg[pKey].length));
+        });
       };
       upd();
       d.addEventListener('kd:progress', upd);
@@ -584,7 +575,6 @@
     var confirmBtn = d.querySelector('input[value="確認"]');
     var hasBigKanji = !!(qTable && qTable.querySelector('font[size="15"]'));
 
-    /* テキスト入力欄：文中インライン空欄 vs 発音短欄 vs 全幅欄の判別 + Enter送信 */
     $all('input[type="text"], input:not([type])', qTable || d).forEach(function (inp) {
       var st = inp.getAttribute('style') || '';
       var wm = st.match(/width\s*:\s*(\d+)px/i);
@@ -604,7 +594,6 @@
       }
     });
 
-    /* ボタンセル・結果表示セル・長文読解セルの整形 */
     if (qTable) {
       $all('td', qTable).forEach(function (td) {
         if (td.querySelector('label[id$="_R"]') && !td.querySelector('input,select')) {
@@ -622,7 +611,6 @@
         }
       });
 
-      /* 語群（ワードバンク）行の装飾 */
       $all('tr', qTable).forEach(function (tr) {
         var tds = $all('td', tr);
         if (tds.length === 1 && !tds[0].querySelector('input,select,a,label')) {
@@ -631,7 +619,7 @@
         }
       });
 
-      /* 単一 <select> 選択問題：選択肢セルをタップしても選択できるように連動 */
+      /* 単一 <select> 選択問題：選択肢セル1タップ連動 */
       var sels = $all('select', qTable);
       if (sels.length === 1) {
         var sel = sels[0];
@@ -645,7 +633,6 @@
         $all('tr', qTable).forEach(function (tr) {
           if (tr.querySelector('select,input,a,label')) return;
           var tds = $all('td', tr);
-          /* パターン1: <td>A</td><td>内容</td>... */
           if (tds.length >= 2 && tds.length % 2 === 0 && validKeys[txt(tds[0])]) {
             var okPair = true;
             for (var p = 0; p < tds.length; p += 2) {
@@ -663,7 +650,6 @@
               return;
             }
           }
-          /* パターン2: <td>A　kuài</td><td>B　huài</td> */
           if (tds.length >= 2) {
             var keysFound = [];
             for (var c = 0; c < tds.length; c++) {
@@ -713,7 +699,7 @@
   }
 
   /* ========================================================================
-     5. 課ハブ（Nk.html）・コース一覧（k1.html / d1.html）の生成
+     5. 課ハブ（Nk.html）・コース一覧（k1.html / d1.html）
      ======================================================================== */
   var ICONS = {
     '本文': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v16H6.5A2.5 2.5 0 0 0 4 21.5V5.5Z"/><path d="M8 7h7M8 11h7M8 15h4"/></svg>',
@@ -722,13 +708,16 @@
     '宿題': '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11l2.5 2.5L17 8"/><rect x="3.5" y="3.5" width="17" height="17" rx="3"/></svg>'
   };
 
+  var sealChar = SITE === 'dokai' ? '読' : '話';
+  var courseName = SITE === 'dokai' ? '中国語読解' : '初級中国語会話';
+
   if (type === 'hub') {
     var h1 = d.querySelector('h1');
     var title = h1 ? h1.textContent.replace(/[\s\u3000\u00a0]+/g, ' ').trim() : d.title;
     var m = title.match(/^(第\s*\S+?課)\s*(.*)$/);
     var items = [
       ['本文', '-h-1.html', SITE === 'dokai' ? '本文を読み・音声を聞く' : '会話・本文を聞く'],
-      ['単語', '-t1-1.html', '新出単語・ピンイン・意味'],
+      ['単語', '-t1-1.html', '新出単語・ピンイン・語義'],
       ['文法', '-p.html', '重要文法のポイント解説'],
       ['宿題', '-l.html', '練習問題ドリル・提出']
     ];
@@ -744,6 +733,7 @@
       var backEl = d.querySelector('a[href$="k1.html"],a[href$="d1.html"]');
       var back = backEl ? backEl.getAttribute('href') : (SITE === 'dokai' ? '../d1.html' : '../k1.html');
       var hubStat = lessonNum ? calcSiteProgress(SITE, lessonNum) : { done: 0, total: 0 };
+      var hubPct = hubStat.total ? Math.round(100 * hubStat.done / hubStat.total) : 0;
 
       var hero = d.createElement('header');
       hero.className = 'ui-hero';
@@ -751,9 +741,12 @@
         '<span class="ui-hero-wm" aria-hidden="true">' + (lessonNum ? pad2(lessonNum) : '') + '</span>' +
         '<div class="ui-eyebrow"></div>' +
         '<h1 class="ui-h" lang="zh-CN"></h1>' +
-        '<div class="ui-sub">本文 → 単語 → 文法 → 宿題 の順にステップアップしましょう。</div>';
+        '<div class="ui-sub">本文 → 単語 → 文法 → 宿題 の4ステップで定着させましょう。</div>' +
+        (hubStat.total
+          ? '<div class="kd-hero-meter"><span class="kd-bar"><i style="width:' + hubPct + '%"></i></span><span>演習 ' + hubStat.done + ' / ' + hubStat.total + ' 問</span></div>'
+          : '');
       hero.querySelector('.ui-eyebrow').textContent =
-        (m ? m[1] : '') + (SITE === 'dokai' ? ' ・ 初級中国語 読解' : SITE === 'kaiwa' ? ' ・ 初級中国語 会話' : '');
+        'CHAPTER ' + (lessonNum ? pad2(lessonNum) : '') + ' ・ ' + (m ? m[1] : '') + (SITE === 'dokai' ? ' 読解篇' : ' 会話篇');
       hero.querySelector('.ui-h').textContent = (m && m[2]) ? m[2] : title;
 
       var grid = d.createElement('nav');
@@ -761,18 +754,18 @@
       grid.setAttribute('aria-label', '学習メニュー');
       cards.forEach(function (c, i) {
         var a = d.createElement('a');
-        a.className = 'ui-card';
+        a.className = 'ui-card' + (c.t === '宿題' ? ' kd-card--featured' : '');
         a.href = c.href;
         var progHtml = '';
         if (c.t === '宿題' && hubStat.total) {
           progHtml = '<span class="kd-card-prog">' +
-            (hubStat.done >= hubStat.total ? '✓ 全' + hubStat.total + '問 完了' : '進捗 ' + hubStat.done + ' / ' + hubStat.total + ' 問') +
+            (hubStat.done >= hubStat.total ? '✓ 全' + hubStat.total + '問 完了' : '進捗 ' + hubStat.done + ' / ' + hubStat.total + ' 問 →') +
           '</span>';
         }
         a.innerHTML =
           '<span class="kd-card-top">' +
             '<span class="kd-card-icon">' + (ICONS[c.t] || '') + '</span>' +
-            '<span class="kd-card-step">STEP 0' + (i + 1) + '</span>' +
+            '<span class="kd-card-step">0' + (i + 1) + '</span>' +
           '</span>' +
           '<span class="ui-card-t"></span>' +
           '<span class="ui-card-s"></span>' +
@@ -784,7 +777,7 @@
 
       var links = d.createElement('div');
       links.className = 'ui-links';
-      links.innerHTML = '<a class="ui-btn ui-btn--back" href="' + back + '">課の一覧へ戻る</a>';
+      links.innerHTML = '<a class="ui-btn ui-btn--back" href="' + back + '">全14課の一覧へ</a>';
 
       legacy.forEach(function (x) { add(x, 'ui-legacy-hidden'); });
       b.insertBefore(links, b.firstChild);
@@ -806,11 +799,11 @@
       hero2.className = 'ui-hero';
       hero2.innerHTML =
         '<span class="ui-hero-wm" aria-hidden="true">' + sealChar + '</span>' +
-        '<div class="ui-eyebrow">愛知淑徳大学 ・ 全14課カリキュラム</div>' +
+        '<div class="ui-eyebrow">AICHI SHUKUTOKU UNIV. ・ SYLLABUS 01–14</div>' +
         '<h1 class="ui-h"></h1>' +
-        '<div class="ui-sub">課を選んで、本文 → 単語 → 文法 → 宿題 の順に進めましょう。</div>' +
+        '<div class="ui-sub">課を選んで、本文 → 単語 → 文法 → 宿題 の順に学習を進めましょう。</div>' +
         (allStat.total
-          ? '<div class="kd-hero-meter"><span class="kd-bar"><i style="width:' + allPct + '%"></i></span><span>演習達成 ' + allStat.done + ' / ' + allStat.total + ' 問</span></div>'
+          ? '<div class="kd-hero-meter"><span class="kd-bar"><i style="width:' + allPct + '%"></i></span><span>総達成 ' + allStat.done + ' / ' + allStat.total + ' 問（' + allPct + '%）</span></div>'
           : '');
       hero2.querySelector('.ui-h').textContent = d.title;
 
@@ -832,7 +825,7 @@
         }
         a.innerHTML =
           '<span class="ui-num">' + pad2(n) + '</span>' +
-          '<span class="ui-lt"><small>第' + n + '課</small><b lang="zh-CN"></b></span>' +
+          '<span class="ui-lt"><small>LESSON ' + pad2(n) + ' ・ 第' + n + '課</small><b lang="zh-CN"></b></span>' +
           statBadge;
         a.querySelector('b').textContent = t.replace(/^第\s*\S+?課\s*/, '');
         g.appendChild(a);
@@ -852,9 +845,156 @@
     }
   }
 
-  /* ---- 共通トップバーを最上部に挿入 ---- */
-  var topbar = buildTopbar();
-  if (topbar) b.insertBefore(topbar, b.firstChild);
+  /* ========================================================================
+     6. STUDIO APP SHELL (.kd-shell = 墨色左サイドレール + 和紙メインステージ)
+     ======================================================================== */
+  if (SITE) {
+    var portalHref = '../index.html';
+    var courseHref = SITE === 'dokai' ? 'd1.html' : 'k1.html';
+    var switchHref = SITE === 'dokai' ? '../kaiwa/k1.html' : '../dokai/d1.html';
+    var lessonHrefFn = function (n) { return n + 'k/' + n + 'k.html'; };
+    var modHrefFn = null;
+
+    if (type === 'hub') {
+      portalHref = '../../index.html';
+      courseHref = SITE === 'dokai' ? '../d1.html' : '../k1.html';
+      switchHref = SITE === 'dokai' ? '../../kaiwa/k1.html' : '../../dokai/d1.html';
+      lessonHrefFn = function (n) { return '../' + n + 'k/' + n + 'k.html'; };
+      if (lessonNum) {
+        modHrefFn = function (suf) { return 'homework/' + SITE + '/' + lessonNum + 'k' + suf; };
+      }
+    } else if (type !== 'index') {
+      /* Depth 5: <site>/<N>k/homework/<site>/<file>.html */
+      portalHref = '../../../../index.html';
+      courseHref = SITE === 'dokai' ? '../../../d1.html' : '../../../k1.html';
+      switchHref = SITE === 'dokai' ? '../../../../kaiwa/k1.html' : '../../../../dokai/d1.html';
+      lessonHrefFn = function (n) { return '../../../' + n + 'k/' + n + 'k.html'; };
+      if (lessonNum) {
+        modHrefFn = function (suf) { return lessonNum + 'k' + suf; };
+      }
+    }
+
+    var rail = d.createElement('aside');
+    rail.className = 'kd-rail';
+    rail.setAttribute('aria-label', 'スタジオナビゲーション');
+
+    var rHead = d.createElement('div');
+    rHead.className = 'kd-rail-head';
+    rHead.innerHTML =
+      '<a class="kd-rail-brand" href="' + courseHref + '">' +
+        '<span class="kd-rail-seal" aria-hidden="true">' + sealChar + '</span>' +
+        '<span class="kd-rail-course">' + courseName + '</span>' +
+      '</a>' +
+      '<div class="kd-rail-actions">' +
+        '<a class="kd-rail-pill" href="' + portalHref + '">トップ</a>' +
+        '<a class="kd-rail-pill" href="' + switchHref + '">' + (SITE === 'dokai' ? '⇄ 会話' : '⇄ 読解') + '</a>' +
+        '<button type="button" class="kd-rail-pill kd-rail-toggle-lessons" aria-expanded="false">全14課 ▾</button>' +
+      '</div>';
+    rail.appendChild(rHead);
+
+    var toggleBtn = rHead.querySelector('.kd-rail-toggle-lessons');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        var open = rail.classList.toggle('is-open');
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        toggleBtn.textContent = open ? '閉じる ▴' : '全14課 ▾';
+      });
+    }
+
+    /* 現在学習中の課カード（デスクトップ左レール表示） */
+    if (lessonNum) {
+      var curBox = d.createElement('div');
+      curBox.className = 'kd-rail-cur';
+      var hubLink = type === 'hub' ? (lessonNum + 'k.html') : ('../../' + lessonNum + 'k.html');
+      curBox.innerHTML =
+        '<div class="kd-rail-cur-kicker">LESSON ' + pad2(lessonNum) + ' ・ 第' + lessonNum + '課</div>' +
+        '<a class="kd-rail-cur-zh" lang="zh-CN" href="' + hubLink + '"></a>';
+      curBox.querySelector('.kd-rail-cur-zh').textContent = lessonZhTitle || ('第' + lessonNum + '課');
+      rail.appendChild(curBox);
+    }
+
+    /* 4モジュール切替（本文 / 単語 / 文法 / 宿題） */
+    if (modHrefFn) {
+      var activeMod = '';
+      if (type === 'reader' && !isPoem) activeMod = 'reader';
+      else if (type === 'vocab') activeMod = 'vocab';
+      else if (type === 'grammar-list' || type === 'grammar') activeMod = 'grammar';
+      else if (type === 'hwmenu' || type === 'exercise' || type === 'done' || isPoem) activeMod = 'hw';
+
+      var mods = d.createElement('nav');
+      mods.className = 'kd-rail-mods';
+      mods.setAttribute('aria-label', '課内メニュー');
+      [
+        ['reader', '01', '本文', '-h-1.html'],
+        ['vocab', '02', '単語', '-t1-1.html'],
+        ['grammar', '03', '文法', '-p.html'],
+        ['hw', '04', '宿題', '-l.html']
+      ].forEach(function (it) {
+        var a = d.createElement('a');
+        a.href = modHrefFn(it[3]);
+        a.innerHTML = '<span class="kd-mod-num">' + it[1] + '</span><span>' + it[2] + '</span>';
+        if (it[0] === activeMod) {
+          add(a, 'is-active');
+          a.setAttribute('aria-current', 'page');
+        }
+        mods.appendChild(a);
+      });
+      rail.appendChild(mods);
+    }
+
+    /* 全14課クイックマトリクス（どのページからでも1クリックで別の課へ） */
+    var matWrap = d.createElement('div');
+    matWrap.className = 'kd-rail-matrix-wrap';
+    matWrap.innerHTML = '<div class="kd-rail-matrix-lbl"><span>CHAPTERS 01–14</span><span>課ジャンプ</span></div>';
+    var mat = d.createElement('div');
+    mat.className = 'kd-rail-matrix';
+    for (var ln = 1; ln <= 14; ln++) {
+      var la = d.createElement('a');
+      la.href = lessonHrefFn(ln);
+      la.textContent = pad2(ln);
+      la.title = TITLES[ln] || ('第' + ln + '課');
+      if (ln === lessonNum) add(la, 'is-cur');
+      var lst = calcSiteProgress(SITE, ln);
+      if (lst.total > 0 && lst.done >= lst.total) add(la, 'is-done');
+      mat.appendChild(la);
+    }
+    matWrap.appendChild(mat);
+    rail.appendChild(matWrap);
+
+    /* 既存の視覚要素を .kd-stage に格納（SCRIPT / STYLE / AUDIO は body 直下に維持） */
+    var shell = d.createElement('div');
+    shell.className = 'kd-shell';
+    var stage = d.createElement('div');
+    stage.className = 'kd-stage';
+
+    Array.prototype.slice.call(b.childNodes).forEach(function (n) {
+      if (n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'AUDIO')) return;
+      stage.appendChild(n);
+    });
+
+    shell.appendChild(rail);
+    shell.appendChild(stage);
+    b.insertBefore(shell, b.firstChild);
+
+    /* 横はみ出し保護（ステージ幅基準） */
+    var wrapWide = function () {
+      var maxW = stage.clientWidth || b.clientWidth;
+      $all('table', stage).forEach(function (x) {
+        if (x.id === 'title' || x.closest('.ui-scroll')) return;
+        if (x.scrollWidth > maxW + 4) {
+          var w = d.createElement('div');
+          w.className = 'ui-scroll';
+          x.parentNode.insertBefore(w, x);
+          w.appendChild(x);
+        }
+      });
+    };
+    wrapWide();
+    var wrapTimer = 0;
+    var wrapLater = function () { clearTimeout(wrapTimer); wrapTimer = setTimeout(wrapWide, 150); };
+    d.addEventListener('kd:viewchange', wrapLater);
+    window.addEventListener('resize', wrapLater);
+  }
 
   $all('.ui-hero img, .ui-card img').forEach(hideBroken);
 })();

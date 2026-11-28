@@ -45,7 +45,7 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 `kaiwa/assets/js`・`kaiwa/assets/ui/ui.css`・`ui.js` 是原本，`dokai` 下是副本。
 **只改 kaiwa 那份，然后运行** `python3 tools/sync_assets.py` 复制到 dokai。
 
-改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。现在 `ui.css`、`ui.js` 是 `20261128`，`quiz.js` 是 `20261024b`，其余是 `20261024`。
+改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。现在 `ui.css`、`ui.js` 是 `20261128b`，`quiz.js` 是 `20261024b`，其余是 `20261024`。
 
 ---
 
@@ -60,7 +60,7 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 <!-- kd-js:end -->
 <!-- ui-skin:start -->
 <script src="../../../assets/ui/lessons.js?v=20261024"></script>
-<script src="../../../assets/ui/ui.js?v=20261128"></script>
+<script src="../../../assets/ui/ui.js?v=20261128b"></script>
 <!-- ui-skin:end -->
 ```
 
