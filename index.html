@@ -11,6 +11,56 @@
   main { max-width: 1140px; margin: 0 auto; }
   main > a { display: block; background: #fffdf9; border: 1px solid rgba(21,27,30,.12); border-radius: 18px; padding: 24px 26px; margin-bottom: 16px; text-decoration: none; color: inherit; box-shadow: 0 8px 24px -8px rgba(18,23,26,.08); font-size: 1.2rem; font-weight: 700; }
   main > a span { display: block; font-weight: 400; font-size: .92rem; color: #5a656b; margin-top: 6px; }
+  body.ui-portal { justify-content: flex-start; }
+  a.kd-gacha-entry {
+    width: min(1140px, 100%);
+    margin: 18px auto 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 18px;
+    text-decoration: none;
+    color: #151b1e;
+    background: #fffdf9;
+    border: 1px solid rgba(21,27,30,.16);
+    border-radius: 20px;
+    box-shadow: 0 12px 28px -16px rgba(18,23,26,.28);
+  }
+  a.kd-gacha-entry:hover { transform: translateY(-2px); }
+  .kd-gacha-knob {
+    width: 58px;
+    height: 58px;
+    flex: none;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 50% 50%, #e7dcc8 0 8px, transparent 9px),
+      radial-gradient(circle at 50% 16%, #fff 0 7px, #c84328 8px 13px, transparent 14px),
+      radial-gradient(circle at 35% 30%, #f7f3ea, #c9c0b0 62%, #7d7568);
+    box-shadow: inset 0 0 0 4px #5e574c, 0 5px 0 #8d2e1c;
+  }
+  .kd-gacha-copy { display: block; min-width: 0; }
+  .kd-gacha-kicker {
+    display: block;
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+    color: #c84328;
+  }
+  .kd-gacha-title { display: block; font-size: 1.15rem; font-weight: 800; letter-spacing: .04em; }
+  .kd-gacha-sub { display: block; margin-top: 2px; font-size: .88rem; font-weight: 400; color: #5a656b; }
+  .kd-gacha-go {
+    margin-left: auto;
+    flex: none;
+    background: #151b1e;
+    color: #fff;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: .86rem;
+    font-weight: 800;
+  }
+  @media (max-width: 560px) {
+    .kd-gacha-go { display: none; }
+  }
 </style>
 </head>
 <body>
@@ -19,6 +69,15 @@
   <a href="kaiwa/k1.html">初級中国語会話<span>会話（第1課〜第14課）</span></a>
   <a href="dokai/d1.html">中国語読解<span>読解（第1課〜第14課）</span></a>
 </main>
+<a class="kd-gacha-entry" href="gacha/index.html">
+  <span class="kd-gacha-knob" aria-hidden="true"></span>
+  <span class="kd-gacha-copy">
+    <span class="kd-gacha-kicker">GACHA · 授業のアイデア</span>
+    <span class="kd-gacha-title">授業アイデアガチャ</span>
+    <span class="kd-gacha-sub">ハンドルを回して、今日の授業を一つ引き当てる</span>
+  </span>
+  <span class="kd-gacha-go">回す →</span>
+</a>
 <script src="kaiwa/assets/ui/ui.js?v=20261128b"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 
 - 入口：<https://tcll1988.github.io/kaiwa-dokai/>
 - 会話：`kaiwa/k1.html`　読解：`dokai/d1.html`
+- 授業アイデアガチャ：<https://tcll1988.github.io/kaiwa-dokai/gacha/>（`gacha/index.html`。ハンドルを回すと授業案がカプセルで出る。記録はブラウザ内だけ）
 
 不需要构建（build），也不依赖任何框架。改完 HTML／JS 推到 main，几分钟后网页自动更新。
 
@@ -12,7 +13,8 @@
 ## 1. 目录结构
 
 ```
-index.html                 入口（会話 / 読解 二选一）
+index.html                 入口（会話 / 読解，以及授業アイデアガチャ）
+gacha/index.html           授業アイデアガチャ（独立页面，不加载共通 ui.js）
 kaiwa/  dokai/             两个站点，结构完全相同
   k1.html / d1.html        课程一览（第1〜14課）
   Nk/Nk.html               课的入口（本文・単語・文法・宿題 4 张卡片）

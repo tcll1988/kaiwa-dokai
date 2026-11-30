@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="初級中国語の授業アイデアを、本物のガチャのように回して引き当てる。">
+<title>授業アイデアガチャ｜中国語 宿題サイト</title>
+<style>
+  :root {
+    --bg: #f3eee3;
+    --card: #fffdf9;
+    --ink: #151b1e;
+    --muted: #5a656b;
+    --line: rgba(21, 27, 30, 0.14);
+    --seal: #c84328;
+    --seal-d: #8d2e1c;
+    --gold: #c4922a;
+    --pine: #144941;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Yu Mincho", "Hiragino Mincho ProN", "Songti SC", serif;
+    --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.6;
+    background:
+      radial-gradient(ellipse 70% 380px at 80% -80px, rgba(255, 253, 246, 0.95), transparent 70%),
+      var(--bg);
+  }
+  button, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  button:disabled { cursor: default; }
+  button:focus-visible, select:focus-visible, a:focus-visible {
+    outline: 3px solid var(--seal);
+    outline-offset: 2px;
+  }
+  a { color: var(--pine); }
+  .wrap {
+    width: min(1080px, calc(100% - 28px));
+    margin: 0 auto;
+    padding: 22px 0 56px;
+  }
+  .top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 16px;
+  }
+  .eyebrow {
+    margin: 0 0 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: clamp(1.7rem, 4vw, 2.35rem);
+    line-height: 1.2;
+    letter-spacing: 0.04em;
+  }
+  .lead { margin: 6px 0 0; color: var(--muted); font-size: 0.92rem; }
+  .layout {
+    display: grid;
+    gap: 18px;
+  }
+  @media (min-width: 900px) {
+    .layout { grid-template-columns: 400px minmax(0, 1fr); align-items: start; }
+    .machine-col { position: sticky; top: 14px; }
+  }
+
+  /* ----- machine ----- */
+  .cab { width: min(400px, 100%); margin: 0 auto; }
+  .sign {
+    margin: 0 28px;
+    padding: 10px 12px 12px;
+    text-align: center;
+    color: #fff8ec;
+    background: linear-gradient(180deg, #d8573a, var(--seal));
+    border: 3px solid var(--seal-d);
+    border-bottom: 0;
+    border-radius: 16px 16px 0 0;
+  }
+  .sign b {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.45rem;
+    letter-spacing: 0.18em;
+    font-weight: 700;
+  }
+  .sign small {
+    display: block;
+    margin-top: 2px;
+    letter-spacing: 0.28em;
+    font-size: 0.68rem;
+    color: #f6d78a;
+  }
+  .dome {
+    width: 78%;
+    margin: 0 auto;
+    aspect-ratio: 1;
+    position: relative;
+    z-index: 2;
+  }
+  .dome-glass {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 58%, #3a4e49 0%, #141c1b 72%);
+    box-shadow:
+      inset 0 0 0 11px var(--seal),
+      inset 0 0 0 16px #e4c478,
+      inset 0 -30px 40px rgba(0, 0, 0, 0.35);
+  }
+  .balls { position: absolute; inset: 12%; }
+  .ball {
+    position: absolute;
+    width: 48px;
+    height: 48px;
+    margin: -24px 0 0 -24px;
+    border-radius: 50%;
+    animation: bob 3s ease-in-out infinite;
+    box-shadow:
+      inset -7px -8px 0 rgba(0, 0, 0, 0.16),
+      inset 5px 5px 0 rgba(255, 255, 255, 0.4),
+      0 7px 6px rgba(0, 0, 0, 0.28);
+  }
+  @keyframes bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  .phase-tumble .ball { animation-duration: 0.16s; }
+  .shine, .shine2 {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+  }
+  .shine {
+    width: 42%;
+    height: 22%;
+    left: 16%;
+    top: 12%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0));
+    transform: rotate(-16deg);
+  }
+  .shine2 {
+    width: 14%;
+    height: 14%;
+    right: 22%;
+    top: 28%;
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .body {
+    position: relative;
+    z-index: 1;
+    margin-top: -42px;
+    padding: 48px 16px 14px;
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.06), transparent 12px, transparent calc(100% - 12px), rgba(0, 0, 0, 0.05)),
+      linear-gradient(180deg, #fbf6ec, #e7dcc8 55%, #dccdb6);
+    border: 3px solid var(--seal);
+    border-radius: 22px;
+    box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.35);
+    min-height: 176px;
+  }
+  .body-row {
+    display: grid;
+    grid-template-columns: 76px 1fr 108px;
+    gap: 8px;
+    align-items: center;
+  }
+  .slit {
+    height: 118px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #0e1514, #24312e);
+    box-shadow: inset 0 0 0 3px #d7b56a, inset 0 12px 16px rgba(0, 0, 0, 0.45);
+    position: relative;
+    overflow: hidden;
+  }
+  .faller {
+    position: absolute;
+    width: 38px;
+    height: 38px;
+    left: 16px;
+    top: -46px;
+    border-radius: 50%;
+    opacity: 0;
+    box-shadow: inset -5px -5px 0 rgba(0, 0, 0, 0.18), inset 3px 3px 0 rgba(255, 255, 255, 0.35);
+  }
+  .phase-drop .faller { animation: fall 0.66s cubic-bezier(0.45, 0.02, 0.8, 1) forwards; }
+  @keyframes fall {
+    0% { top: -46px; opacity: 1; }
+    100% { top: 128px; opacity: 1; }
+  }
+  .slot { position: relative; height: 86px; }
+  .slot-hole {
+    width: 46px;
+    height: 8px;
+    margin: 28px auto 0;
+    border-radius: 0 0 8px 8px;
+    background: #1a1714;
+    box-shadow: inset 0 3px 0 #000, 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  .coin {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    margin: 0 auto;
+    background: radial-gradient(circle at 35% 30%, #fff1c2, #e2b23a 42%, #8d6412 78%);
+    box-shadow: inset 0 0 0 3px rgba(255, 236, 180, 0.7), 0 2px 0 #6a4a0e;
+    opacity: 0;
+    position: relative;
+    z-index: 1;
+  }
+  .coin::after {
+    content: "1";
+    display: grid;
+    place-items: center;
+    height: 100%;
+    font-family: var(--serif);
+    font-size: 0.85rem;
+    color: #6a4a0e;
+  }
+  .phase-pay .coin { animation: coindrop 0.4s ease-in forwards; }
+  @keyframes coindrop {
+    0% { transform: translateY(-18px); opacity: 1; }
+    75% { transform: translateY(22px); opacity: 1; }
+    100% { transform: translateY(34px); opacity: 0; }
+  }
+  .brand {
+    text-align: center;
+    font-family: var(--serif);
+    letter-spacing: 0.14em;
+    font-size: 0.78rem;
+    color: var(--seal-d);
+    margin-top: 8px;
+  }
+  .crank {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    border: 0;
+    padding: 0;
+    justify-self: end;
+    touch-action: none;
+    position: relative;
+    background: radial-gradient(circle at 32% 28%, #f7f3ea, #c9c0b0 48%, #7d7568 82%);
+    box-shadow:
+      inset 0 0 0 7px #5e574c,
+      inset 0 0 0 10px #e5dccb,
+      0 7px 0 #2c2824,
+      0 12px 16px rgba(0, 0, 0, 0.25);
+  }
+  .arm {
+    position: absolute;
+    width: 12px;
+    height: 48px;
+    left: 50%;
+    bottom: 50%;
+    margin-left: -6px;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #7a7266, #f4efe4 42%, #5c564c);
+    z-index: 1;
+  }
+  .knob {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    left: 50%;
+    top: -10px;
+    margin-left: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffd9cf, var(--seal) 46%, #6e2216);
+    box-shadow: 0 3px 0 #4a150e, inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  }
+  .crank::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #f3efe6, #8d8678);
+    box-shadow: 0 1px 0 #333;
+    z-index: 2;
+  }
+  .bin {
+    position: relative;
+    height: 104px;
+    margin: 10px 8px 0;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #2a2420, #120f0d);
+    box-shadow: inset 0 12px 18px rgba(0, 0, 0, 0.55), inset 0 0 0 2px #5a4632;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  .flap, .hint { pointer-events: none; }
+  .phase-landed .flap,
+  .phase-opening .flap,
+  .phase-opened .flap { transform: translateY(-24px); }
+  .egg {
+    width: 74px;
+    height: 74px;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    position: relative;
+    z-index: 2;
+  }
+  .egg[hidden] { display: none !important; }
+  .hem {
+    position: absolute;
+    left: 0; right: 0;
+    height: 52%;
+    transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .hem-t {
+    top: 0;
+    border-radius: 40px 40px 6px 6px;
+    background: linear-gradient(180deg, var(--c1, #f7f4ee), #efe6d6);
+    box-shadow: inset 0 -4px 0 rgba(255, 255, 255, 0.85);
+  }
+  .hem-b {
+    bottom: 0;
+    border-radius: 6px 6px 40px 40px;
+    background: linear-gradient(180deg, var(--c2, #5f8f78), #24312c);
+    box-shadow: inset 0 4px 0 rgba(255, 255, 255, 0.18);
+  }
+  .phase-landed .egg { animation: eggpop 0.38s cubic-bezier(0.2, 0.85, 0.2, 1); }
+  .phase-opening .hem-t, .phase-opened .hem-t { transform: translateY(-26px) rotate(-18deg); }
+  .phase-opening .hem-b, .phase-opened .hem-b { transform: translateY(18px) rotate(12deg); }
+  @keyframes eggpop {
+    0% { transform: translateY(-24px) scale(0.7); opacity: 0; }
+    100% { transform: none; opacity: 1; }
+  }
+  .hint {
+    position: absolute;
+    bottom: 6px;
+    left: 0; right: 0;
+    text-align: center;
+    color: #f6e7cf;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    z-index: 2;
+    opacity: 0;
+  }
+  .phase-landed .hint { opacity: 1; }
+  .feet {
+    display: flex;
+    justify-content: space-between;
+    padding: 0 28px;
+  }
+  .feet i {
+    width: 42px;
+    height: 12px;
+    background: #14221f;
+    border-radius: 0 0 7px 7px;
+    display: block;
+  }
+  .turn {
+    width: min(400px, 100%);
+    display: block;
+    margin: 14px auto 0;
+    min-height: 52px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--seal);
+    color: #fffaf3;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    box-shadow: 0 6px 0 var(--seal-d);
+  }
+  .turn:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 4px 0 var(--seal-d); }
+  .turn:disabled { opacity: 0.55; }
+  .fine {
+    width: min(400px, 100%);
+    margin: 8px auto 0;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-align: center;
+  }
+  .tools {
+    width: min(400px, 100%);
+    margin: 8px auto 0;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .tools button, .ghost {
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    min-height: 40px;
+    padding: 0 12px;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: 0 12px 28px -18px rgba(18, 23, 26, 0.35);
+  }
+  .panel + .panel { margin-top: 12px; }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  label { display: block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+  select {
+    width: 100%;
+    margin-top: 4px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 0 8px;
+  }
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-top: 12px;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.86rem;
+  }
+  .stats b { font-weight: 800; }
+  .empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 28px 8px;
+  }
+  .empty strong { display: block; color: var(--ink); font-family: var(--serif); font-size: 1.25rem; margin-bottom: 6px; }
+  .kicker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+  }
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: var(--bg);
+  }
+  .tag.r-N { background: #e7f0ea; color: #144941; }
+  .tag.r-R { background: #e4eef8; color: #1c3b63; }
+  .tag.r-SR { background: #fde8e2; color: #8d2e1c; }
+  .tag.r-SSR { background: #fff1cc; color: #7a5a10; }
+  .card h2 {
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    line-height: 1.25;
+    margin: 8px 0;
+    letter-spacing: 0.03em;
+  }
+  .meta { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+  .block { margin: 0 0 12px; }
+  .block b {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    color: var(--pine);
+    margin-bottom: 2px;
+  }
+  .block p { margin: 0; white-space: pre-wrap; }
+  .jp {
+    background: #f4f1e8;
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .actions button {
+    flex: 1;
+    min-width: 120px;
+    min-height: 44px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font-weight: 700;
+  }
+  .actions button.primary { background: var(--pine); color: #f6f3ea; border-color: var(--pine); }
+  .msg { min-height: 1.2em; margin: 8px 0 0; font-size: 0.8rem; color: var(--muted); }
+  .album {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .cell {
+    text-align: left;
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 12px;
+    min-height: 84px;
+    padding: 8px;
+  }
+  .cell .mini {
+    width: 22px; height: 22px; border-radius: 50%;
+    display: inline-block;
+    vertical-align: middle;
+    box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.15), inset 2px 2px 0 rgba(255, 255, 255, 0.4);
+  }
+  .cell .nm {
+    display: block;
+    margin-top: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .cell.is-lock { opacity: 0.72; }
+  .cell.is-lock .nm { color: var(--muted); font-weight: 600; }
+  .panel h3 { margin: 0; font-size: 1rem; letter-spacing: 0.06em; }
+  .row-between { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  [data-r="N"] { --c1: #f4f7f2; --c2: #3e7a62; }
+  [data-r="R"] { --c1: #f3f7fb; --c2: #2a5f90; }
+  [data-r="SR"] { --c1: #fff1ea; --c2: #c84328; }
+  [data-r="SSR"] { --c1: #fff6d2; --c2: #c4922a; }
+  .ball, .faller {
+    background: linear-gradient(180deg, var(--c1) 0 46%, #f7f3ea 46% 54%, var(--c2) 54%);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ball, .phase-landed .egg, .phase-pay .coin, .phase-drop .faller { animation: none !important; }
+    .phase-drop .faller { opacity: 0; }
+    .hem, .flap { transition: none; }
+  }
+  @media (max-width: 380px) {
+    .body-row { grid-template-columns: 64px 1fr 92px; }
+    .crank { width: 84px; height: 84px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">AICHI SHUKUTOKU · 初級中国語</p>
+      <h1>授業アイデアガチャ</h1>
+      <p class="lead">ハンドルを時計回りに一周。カプセルを割ると、今日の授業が一つ出てきます。</p>
+    </div>
+    <a id="back" href="../index.html">宿題サイトへ</a>
+  </header>
+
+  <div class="layout">
+    <div class="machine-col">
+      <div class="cab phase-ready" id="cab">
+        <div class="sign"><b>授業ガチャ</b><small>CAPSULE LESSON</small></div>
+        <div class="dome" aria-hidden="true">
+          <div class="dome-glass">
+            <div class="balls" id="balls"></div>
+            <div class="shine"></div>
+            <div class="shine2"></div>
+          </div>
+        </div>
+        <div class="body">
+          <div class="body-row">
+            <div class="slit" aria-hidden="true"><div class="faller" id="faller"></div></div>
+            <div>
+              <div class="slot" aria-hidden="true">
+                <div class="coin" id="coin"></div>
+                <div class="slot-hole"></div>
+              </div>
+              <div class="brand">初級中国語</div>
+            </div>
+            <button type="button" class="crank" id="crank" aria-label="ハンドルを回す">
+              <span class="arm"><span class="knob"></span></span>
+            </button>
+          </div>
+          <div class="bin">
+            <div class="flap" aria-hidden="true"></div>
+            <button type="button" class="egg" id="egg" hidden aria-label="カプセルを開ける">
+              <span class="hem hem-t"></span>
+              <span class="hem hem-b"></span>
+            </button>
+            <div class="hint" id="hint">タップして開ける</div>
+          </div>
+        </div>
+        <div class="feet" aria-hidden="true"><i></i><i></i></div>
+      </div>
+      <button type="button" class="turn" id="turn">ハンドルを回す</button>
+      <p class="fine" id="rates"></p>
+      <div class="tools">
+        <button type="button" id="mute">音：オン</button>
+        <span class="fine" id="how" style="margin:0">ドラッグでも回せます</span>
+      </div>
+    </div>
+
+    <div>
+      <section class="panel">
+        <div class="filters">
+          <label>レベル
+            <select id="level">
+              <option value="all">すべて</option>
+              <option value="初级">初級</option>
+              <option value="中级">中級</option>
+            </select>
+          </label>
+          <label>場面
+            <select id="type">
+              <option value="all">すべて</option>
+              <option value="热身">ウォームアップ</option>
+              <option value="口语">会話</option>
+              <option value="读解">読解</option>
+              <option value="视频">動画</option>
+              <option value="AI">AI</option>
+              <option value="点播">音声提出</option>
+            </select>
+          </label>
+        </div>
+        <div class="stats" id="stats"></div>
+      </section>
+
+      <section class="panel card" id="card" aria-live="polite">
+        <div class="empty" id="empty">
+          <strong>まだ空です</strong>
+          回すとカプセルが落ちます。割ると授業案が出ます。
+        </div>
+        <div id="result" hidden>
+          <div class="kicker" id="kicker"></div>
+          <h2 id="pname"></h2>
+          <p class="meta" id="pmeta"></p>
+          <div class="block"><b>授業での進め方</b><p id="pplan" lang="zh-CN"></p></div>
+          <div class="block"><b>学生への指示</b><p class="jp" id="pjp"></p></div>
+          <div class="block"><b>中国語の例</b><p id="pcn" lang="zh-CN"></p></div>
+          <div class="actions">
+            <button type="button" class="primary" id="copy">コピー</button>
+            <button type="button" id="fav">お気に入り</button>
+          </div>
+          <p class="msg" id="msg" role="status"></p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row-between">
+          <h3>図鑑</h3>
+          <button type="button" class="ghost" id="reveal">名称を隠す</button>
+        </div>
+        <div class="album" id="album"></div>
+        <p class="fine" id="storeNote" style="text-align:left">記録はこのブラウザだけに残ります。サーバーには送られません。</p>
+        <button type="button" class="ghost" id="reset">記録を消す</button>
+      </section>
+    </div>
+  </div>
+</div>
+<p id="live" class="sr-only" aria-live="polite"></p>
+<script>
+(function () {
+  'use strict';
+  var RAW = [
+    ['tone-face','声调表情包','初级','热身',5,'把 mā、má、mǎ、mà 写在黑板上。教师随机读一个音，学生用手势画声调，然后两人互相出题。','聞こえた声調を手で表し、ペアで問題を出し合いましょう。','mā、má、mǎ、mà'],
+    ['three-sec','三秒反应王','初级','热身',5,'教师出示数字、时间或物品图，学生三秒内说中文。先同桌练，再全班挑战，不淘汰。','絵や数字を見て、3秒以内に中国語で言いましょう。','三个、八点、一本书'],
+    ['weather','一句话天气主播','初级','口语',8,'学生两人一组，轮流播报今天和明天的天气，搭档追问一个问题。','今日と明日の天気を中国語で伝え、相手に一つ質問しましょう。','今天天气怎么样？明天会下雨吗？'],
+    ['campus','校园寻宝问路','初级','口语',12,'两人拿校园简图，一人选择目的地但不告诉对方，一人按照中文指令找到它。','キャンパスの地図を使い、中国語で道を案内しましょう。','请问，图书馆在哪儿？一直走，然后左转。'],
+    ['menu','菜单预算挑战','初级','口语',12,'准备简短中文菜单。每组设定50元预算，讨论后点餐，最后核对总价。','50元以内で注文し、ペアで店員と客の会話をしましょう。','我要这个。多少钱？一共四十八元。'],
+    ['true-false','真假自我介绍','初级','热身',8,'每人写三句简单中文介绍，其中一句虚构。搭档猜测哪一句不是真的。','自己紹介を3文作り、そのうち1文を作り話にしましょう。','我喜欢喝茶。我有一只猫。我每天跑步。'],
+    ['silent','无声电视剧','初级','视频',10,'选取一段20秒的无声生活场景，学生观察人物动作，编两句中文台词，再与原声比较。','音声なしで場面を見て、登場人物のセリフを2文考えましょう。','你去哪儿？我去买东西。'],
+    ['relay','台词接力','初级','视频',8,'选三句短台词，先听后暂停。学生轮流接下一句，最后按角色完整表演。','セリフを聞き、次のセリフを言ってから役割を交代しましょう。','你吃饭了吗？还没呢。一起去吧。'],
+    ['next-line','暂停后的下一句','中级','视频',12,'在剧情转折前暂停。每组写两种合理的后续台词，说明依据，再看原片比较。','続きのセリフを2通り考え、その根拠を説明しましょう。','我觉得他可能会说……，因为……'],
+    ['subtitle','字幕侦探','中级','视频',10,'先看一段短视频的日语字幕，再听中文原声，找出一个翻译时改变表达方式的地方。','日本語字幕と中国語の音声を比べ、表現の違いを一つ見つけましょう。','字面上是……，这里其实表示……'],
+    ['titles','标题盲盒','中级','读解',10,'只展示课文正文，不给标题。学生拟两个标题，并引用原文说明选择。','本文だけを読み、タイトルを2つ考えて根拠を説明しましょう。','我选择这个标题，是因为文中提到……'],
+    ['three-say','一句原文三种说法','中级','读解',12,'选择课文关键句，学生分别改成口语、简洁书面语及面向初级学习者的说法。','本文の一文を、会話・簡潔な文章・初級者向けの表現に言い換えましょう。','换句话说……；简单来说……'],
+    ['evidence','找证据的讨论','中级','读解',15,'针对课文提出有两种合理答案的问题。每组引用两处原文，再听对方解释。','意見を述べる際、本文から根拠を2つ示しましょう。','我的依据是……；不过也可以理解为……'],
+    ['culture','跨文化翻译官','中级','口语',15,'选择称谓、送礼或点餐习惯等主题，学生为第一次到中国的日本朋友做一分钟中文说明，注意个体差异。','初めて中国へ行く友人に、文化や習慣を中国語で説明しましょう。','在一些场合……；不过，每个人的习惯也不同。'],
+    ['ai-partner','AI是搭档不是代笔','中级','AI',15,'学生先独立写四句观点。教师提供AI生成的另一种观点，小组比较并保留自己的最终表达。无需上传个人信息。','まず自分の意見を書き、AIの例と比較して、自分の表現を完成させましょう。','我原来的想法是……；比较之后，我仍然认为……'],
+    ['ai-judge','AI句子鉴定局','中级','AI',12,'教师提前准备AI生成的三句表达，含一处可讨论的不自然用法。学生找理由并用词典或教材核对。','AIが作った例文を検討し、辞書や教材で根拠を確認しましょう。','这句话能理解，但更自然的说法是……'],
+    ['ai-shop','AI角色扮演彩排','初级','AI',10,'教师在屏幕上让AI扮演店员，每次只说一句简单中文。学生先自己说，再由教师操作AI回应。','店員役のAIとの会話を練習しましょう。まず自分で答えを考えます。','你好，我想买……；有没有别的颜色？'],
+    ['diary','三句生活日记','初级','点播',8,'学生用本课词汇录制20秒三句日记，可使用虚构内容，不要求露脸。','今週の単語を使い、3文の短い日記を音声で提出しましょう。架空の内容でも構いません。','今天我……。然后我……。我觉得……。'],
+    ['future','给未来的自己留言','中级','点播',12,'学生录制约一分钟中文留言，说一件已完成的事、一件计划做的事，以及一个理由。可虚构。','未来の自分へ約1分の中国語メッセージを録音しましょう。','我已经……；接下来我打算……；因为……'],
+    ['review','一分钟影评','中级','点播',12,'学生任选课堂短片中的一个场景，录制一分钟感想，包含情节描述和自己的观点。','授業の映像から一場面を選び、内容と感想を約1分で話しましょう。','最让我印象深刻的是……；我认为……'],
+    ['keywords','找出关键词','初级','读解',8,'给学生一段四至六句的简单短文，先圈出人物、时间与地点，再用中文回答三个问题。','短い文章から人物・時間・場所を探し、中国語で答えましょう。','谁？什么时候？在哪儿？'],
+    ['pair','词语配对接龙','初级','读解',8,'将本课常用动宾搭配拆成两组卡片，学生配对后造一句自己的句子。','単語カードを組み合わせ、自分の文を一つ作りましょう。','看电影、喝咖啡、坐地铁'],
+    ['chain','一人一句故事','中级','热身',8,'教师给出开头，每人接一句，最后一人总结。允许学生提前写下关键词。','一人一文ずつ話をつなぎ、最後に物語をまとめましょう。','有一天……；没想到……；最后……'],
+    ['shadow','跟读小剧场','初级','点播',8,'学生听教师提供的两句台词，分别跟读两遍，再换一个场景中的关键词说出新句子。','2つのセリフをまねして読み、単語を入れ替えて新しい文を作りましょう。','我想喝咖啡。→ 我想喝茶。']
+  ];
+  function rarityOf(tp) {
+    if (tp === '热身') return 'N';
+    if (tp === '口语' || tp === '读解') return 'R';
+    if (tp === '视频' || tp === '点播') return 'SR';
+    return 'SSR';
+  }
+  var PRIZES = RAW.map(function (row) {
+    return { id: row[0], name: row[1], lv: row[2], tp: row[3], min: row[4], plan: row[5], jp: row[6], cn: row[7], r: rarityOf(row[3]) };
+  });
+  var BY_ID = {};
+  PRIZES.forEach(function (p) { BY_ID[p.id] = p; });
+  var LV = { '初级': '初級', '中级': '中級' };
+  var TP = { '热身': 'ウォームアップ', '口语': '会話', '读解': '読解', '视频': '動画', 'AI': 'AI', '点播': '音声提出' };
+  var RN = { N: 'ノーマル', R: 'レア', SR: 'スーパーレア', SSR: 'レジェンド' };
+  var RATES = [['N', 55], ['R', 28], ['SR', 12], ['SSR', 5]];
+  var ORDER = ['N', 'R', 'SR', 'SSR'];
+  var KEY = 'kd-idea-gacha-v1';
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var T = reduce ? { pay: 30, tumble: 30, drop: 30, open: 30 } : { pay: 420, tumble: 760, drop: 680, open: 460 };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var cab = $('cab'), crank = $('crank'), turn = $('turn'), egg = $('egg'), faller = $('faller');
+  var phase = 'ready', drag = null, rot = 0, spinning = false, pending = null, timers = [], shownId = null;
+  var ac = null, memOnly = false;
+
+  function blank() {
+    return { pulls: 0, pitySR: 0, pitySSR: 0, owned: {}, fav: [], revealNames: false, muted: false, lastId: '' };
+  }
+  function load() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (!raw || typeof raw !== 'object') return blank();
+      var s = blank();
+      s.pulls = raw.pulls | 0;
+      s.pitySR = Math.max(0, Math.min(9, raw.pitySR | 0));
+      s.pitySSR = Math.max(0, Math.min(29, raw.pitySSR | 0));
+      s.revealNames = !!raw.revealNames;
+      s.muted = !!raw.muted;
+      s.lastId = BY_ID[raw.lastId] ? raw.lastId : '';
+      if (raw.owned && typeof raw.owned === 'object') {
+        Object.keys(raw.owned).forEach(function (id) {
+          if (BY_ID[id]) s.owned[id] = raw.owned[id] | 0;
+        });
+      }
+      if (Array.isArray(raw.fav)) s.fav = raw.fav.filter(function (id) { return BY_ID[id]; });
+      return s;
+    } catch (e) {
+      memOnly = true;
+      return blank();
+    }
+  }
+  var state = load();
+
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); }
+    catch (e) { memOnly = true; }
+    var note = $('storeNote');
+    if (memOnly) note.textContent = 'このブラウザは保存できません。記録はページを閉じると消えます。';
+  }
+
+  function pool() {
+    var lv = $('level').value, tp = $('type').value;
+    return PRIZES.filter(function (p) {
+      return (lv === 'all' || p.lv === lv) && (tp === 'all' || p.tp === tp);
+    });
+  }
+  function rateRows(list) {
+    var avail = RATES.filter(function (pair) { return list.some(function (p) { return p.r === pair[0]; }); });
+    var sum = avail.reduce(function (s, pair) { return s + pair[1]; }, 0) || 1;
+    return avail.map(function (pair) { return [pair[0], Math.round(1000 * pair[1] / sum) / 10]; });
+  }
+  function pick(list) {
+    var floor = 0, tag = null;
+    if (state.pitySSR >= 29) { floor = 3; tag = 'SSR'; }
+    else if (state.pitySR >= 9) { floor = 2; tag = 'SR'; }
+    var tiers = RATES.filter(function (pair) {
+      return ORDER.indexOf(pair[0]) >= floor && list.some(function (p) { return p.r === pair[0]; });
+    });
+    var held = null;
+    if (!tiers.length) {
+      held = tag;
+      tiers = RATES.filter(function (pair) { return list.some(function (p) { return p.r === pair[0]; }); });
+      tag = null;
+    }
+    var sum = tiers.reduce(function (s, pair) { return s + pair[1]; }, 0);
+    var roll = Math.random() * sum, rarity = tiers[0][0], i;
+    for (i = 0; i < tiers.length; i++) {
+      roll -= tiers[i][1];
+      if (roll <= 0) { rarity = tiers[i][0]; break; }
+    }
+    var cands = list.filter(function (p) { return p.r === rarity; });
+    var fresh = cands.filter(function (p) { return !state.owned[p.id]; });
+    var bag = fresh.length ? fresh : cands;
+    return { item: bag[Math.floor(Math.random() * bag.length)], fromPity: tag, held: held };
+  }
+  function commit(result) {
+    var item = result.item;
+    var isNew = !state.owned[item.id];
+    state.pulls += 1;
+    state.owned[item.id] = (state.owned[item.id] || 0) + 1;
+    state.lastId = item.id;
+    if (!result.held) {
+      if (item.r === 'SSR') { state.pitySR = 0; state.pitySSR = 0; }
+      else if (item.r === 'SR') { state.pitySR = 0; state.pitySSR = Math.min(29, state.pitySSR + 1); }
+      else { state.pitySR = Math.min(9, state.pitySR + 1); state.pitySSR = Math.min(29, state.pitySSR + 1); }
+    }
+    save();
+    return isNew;
+  }
+
+  function paintRates() {
+    var rows = rateRows(pool());
+    $('rates').textContent = 'いまの提供割合　' + rows.map(function (r) { return r[0] + ' ' + r[1] + '%'; }).join('  ·  ') + '　／　10回以内にSR以上、30回以内にSSR';
+  }
+  function paintStats() {
+    var owned = Object.keys(state.owned).length;
+    $('stats').textContent = '';
+    var bits = [
+      ['回数', String(state.pulls)],
+      ['図鑑', owned + ' / ' + PRIZES.length],
+      ['SRまで', 'あと ' + (10 - state.pitySR)],
+      ['SSRまで', 'あと ' + (30 - state.pitySSR)]
+    ];
+    bits.forEach(function (b) {
+      var span = document.createElement('span');
+      span.append(document.createTextNode(b[0] + ' '));
+      var strong = document.createElement('b');
+      strong.textContent = b[1];
+      span.append(strong);
+      $('stats').append(span);
+    });
+    paintRates();
+    $('reveal').textContent = state.revealNames ? '名称を隠す' : '名称を表示';
+    $('mute').textContent = state.muted ? '音：オフ' : '音：オン';
+  }
+  function mini(r) {
+    var s = document.createElement('span');
+    s.className = 'mini';
+    s.setAttribute('data-r', r);
+    s.style.background = 'linear-gradient(180deg, var(--c1) 0 46%, #fff 46% 54%, var(--c2) 54%)';
+    return s;
+  }
+  function renderAlbum() {
+    var box = $('album');
+    box.textContent = '';
+    var list = PRIZES.slice().sort(function (a, b) {
+      return ORDER.indexOf(a.r) - ORDER.indexOf(b.r) || a.name.localeCompare(b.name, 'zh');
+    });
+    list.forEach(function (p) {
+      var owned = !!state.owned[p.id];
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cell' + (owned ? '' : ' is-lock');
+      btn.append(mini(p.r));
+      var nm = document.createElement('span');
+      nm.className = 'nm';
+      if (owned || state.revealNames) {
+        nm.textContent = (state.fav.indexOf(p.id) >= 0 ? '★ ' : '') + p.name;
+      } else {
+        nm.textContent = '未排出';
+      }
+      btn.append(nm);
+      btn.addEventListener('click', function () {
+        if (!owned && !state.revealNames) return;
+        showCard(p, { preview: true });
+      });
+      box.append(btn);
+    });
+  }
+  function showCard(item, meta) {
+    meta = meta || {};
+    shownId = item.id;
+    $('empty').hidden = true;
+    $('result').hidden = false;
+    var kicker = $('kicker');
+    kicker.textContent = '';
+    function tag(text, cls) {
+      var s = document.createElement('span');
+      s.className = 'tag' + (cls ? ' ' + cls : '');
+      s.textContent = text;
+      kicker.append(s);
+    }
+    tag(item.r + ' ' + RN[item.r], 'r-' + item.r);
+    if (!meta.preview && meta.isNew) tag('NEW');
+    else if (!meta.preview && meta.isNew === false) tag('ダブり');
+    if (meta.fromPity) tag('天井');
+    if (meta.held) tag('天井は温存');
+    $('pname').textContent = item.name;
+    $('pmeta').textContent = LV[item.lv] + ' · ' + TP[item.tp] + ' · 約' + item.min + '分';
+    $('pplan').textContent = item.plan;
+    $('pjp').textContent = item.jp;
+    $('pcn').textContent = item.cn;
+    $('fav').textContent = state.fav.indexOf(item.id) >= 0 ? 'お気に入り解除' : 'お気に入り';
+    $('msg').textContent = '';
+    $('live').textContent = item.name + '。' + $('pmeta').textContent;
+    if (!meta.preview && window.innerWidth < 900 && !reduce) {
+      $('card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function audio() {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(freq, dur, type, vol, slide) {
+    if (state.muted) return;
+    try {
+      var a = audio(), t = a.currentTime, o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, slide), t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g); g.connect(a.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    } catch (e) {}
+  }
+  function noise(dur, vol) {
+    if (state.muted) return;
+    try {
+      var a = audio(), n = Math.floor(a.sampleRate * dur), buf = a.createBuffer(1, n, a.sampleRate);
+      var data = buf.getChannelData(0), i;
+      for (i = 0; i < n; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      var src = a.createBufferSource();
+      src.buffer = buf;
+      var filter = a.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 700;
+      var g = a.createGain();
+      g.gain.value = vol;
+      src.connect(filter); filter.connect(g); g.connect(a.destination);
+      src.start();
+    } catch (e) {}
+  }
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function setPhase(next) {
+    phase = next;
+    cab.className = 'cab phase-' + next;
+  }
+  function paintCapsule(r) {
+    faller.setAttribute('data-r', r);
+    egg.setAttribute('data-r', r);
+  }
+  function syncTurn() {
+    if (phase === 'landed') {
+      turn.disabled = false;
+      turn.textContent = 'カプセルを開ける';
+    } else if (phase === 'ready' || phase === 'opened') {
+      turn.disabled = !pool().length;
+      turn.textContent = pool().length ? 'ハンドルを回す' : 'この条件はありません';
+    } else {
+      turn.disabled = true;
+      turn.textContent = '排出中…';
+    }
+  }
+  function startPull() {
+    if (phase !== 'ready' && phase !== 'opened') return;
+    var list = pool();
+    if (!list.length) { syncTurn(); return; }
+    try { audio(); } catch (e) {}
+    pending = pick(list);
+    paintCapsule(pending.item.r);
+    egg.hidden = true;
+    clearTimers();
+    drag = null;
+    rot = 0;
+    crank.style.transition = '';
+    crank.style.transform = 'rotate(0deg)';
+    setPhase('pay');
+    syncTurn();
+    tone(920, 0.09, 'square', 0.04, 420);
+    later(function () {
+      setPhase('tumble');
+      noise(0.12, 0.12);
+      later(function () { noise(0.1, 0.1); }, 180);
+      later(function () {
+        setPhase('drop');
+        tone(140, 0.16, 'sine', 0.07, 70);
+        noise(0.14, 0.16);
+        later(function () {
+          egg.hidden = false;
+          setPhase('landed');
+          syncTurn();
+          if (navigator.vibrate) navigator.vibrate(12);
+        }, T.drop);
+      }, T.tumble);
+    }, T.pay);
+  }
+  function openCapsule() {
+    if (phase !== 'landed' || !pending) return;
+    setPhase('opening');
+    syncTurn();
+    var item = pending.item;
+    if (item.r === 'SSR') {
+      tone(523, 0.12, 'sine', 0.05);
+      later(function () { tone(659, 0.12, 'sine', 0.05); }, 90);
+      later(function () { tone(784, 0.22, 'sine', 0.06); }, 180);
+    } else {
+      tone(520, 0.08, 'triangle', 0.05, 880);
+      noise(0.08, 0.08);
+    }
+    later(function () {
+      var isNew = commit(pending);
+      showCard(item, { isNew: isNew, fromPity: pending.fromPity, held: pending.held });
+      setPhase('opened');
+      paintStats();
+      renderAlbum();
+      syncTurn();
+    }, T.open);
+  }
+
+  function autoSpin() {
+    if (drag || spinning) return;
+    if (phase !== 'ready' && phase !== 'opened') {
+      if (phase === 'landed') openCapsule();
+      return;
+    }
+    if (!pool().length) return;
+    try { audio(); } catch (e) {}
+    if (reduce) { startPull(); return; }
+    spinning = true;
+    turn.disabled = true;
+    var start = null;
+    function frame(now) {
+      if (!start) start = now;
+      var p = Math.min(1, (now - start) / 700);
+      rot = p * 360;
+      crank.style.transform = 'rotate(' + rot + 'deg)';
+      if (Math.floor(p * 12) !== Math.floor(((now - 16 - start) / 700) * 12)) noise(0.03, 0.08);
+      if (p < 1) requestAnimationFrame(frame);
+      else { spinning = false; startPull(); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function angOf(e) {
+    var r = crank.getBoundingClientRect();
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2));
+  }
+  crank.addEventListener('pointerdown', function (e) {
+    if (phase !== 'ready' && phase !== 'opened') return;
+    if (!pool().length) return;
+    crank.setPointerCapture(e.pointerId);
+    crank.style.transition = 'none';
+    drag = { last: angOf(e), acc: 0 };
+    try { audio(); } catch (err) {}
+  });
+  crank.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var a = angOf(e), d = a - drag.last;
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    drag.last = a;
+    var deg = d * 180 / Math.PI;
+    if (deg > 0) {
+      rot += deg;
+      var prev = drag.acc;
+      drag.acc += deg;
+      if (Math.floor(drag.acc / 30) !== Math.floor(prev / 30)) noise(0.025, 0.09);
+    } else {
+      rot += deg * 0.12;
+    }
+    crank.style.transform = 'rotate(' + rot + 'deg)';
+    if (drag.acc >= 300) {
+      drag = null;
+      startPull();
+    }
+  });
+  function endDrag() {
+    if (!drag) return;
+    drag = null;
+    crank.style.transition = 'transform .35s cubic-bezier(.2,.8,.2,1)';
+    rot = 0;
+    crank.style.transform = 'rotate(0deg)';
+  }
+  crank.addEventListener('pointerup', endDrag);
+  crank.addEventListener('pointercancel', endDrag);
+  crank.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); autoSpin(); }
+  });
+  turn.addEventListener('click', autoSpin);
+  egg.addEventListener('click', openCapsule);
+
+  $('level').addEventListener('change', function () { paintStats(); syncTurn(); });
+  $('type').addEventListener('change', function () { paintStats(); syncTurn(); });
+  $('mute').addEventListener('click', function () { state.muted = !state.muted; save(); paintStats(); });
+  $('reveal').addEventListener('click', function () { state.revealNames = !state.revealNames; save(); renderAlbum(); paintStats(); });
+  $('fav').addEventListener('click', function () {
+    if (!shownId) return;
+    var i = state.fav.indexOf(shownId);
+    if (i >= 0) state.fav.splice(i, 1); else state.fav.push(shownId);
+    save();
+    $('fav').textContent = state.fav.indexOf(shownId) >= 0 ? 'お気に入り解除' : 'お気に入り';
+    renderAlbum();
+  });
+  $('copy').addEventListener('click', function () {
+    var item = BY_ID[shownId];
+    if (!item) return;
+    var text = [
+      item.name,
+      LV[item.lv] + '・' + TP[item.tp] + '・約' + item.min + '分・' + item.r,
+      '授業での進め方：' + item.plan,
+      '学生への指示：' + item.jp,
+      '中国語の例：' + item.cn
+    ].join('\n');
+    function ok() { $('msg').textContent = 'コピーしました。'; }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.width = '100%';
+      $('msg').textContent = '';
+      $('msg').append(ta);
+      ta.focus();
+      ta.select();
+      $('msg').append(document.createTextNode(' 選ばれた文字をコピーしてください。'));
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok, fallback);
+    } else fallback();
+  });
+  $('reset').addEventListener('click', function () {
+    if (!window.confirm('このブラウザのガチャ記録を消しますか？')) return;
+    state = blank();
+    save();
+    shownId = null;
+    $('result').hidden = true;
+    $('empty').hidden = false;
+    paintStats();
+    renderAlbum();
+    syncTurn();
+  });
+
+  var LAYOUT = [[18,62,'N'],[34,28,'SSR'],[52,48,'R'],[70,26,'SR'],[28,78,'R'],[48,72,'N'],[66,64,'SR'],[80,46,'N'],[40,50,'R']];
+  LAYOUT.forEach(function (b, idx) {
+    var el = document.createElement('span');
+    el.className = 'ball';
+    el.setAttribute('data-r', b[2]);
+    el.style.left = b[0] + '%';
+    el.style.top = b[1] + '%';
+    el.style.animationDelay = (-idx * 0.27) + 's';
+    $('balls').append(el);
+  });
+
+  if (!/\/gacha\/?/.test(location.pathname) && !/\/gacha\/index\.html$/.test(location.pathname)) {
+    $('back').href = 'https://tcll1988.github.io/kaiwa-dokai/';
+  }
+  paintStats();
+  renderAlbum();
+  syncTurn();
+  if (state.lastId) showCard(BY_ID[state.lastId], { preview: true });
+})();
+</script>
+</body>
+</html>
