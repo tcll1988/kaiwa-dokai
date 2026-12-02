@@ -156,6 +156,7 @@ h1:empty, h6:empty { display: none; }
 body.ui-portal {
   min-height: 100vh;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 28px max(16px, env(safe-area-inset-right)) 44px max(16px, env(safe-area-inset-left));
@@ -2109,6 +2110,414 @@ html body input.kd-wait { animation: kd-pulse 1s ease-in-out infinite; }
     font-size: 17.5px;
   }
 }
+
+/* ==========================================================================
+   9. HANZI GACHA, PLAYER TOOLS, FLASHCARDS, PINYIN PREVIEW & REVIEW NOTEBOOK
+   ========================================================================== */
+html body [hidden] { display: none !important; }
+
+/* Portal Hanzi Gacha Ticket */
+html body a.kd-gacha-ticket {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #1b2422 0%, #121817 100%);
+  border: 1px solid rgba(212, 155, 53, 0.42);
+  color: #f6f2e8 !important;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+html body a.kd-gacha-ticket:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+.kd-gt-seal {
+  width: 38px;
+  height: 38px;
+  border-radius: 9px;
+  background: var(--seal);
+  color: #fff;
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+}
+.kd-gt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+.kd-gt-kicker {
+  font-family: var(--font-py);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #ebc167;
+}
+.kd-gt-title {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #fff;
+  word-break: keep-all;
+}
+.kd-gt-meta {
+  font-size: 0.78rem;
+  color: var(--console-muted);
+}
+.kd-gt-meta b { color: #ffe39b; }
+.kd-gt-cta {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3c456, #d4961a);
+  color: #3d2400;
+  font-size: 0.78rem;
+  font-weight: 900;
+  white-space: nowrap;
+  flex: none;
+}
+
+/* Portal Mistake Trigger */
+html body button.kd-mistake-trigger {
+  width: 100%;
+  min-height: 40px !important;
+  margin: 10px 0 0 !important;
+  padding: 8px 13px !important;
+  border-radius: 11px;
+  background: var(--seal-soft);
+  border: 1px solid rgba(200, 67, 40, 0.3);
+  color: var(--seal) !important;
+  font-size: 0.8rem !important;
+  font-weight: 800 !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: none;
+}
+
+/* Sidebar Rail Gacha & Mistake Row */
+.kd-rail-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+html body a.kd-rail-gacha {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: 9px;
+  background: rgba(212, 155, 53, 0.14);
+  border: 1px solid rgba(212, 155, 53, 0.36);
+  color: #ffe9b0 !important;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 800;
+  transition: background 0.15s;
+}
+html body a.kd-rail-gacha:hover {
+  background: rgba(212, 155, 53, 0.24);
+}
+.kd-rg-coin {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 232, 168, 0.2);
+  color: #ffd778;
+  font-family: var(--font-py);
+  font-size: 0.76rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.kd-rg-coin.is-bump { animation: kdCoinBump 0.38s ease; }
+@keyframes kdCoinBump { 50% { transform: scale(1.22); } }
+
+html body button.kd-rail-miss {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border-radius: 9px;
+  background: rgba(200, 67, 40, 0.22);
+  border: 1px solid rgba(235, 108, 82, 0.45);
+  color: #ffd3c9 !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  box-shadow: none;
+  white-space: nowrap;
+}
+html body button.kd-rail-miss b {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--seal);
+  color: #fff;
+  font-size: 0.7rem;
+}
+
+@media (min-width: 960px) {
+  .kd-rail-tools {
+    flex-direction: column;
+    align-items: stretch;
+    margin-top: 0;
+    gap: 8px;
+  }
+  html body a.kd-rail-gacha {
+    min-height: 44px;
+    padding: 0 13px;
+    border-radius: 11px;
+    font-size: 0.86rem;
+  }
+  html body button.kd-rail-miss {
+    justify-content: space-between;
+    min-height: 40px !important;
+    padding: 0 13px !important;
+    border-radius: 11px;
+  }
+}
+
+/* Gacha CTA Button on Hub / Index / Done */
+html body a.ui-btn.kd-btn--gacha {
+  background: linear-gradient(180deg, #fff6df, #fbe7b5);
+  border-color: rgba(180, 122, 16, 0.42);
+  color: #4f3200 !important;
+  font-weight: 800;
+}
+html body a.ui-btn.kd-btn--gacha:hover {
+  background: linear-gradient(180deg, #ffefc6, #f7dc96);
+}
+
+/* Audio Console Sub-row (Speed / Repeat / Shadowing / Flashcards) */
+html body #title tr.kd-console-sub {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  justify-content: center;
+}
+html body #title td.kd-console-sub-td {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+}
+html body #title button.kd-popt {
+  min-height: 30px !important;
+  padding: 0 10px !important;
+  margin: 0 !important;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--console-muted) !important;
+  font: 700 0.74rem/1 var(--font-ja) !important;
+  box-shadow: none;
+}
+html body #title button.kd-popt:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.15);
+  transform: none;
+}
+html body #title button.kd-popt.is-on {
+  background: rgba(212, 155, 53, 0.24);
+  border-color: rgba(235, 193, 103, 0.65);
+  color: #ffe8a6 !important;
+}
+
+/* Shadowing "Your Turn" Progress Indicator */
+lable.kd-shadow {
+  background: #e9f5ef !important;
+  box-shadow: inset 3px 0 0 var(--ok);
+}
+
+/* Vocabulary Flashcard Deck */
+.kd-flashdeck {
+  max-width: 520px;
+  margin: 0 auto 20px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  padding: 18px 16px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.kd-fc-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+html body button.kd-fc-card {
+  width: 100%;
+  min-height: 190px !important;
+  margin: 0 !important;
+  padding: 24px 16px !important;
+  border-radius: 18px;
+  background: var(--surface-tint);
+  border: 1.5px solid var(--line-strong);
+  color: var(--ink) !important;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-xs);
+}
+.kd-fc-front b, .kd-fc-back b {
+  display: block;
+  font-family: var(--font-zh);
+  font-size: 2.2rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.kd-fc-front small {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.kd-fc-back i {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-family: var(--font-py);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.kd-fc-back em {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.kd-fc-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+html body button.kd-fc-btn {
+  min-height: 38px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--line-strong);
+  color: var(--ink) !important;
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  box-shadow: none;
+}
+html body button.kd-fc-btn.is-known {
+  background: var(--ok-soft);
+  border-color: var(--ok-line);
+  color: var(--ok) !important;
+}
+
+/* Live Numeric Pinyin Tone Preview Pill (ha3o -> hǎo) */
+.kd-py-preview {
+  display: inline-flex;
+  align-items: center;
+  margin: 4px 6px 0;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-py);
+  font-size: 0.9rem;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+/* Mistake Notebook Modal */
+.kd-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(16, 22, 24, 0.68);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.kd-modal-sheet {
+  width: 540px;
+  max-width: 100%;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--shadow-deep);
+}
+.kd-modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.kd-modal-head h3 {
+  margin: 2px 0 0;
+  font-size: 1.12rem;
+}
+html body button.kd-modal-close {
+  width: 34px;
+  height: 34px;
+  min-height: 34px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50%;
+  background: var(--surface-subtle);
+  color: var(--ink) !important;
+  box-shadow: none;
+}
+.kd-modal-note {
+  margin: 8px 0 14px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.kd-mistake-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+html body a.kd-mistake-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background: var(--surface-tint);
+  border: 1px solid var(--line-strong);
+  color: var(--ink) !important;
+  text-decoration: none;
+}
+html body a.kd-mistake-item:hover { background: var(--accent-soft); }
+.kd-mistake-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kd-mistake-main b { font-size: 0.88rem; }
+.kd-mistake-main small { font-size: 0.76rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kd-mistake-cta { font-size: 0.78rem; font-weight: 800; color: var(--seal); white-space: nowrap; }
+.kd-mistake-empty { padding: 20px; text-align: center; color: var(--muted); font-size: 0.86rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }

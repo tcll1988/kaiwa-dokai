@@ -4,6 +4,7 @@
 
 - 入口：<https://tcll1988.github.io/kaiwa-dokai/>
 - 会話：`kaiwa/k1.html`　読解：`dokai/d1.html`
+- 単語ガチャ（漢字カプセル堂）：<https://tcll1988.github.io/kaiwa-dokai/hanzi-gacha/>（`hanzi-gacha/index.html`。会話・読解 全832語の実音声＆例文カード図鑑。宿題正解やクイズでコイン獲得）
 - 授業アイデアガチャ：<https://tcll1988.github.io/kaiwa-dokai/gacha/>（`gacha/index.html`。ハンドルを回すと授業案がカプセルで出る。記録はブラウザ内だけ）
 
 不需要构建（build），也不依赖任何框架。改完 HTML／JS 推到 main，几分钟后网页自动更新。
@@ -13,7 +14,8 @@
 ## 1. 目录结构
 
 ```
-index.html                 入口（会話 / 読解，以及授業アイデアガチャ）
+index.html                 入口（会話 / 読解，以及単語ガチャ・授業アイデアガチャ）
+hanzi-gacha/               ★ 单词扭蛋机＆图鉴（全28课832词・原生音频・宿题联动赚金币；旧版保留在 classic.html）
 gacha/index.html           授業アイデアガチャ（独立页面，不加载共通 ui.js）
 kaiwa/  dokai/             两个站点，结构完全相同
   k1.html / d1.html        课程一览（第1〜14課）
@@ -47,7 +49,7 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 `kaiwa/assets/js`・`kaiwa/assets/ui/ui.css`・`ui.js` 是原本，`dokai` 下是副本。
 **只改 kaiwa 那份，然后运行** `python3 tools/sync_assets.py` 复制到 dokai。
 
-改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。现在 `ui.css`、`ui.js` 是 `20261128b`，`quiz.js` 是 `20261024b`，其余是 `20261024`。
+改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。现在 `player.js`、`quiz.js`、`ui.css`、`ui.js` 均为 `20261202`（`lessons.js` 是 `20261024`）。
 
 ---
 

@@ -17,6 +17,13 @@
  *  - 再生ボタンの状態: 読み込み中 .kd-wait / 再生中 .kd-on + aria-pressed、
  *    全文朗読ボタンは再生中「停止」表示になり、もう一度押すと止まる
  *  - 音声が読み込めないときは「音声を読み込めませんでした」と表示して次の文へ
+ *
+ * 再生オプション（ui.js のコンソールから操作。端末に記憶。既定はすべてオフ＝従来どおり）
+ *   rate   … 再生速度 0.75 / 1 / 1.25
+ *   loop   … リピート：1文タップならその文を繰り返し、全文朗読なら最後まで行ったら最初から。
+ *            リピート中に同じ文（聞き取りの「再生」ボタン）をもう一度押すと停止
+ *   shadow … シャドーイング：1文ごとに「音声の長さ＋α」だけ間を空けて、後について読む時間を作る
+ *   KDPlayer.opts() / KDPlayer.setOpts({ rate, loop, shadow }) → 'kd:playeropts' イベント
  */
 (function (w, d) {
   'use strict';
@@ -24,6 +31,20 @@
   var SOUND_DIR = 'sound/';
   var PREF_KEY = 'kd-view-mode';          // 表示切替をページ間で覚える
   var MODES = { chinese: [1, 0, 0], japanese: [1, 1, 0], pinyin: [1, 0, 1], everything: [1, 1, 1] };
+  var OPT_KEY = 'kd-player';
+  var RATES = [0.75, 1, 1.25];
+  var opts = { rate: 1, loop: false, shadow: false };
+  try {
+    var savedOpts = JSON.parse(w.localStorage.getItem(OPT_KEY) || 'null');
+    if (savedOpts) {
+      if (RATES.indexOf(+savedOpts.rate) >= 0) opts.rate = +savedOpts.rate;
+      opts.loop = !!savedOpts.loop;
+      opts.shadow = !!savedOpts.shadow;
+    }
+  } catch (_) { }
+  var lastFile = null;                     // いま audio に入れた音声ファイル名（リピート用）
+  var gapTimer = 0, gapPrefix = null;      // シャドーイングの間（ま）
+
 
   var audio = null;
   var queue = [];      // 全文朗読の順番（id の接頭辞）
@@ -45,7 +66,7 @@
     }
     audio.preload = 'none';
     // イベントは 1 回だけ登録する（旧コードはここが毎回増えていた）
-    audio.addEventListener('ended', function () { if (srcToken === token) next(); });
+    audio.addEventListener('ended', function () { if (srcToken === token) afterEnd(); });
     audio.addEventListener('error', function () {
       if (!audio.getAttribute('src') || srcToken !== token) return;
       if (w.console) console.warn('[player] 音声を読み込めません:', audio.getAttribute('src'));
@@ -110,11 +131,14 @@
 
   function load(prefix, file) {
     var a = getAudio();
+    clearGap();
     mark(current, false);
     current = prefix;
     mark(current, true);
     token += 1; srcToken = token; loading = true;
+    lastFile = file;
     a.src = SOUND_DIR + file;
+    applyRate(a);
     var my = token, p = a.play();
     if (p && p.catch) p.catch(function (e) {
       // 次の音声に切り替えた時の AbortError は正常
@@ -130,7 +154,13 @@
     }
   }
 
-  // ended / error 時に呼ばれる。全文朗読中なら次の文へ、そうでなければ停止
+  // src を入れ替えると playbackRate が defaultPlaybackRate に戻るので、両方そろえる
+  function applyRate(a) {
+    if (!a) return;
+    try { a.defaultPlaybackRate = opts.rate; a.playbackRate = opts.rate; } catch (_) { }
+  }
+
+  // error 時に呼ばれる。全文朗読中なら次の文へ、そうでなければ停止（リピートしない＝読めない音声で無限ループしない）
   function next() {
     if (pos >= 0 && pos + 1 < queue.length) {
       pos += 1;
@@ -140,7 +170,59 @@
     }
   }
 
+  // ended 時に呼ばれる。シャドーイングなら間を空けてから、リピートなら同じ文（全文なら先頭）へ
+  function afterEnd() {
+    var goOn = pos >= 0 || (opts.loop && lastFile);
+    if (!goOn) { finish(); return; }
+    if (opts.shadow) {
+      var my = token;
+      var dur = audio && isFinite(audio.duration) ? audio.duration : 0;
+      var gap = Math.round(Math.min(9000, Math.max(1600, dur * 1000 / opts.rate * 1.15 + 500)));
+      clearGap();
+      gapPrefix = current;
+      shadowMark(gapPrefix, gap);
+      gapTimer = setTimeout(function () {
+        gapTimer = 0;
+        shadowMark(gapPrefix, 0);
+        gapPrefix = null;
+        if (my === token) advance();
+      }, gap);
+      return;
+    }
+    advance();
+  }
+  function advance() {
+    if (pos >= 0) {
+      if (pos + 1 < queue.length) { pos += 1; load(queue[pos], queue[pos] + '.mp3'); }
+      else if (opts.loop && queue.length) { pos = 0; load(queue[0], queue[0] + '.mp3'); }
+      else finish();
+    } else if (opts.loop && lastFile) {
+      load(current, lastFile);
+    } else {
+      finish();
+    }
+  }
+  // シャドーイングの「あなたの番」表示（行の下に間の長さだけ伸びるバー）
+  function shadowMark(prefix, ms) {
+    if (!prefix) {
+      if (activeBtn) activeBtn.classList.toggle('kd-shadow', !!ms);
+      return;
+    }
+    ['_ch', '_py', '_jp'].forEach(function (suf) {
+      var el = d.getElementById(prefix + suf);
+      if (!el) return;
+      if (ms) { el.style.setProperty('--kd-gap', ms + 'ms'); el.classList.remove('kd-shadow'); void el.offsetWidth; el.classList.add('kd-shadow'); }
+      else el.classList.remove('kd-shadow');
+    });
+  }
+  function clearGap() {
+    if (gapTimer) { clearTimeout(gapTimer); gapTimer = 0; }
+    if (gapPrefix !== null || activeBtn) shadowMark(gapPrefix, 0);
+    gapPrefix = null;
+  }
+
   function finish() {
+    clearGap();
     mark(current, false);
     current = null; pos = -1; queue = [];
     btnState(null);
@@ -159,6 +241,8 @@
 
   w.fileStart = function (id) {
     var prefix = String(id).split('_')[0];
+    // リピート中に同じ文をもう一度タップ → 停止
+    if (opts.loop && pos < 0 && current === prefix) { w.myrefresh(); return; }
     queue = []; pos = -1;
     setActive(null);
     load(prefix, prefix + '.mp3');
@@ -185,8 +269,11 @@
 
   w.doFilePlay = function (file) {
     if (!file) return;
+    var b = eventButton();
+    // リピート中に同じ「再生」ボタンをもう一度押す → 停止
+    if (opts.loop && b && b === activeBtn && pos < 0) { w.myrefresh(); return; }
     queue = []; pos = -1;
-    setActive(eventButton());
+    setActive(b);
     load(null, file);
   };
   // 旧 wordRadioFile.js 互換
@@ -217,6 +304,25 @@
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', restore); else restore();
 
+  // 再生オプション（速度・リピート・シャドーイング）
+  function getOpts() { return { rate: opts.rate, loop: opts.loop, shadow: opts.shadow, rates: RATES.slice() }; }
+  function setOpts(o) {
+    if (!o) return getOpts();
+    if (o.rate !== undefined && RATES.indexOf(+o.rate) >= 0) { opts.rate = +o.rate; applyRate(audio); }
+    if (o.loop !== undefined) opts.loop = !!o.loop;
+    if (o.shadow !== undefined) {
+      opts.shadow = !!o.shadow;
+      // 間の途中でシャドーイングを切ったら、すぐ次へ進める
+      if (!opts.shadow && gapTimer) { var my = token; clearGap(); if (my === token) advance(); }
+    }
+    try { w.localStorage.setItem(OPT_KEY, JSON.stringify({ rate: opts.rate, loop: opts.loop, shadow: opts.shadow })); } catch (_) { }
+    try { d.dispatchEvent(new CustomEvent('kd:playeropts', { detail: getOpts() })); } catch (_) { }
+    return getOpts();
+  }
+
   // テスト・デバッグ用
-  w.KDPlayer = { collect: collect, toast: toast, state: function () { return { queue: queue.slice(), pos: pos, current: current, token: token }; } };
+  w.KDPlayer = {
+    collect: collect, toast: toast, opts: getOpts, setOpts: setOpts,
+    state: function () { return { queue: queue.slice(), pos: pos, current: current, token: token }; }
+  };
 })(window, document);

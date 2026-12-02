@@ -101,6 +101,106 @@
     } catch (e) { }
   }
 
+  /* ---- 単語ガチャ統計 & 復習ノート集計 ---- */
+  var GACHA_TOTAL_WORDS = 832;
+  function gachaSummary() {
+    var coins = 9, ownedCount = 0, credited = {};
+    try {
+      var raw = JSON.parse(localStorage.getItem('kd-gacha-v1') || 'null');
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
+        if (typeof raw.coins === 'number' && isFinite(raw.coins) && raw.coins >= 0) coins = Math.floor(raw.coins);
+        if (raw.owned && typeof raw.owned === 'object') {
+          Object.keys(raw.owned).forEach(function (k) { if (raw.owned[k] > 0) ownedCount += 1; });
+        }
+        if (raw.hwCredited && typeof raw.hwCredited === 'object') credited = raw.hwCredited;
+      }
+      var allP = progress();
+      Object.keys(allP).forEach(function (pk) {
+        var arr = allP[pk];
+        if (!Array.isArray(arr)) return;
+        arr.forEach(function (qid) {
+          if (!credited[pk + '#' + qid]) coins += 1;
+        });
+      });
+    } catch (e) { }
+    return { coins: coins, owned: ownedCount, total: GACHA_TOTAL_WORDS };
+  }
+
+  function collectMistakes(prefixToRoot) {
+    var items = [];
+    try {
+      var raw = JSON.parse(localStorage.getItem('kd-mistakes') || '{}') || {};
+      var re = /\/(kaiwa|dokai)\/(\d+)k\/homework\/(?:kaiwa|dokai)\/([^\/]+\.html)$/;
+      Object.keys(raw).forEach(function (pageKey) {
+        var m = pageKey.match(re);
+        if (!m) return;
+        var qmap = raw[pageKey] || {};
+        var qids = Object.keys(qmap);
+        if (!qids.length) return;
+        var sName = m[1], lNum = parseInt(m[2], 10), fName = m[3];
+        var relHref = (prefixToRoot || '') + sName + '/' + lNum + 'k/homework/' + sName + '/' + fName;
+        var first = qmap[qids[0]] || {};
+        var fm = fName.match(/^\d+k-l(\d*)-(\d+)\.html$/);
+        var qTitle = (sName === 'dokai' ? '読解' : '会話') + ' 第' + lNum + '課' +
+          (fm ? ' 問題' + (fm[1] || '') + '-' + fm[2] : '');
+        items.push({
+          pageKey: pageKey,
+          href: relHref,
+          title: qTitle,
+          snippet: first.q || '',
+          count: qids.length,
+          ts: first.t || 0
+        });
+      });
+    } catch (e) { }
+    items.sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    return items;
+  }
+
+  function openMistakeDrawer(prefixToRoot) {
+    var old = d.getElementById('kdMistakeModal');
+    if (old) old.remove();
+    var list = collectMistakes(prefixToRoot);
+    var overlay = d.createElement('div');
+    overlay.id = 'kdMistakeModal';
+    overlay.className = 'kd-modal-backdrop';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '復習ノート');
+
+    var box = d.createElement('div');
+    box.className = 'kd-modal-sheet';
+    box.innerHTML =
+      '<div class="kd-modal-head">' +
+        '<div><span class="kd-kicker">REVIEW NOTEBOOK</span><h3>間違えた問題（' + list.length + ' ページ）</h3></div>' +
+        '<button type="button" class="kd-modal-close" aria-label="閉じる">✕</button>' +
+      '</div>' +
+      '<p class="kd-modal-note">もう一度挑戦して、ヒントを見ずに1回で「〇」になると自動的にノートから消えます。</p>' +
+      '<div class="kd-mistake-list"></div>';
+
+    var ul = box.querySelector('.kd-mistake-list');
+    if (!list.length) {
+      ul.innerHTML = '<div class="kd-mistake-empty">現在、間違えたままの問題はありません！</div>';
+    } else {
+      list.forEach(function (it) {
+        var a = d.createElement('a');
+        a.className = 'kd-mistake-item';
+        a.href = it.href;
+        a.innerHTML =
+          '<span class="kd-mistake-main"><b></b><small></small></span>' +
+          '<span class="kd-mistake-cta">再挑戦 →</span>';
+        a.querySelector('b').textContent = it.title;
+        a.querySelector('small').textContent = it.snippet || 'タップして問題を開く';
+        ul.appendChild(a);
+      });
+    }
+
+    overlay.appendChild(box);
+    b.appendChild(overlay);
+    box.querySelector('.kd-modal-close').addEventListener('click', function () { overlay.remove(); });
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.remove(); });
+  }
+
   /* ========================================================================
      0. ROOT PORTAL (index.html — 非対称モノグラフ＋布装ハードカバー二巻組)
      ======================================================================== */
@@ -167,6 +267,31 @@
           ledger.appendChild(resumeEl);
         }
       } catch (e) { }
+
+      /* 単語ガチャ・スタジオチケット */
+      var gs = gachaSummary();
+      var gachaCard = d.createElement('a');
+      gachaCard.className = 'kd-gacha-ticket';
+      gachaCard.href = 'hanzi-gacha/index.html';
+      gachaCard.innerHTML =
+        '<span class="kd-gt-seal" aria-hidden="true">扭</span>' +
+        '<span class="kd-gt-body">' +
+          '<span class="kd-gt-kicker">HANZI GACHA ・ 単語ガチャ＆図鑑</span>' +
+          '<span class="kd-gt-title">漢字カプセル堂・全' + gs.total + '語</span>' +
+          '<span class="kd-gt-meta">🪙 <b>' + gs.coins + '</b> コイン ・ 図鑑 <b>' + gs.owned + '</b>/' + gs.total + '</span>' +
+        '</span>' +
+        '<span class="kd-gt-cta">回す →</span>';
+      ledger.appendChild(gachaCard);
+
+      var portalMistakes = collectMistakes('');
+      if (portalMistakes.length) {
+        var mBtn = d.createElement('button');
+        mBtn.type = 'button';
+        mBtn.className = 'kd-mistake-trigger';
+        mBtn.innerHTML = '<span>📌 復習ノート（間違えた問題 ' + portalMistakes.length + ' 件）</span><span>一覧を開く →</span>';
+        mBtn.addEventListener('click', function () { openMistakeDrawer(''); });
+        ledger.appendChild(mBtn);
+      }
 
       left.appendChild(top);
       left.appendChild(heroBox);
@@ -298,6 +423,47 @@
       if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { syncSeg(); });
       else setTimeout(function () { syncSeg(); }, 0);
       syncSeg();
+
+      /* 再生オプション行（速度 0.75×/1×/1.25×・リピート・シャドーイング・単語カード暗記） */
+      if (window.KDPlayer && window.KDPlayer.opts) {
+        var subTr = d.createElement('tr');
+        subTr.className = 'kd-console-sub';
+        var subTd = d.createElement('td');
+        subTd.className = 'kd-console-sub-td';
+        subTd.innerHTML =
+          '<button type="button" class="kd-popt" data-popt="rate" title="再生速度を切替">1×</button>' +
+          '<button type="button" class="kd-popt" data-popt="loop" aria-pressed="false" title="1文または全文を繰り返し再生">🔁 リピート</button>' +
+          '<button type="button" class="kd-popt" data-popt="shadow" aria-pressed="false" title="1文ごとに発音練習の間を空ける">🗣 シャドー</button>' +
+          (type === 'vocab' ? '<button type="button" class="kd-popt kd-popt--deck" id="kdDeckToggle" aria-pressed="false">🃏 暗記カード</button>' : '');
+        subTr.appendChild(subTd);
+        (titleTbl.querySelector('tbody') || titleTbl).appendChild(subTr);
+
+        var rateBtn = subTd.querySelector('[data-popt="rate"]');
+        var loopBtn = subTd.querySelector('[data-popt="loop"]');
+        var shadBtn = subTd.querySelector('[data-popt="shadow"]');
+        var syncPOpts = function () {
+          var o = window.KDPlayer.opts();
+          rateBtn.textContent = '速度 ' + o.rate + '×';
+          rateBtn.classList.toggle('is-on', o.rate !== 1);
+          loopBtn.classList.toggle('is-on', !!o.loop);
+          loopBtn.setAttribute('aria-pressed', o.loop ? 'true' : 'false');
+          shadBtn.classList.toggle('is-on', !!o.shadow);
+          shadBtn.setAttribute('aria-pressed', o.shadow ? 'true' : 'false');
+        };
+        rateBtn.addEventListener('click', function () {
+          var o = window.KDPlayer.opts();
+          var idx = (o.rates.indexOf(o.rate) + 1) % o.rates.length;
+          window.KDPlayer.setOpts({ rate: o.rates[idx] });
+        });
+        loopBtn.addEventListener('click', function () {
+          window.KDPlayer.setOpts({ loop: !window.KDPlayer.opts().loop });
+        });
+        shadBtn.addEventListener('click', function () {
+          window.KDPlayer.setOpts({ shadow: !window.KDPlayer.opts().shadow });
+        });
+        d.addEventListener('kd:playeropts', syncPOpts);
+        syncPOpts();
+      }
     }
 
     var tables = $all('table').filter(function (x) { return x !== titleTbl && x.querySelector('lable[onclick]'); });
@@ -361,6 +527,96 @@
         d.addEventListener('kd:viewchange', syncVocabHead);
         if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', syncVocabHead);
         else setTimeout(syncVocabHead, 0);
+      }
+
+      /* 単語フラッシュカード（暗記カード）デッキ */
+      var deckToggle = d.getElementById('kdDeckToggle');
+      var vocabItems = [];
+      $all('lable[id$="_ch"]', tables[0]).forEach(function (chEl) {
+        var pre = chEl.id.replace(/_ch$/, '');
+        var pyEl = d.getElementById(pre + '_py');
+        var jpEl = d.getElementById(pre + '_jp');
+        if (trimTxt(chEl)) {
+          vocabItems.push({ pre: pre, ch: trimTxt(chEl), py: trimTxt(pyEl), jp: trimTxt(jpEl) });
+        }
+      });
+      if (deckToggle && vocabItems.length) {
+        var KNOWN_KEY = 'kd-vocab-known';
+        var loadKnown = function () { try { return JSON.parse(localStorage.getItem(KNOWN_KEY) || '{}') || {}; } catch (_) { return {}; } };
+        var deck = d.createElement('div');
+        deck.className = 'kd-flashdeck';
+        deck.hidden = true;
+        deck.innerHTML =
+          '<div class="kd-fc-meta"><span class="kd-fc-pos"></span><span class="kd-fc-known-cnt"></span></div>' +
+          '<button type="button" class="kd-fc-card" aria-label="カードをめくる">' +
+            '<span class="kd-fc-front"><b lang="zh-CN"></b><small>タップでピンイン・意味を表示 🔊</small></span>' +
+            '<span class="kd-fc-back" hidden><b lang="zh-CN"></b><i lang="zh-Latn"></i><em></em></span>' +
+          '</button>' +
+          '<div class="kd-fc-controls">' +
+            '<button type="button" class="kd-fc-btn" data-fc="prev">← 前</button>' +
+            '<button type="button" class="kd-fc-btn" data-fc="sound">🔊 音声</button>' +
+            '<button type="button" class="kd-fc-btn kd-fc-btn--know" data-fc="know">✓ 覚えた</button>' +
+            '<button type="button" class="kd-fc-btn" data-fc="next">次 →</button>' +
+          '</div>';
+        tables[0].parentNode.insertBefore(deck, tables[0]);
+
+        var fcIdx = 0, fcFlipped = false;
+        var fcCard = deck.querySelector('.kd-fc-card');
+        var fcFront = deck.querySelector('.kd-fc-front');
+        var fcBack = deck.querySelector('.kd-fc-back');
+        var fcKnowBtn = deck.querySelector('[data-fc="know"]');
+
+        var renderFC = function () {
+          var it = vocabItems[fcIdx];
+          var kn = loadKnown();
+          var knownTotal = vocabItems.filter(function (v) { return !!kn[SITE + ':' + v.pre]; }).length;
+          deck.querySelector('.kd-fc-pos').textContent = (fcIdx + 1) + ' / ' + vocabItems.length + ' 語';
+          deck.querySelector('.kd-fc-known-cnt').textContent = '習得 ' + knownTotal + ' / ' + vocabItems.length;
+          fcFront.querySelector('b').textContent = it.ch;
+          fcBack.querySelector('b').textContent = it.ch;
+          fcBack.querySelector('i').textContent = it.py;
+          fcBack.querySelector('em').textContent = it.jp;
+          fcFront.hidden = fcFlipped;
+          fcBack.hidden = !fcFlipped;
+          var isK = !!kn[SITE + ':' + it.pre];
+          fcKnowBtn.classList.toggle('is-known', isK);
+          fcKnowBtn.textContent = isK ? '✓ 習得済み' : '✓ 覚えた';
+        };
+
+        fcCard.addEventListener('click', function () {
+          fcFlipped = !fcFlipped;
+          renderFC();
+          if (window.fileStart) window.fileStart(vocabItems[fcIdx].pre + '_ch');
+        });
+        deck.querySelector('[data-fc="prev"]').addEventListener('click', function () {
+          fcIdx = (fcIdx - 1 + vocabItems.length) % vocabItems.length;
+          fcFlipped = false;
+          renderFC();
+        });
+        deck.querySelector('[data-fc="next"]').addEventListener('click', function () {
+          fcIdx = (fcIdx + 1) % vocabItems.length;
+          fcFlipped = false;
+          renderFC();
+        });
+        deck.querySelector('[data-fc="sound"]').addEventListener('click', function () {
+          if (window.fileStart) window.fileStart(vocabItems[fcIdx].pre + '_ch');
+        });
+        fcKnowBtn.addEventListener('click', function () {
+          var kn = loadKnown(), k = SITE + ':' + vocabItems[fcIdx].pre;
+          if (kn[k]) delete kn[k]; else kn[k] = 1;
+          try { localStorage.setItem(KNOWN_KEY, JSON.stringify(kn)); } catch (_) { }
+          renderFC();
+        });
+
+        deckToggle.addEventListener('click', function () {
+          var on = deck.hidden;
+          deck.hidden = !on;
+          tables[0].style.display = on ? 'none' : '';
+          deckToggle.classList.toggle('is-on', on);
+          deckToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+          deckToggle.textContent = on ? '📋 一覧表に戻す' : '🃏 暗記カード';
+          if (on) renderFC();
+        });
       }
     }
   }
@@ -508,6 +764,12 @@
       var host = x.closest('td,p,div') || x.parentNode;
       host.appendChild(n);
     });
+    var doneGacha = d.createElement('div');
+    doneGacha.style.marginTop = '16px';
+    doneGacha.innerHTML =
+      '<a class="ui-btn kd-btn--gacha" href="../../../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">' +
+      '🎰 ご褒美に単語ガチャを回す（🪙 ' + gachaSummary().coins + '）</a>';
+    doneCard.appendChild(doneGacha);
   }
 
   /* ========================================================================
@@ -593,6 +855,32 @@
         });
       }
     });
+
+    /* 数字式ピンイン欄（例：ba4）にリアルタイム声調プレビュー（ha3o → hǎo）を表示 */
+    var attachPinyinPreview = function () {
+      if (!window.KDQuiz || !window.KDQuiz.pyMarks) return;
+      $all('input[placeholder="例：ba4"]', qTable || d).forEach(function (inp) {
+        if (inp.getAttribute('data-py-bound')) return;
+        inp.setAttribute('data-py-bound', '1');
+        var pv = d.createElement('span');
+        pv.className = 'kd-py-preview';
+        pv.setAttribute('aria-hidden', 'true');
+        pv.hidden = true;
+        inp.parentNode.insertBefore(pv, inp.nextSibling);
+        var syncPv = function () {
+          var raw = (inp.value || '').trim();
+          if (!raw || !/[0-5]/.test(raw)) { pv.hidden = true; pv.textContent = ''; return; }
+          var conv = window.KDQuiz.pyMarks(raw);
+          if (!conv || conv === raw) { pv.hidden = true; pv.textContent = ''; return; }
+          pv.textContent = '→ ' + conv;
+          pv.hidden = false;
+        };
+        inp.addEventListener('input', syncPv);
+        syncPv();
+      });
+    };
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', attachPinyinPreview);
+    else setTimeout(attachPinyinPreview, 0);
 
     if (qTable) {
       $all('td', qTable).forEach(function (td) {
@@ -777,7 +1065,9 @@
 
       var links = d.createElement('div');
       links.className = 'ui-links';
-      links.innerHTML = '<a class="ui-btn ui-btn--back" href="' + back + '">全14課の一覧へ</a>';
+      links.innerHTML =
+        '<a class="ui-btn ui-btn--back" href="' + back + '">全14課の一覧へ</a>' +
+        '<a class="ui-btn kd-btn--gacha" href="../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">🎰 この課の単語ガチャ（🪙 ' + gachaSummary().coins + '）</a>';
 
       legacy.forEach(function (x) { add(x, 'ui-legacy-hidden'); });
       b.insertBefore(links, b.firstChild);
@@ -834,7 +1124,9 @@
       var links2 = d.createElement('div');
       links2.className = 'ui-links';
       var how = d.querySelector('a[href$="-m.html"]');
-      links2.innerHTML = '<a class="ui-btn ui-btn--back" href="../index.html">トップポータルへ</a>';
+      links2.innerHTML =
+        '<a class="ui-btn ui-btn--back" href="../index.html">トップポータルへ</a>' +
+        '<a class="ui-btn kd-btn--gacha" href="../hanzi-gacha/index.html?site=' + SITE + '">🎰 単語ガチャ＆図鑑（🪙 ' + gachaSummary().coins + '）</a>';
       if (how) links2.innerHTML += '<a class="ui-btn" href="' + how.getAttribute('href') + '">使い方</a>';
 
       $all('body > *').forEach(function (x) { if (x.tagName !== 'SCRIPT') add(x, 'ui-legacy-hidden'); });
@@ -849,6 +1141,7 @@
      6. STUDIO APP SHELL (.kd-shell = 墨色左サイドレール + 和紙メインステージ)
      ======================================================================== */
   if (SITE) {
+    var rootPrefix = '../';
     var portalHref = '../index.html';
     var courseHref = SITE === 'dokai' ? 'd1.html' : 'k1.html';
     var switchHref = SITE === 'dokai' ? '../kaiwa/k1.html' : '../dokai/d1.html';
@@ -856,6 +1149,7 @@
     var modHrefFn = null;
 
     if (type === 'hub') {
+      rootPrefix = '../../';
       portalHref = '../../index.html';
       courseHref = SITE === 'dokai' ? '../d1.html' : '../k1.html';
       switchHref = SITE === 'dokai' ? '../../kaiwa/k1.html' : '../../dokai/d1.html';
@@ -865,6 +1159,7 @@
       }
     } else if (type !== 'index') {
       /* Depth 5: <site>/<N>k/homework/<site>/<file>.html */
+      rootPrefix = '../../../../';
       portalHref = '../../../../index.html';
       courseHref = SITE === 'dokai' ? '../../../d1.html' : '../../../k1.html';
       switchHref = SITE === 'dokai' ? '../../../../kaiwa/k1.html' : '../../../../dokai/d1.html';
@@ -873,6 +1168,8 @@
         modHrefFn = function (suf) { return lessonNum + 'k' + suf; };
       }
     }
+
+    var gachaHref = rootPrefix + 'hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '');
 
     var rail = d.createElement('aside');
     rail.className = 'kd-rail';
@@ -941,6 +1238,44 @@
       });
       rail.appendChild(mods);
     }
+
+    /* 単語ガチャ＆復習ノート バー（全ページ常設・コイン残高リアルタイム更新） */
+    var toolsRow = d.createElement('div');
+    toolsRow.className = 'kd-rail-tools';
+    var gsNow = gachaSummary();
+    var mCount = collectMistakes(rootPrefix).length;
+    toolsRow.innerHTML =
+      '<a class="kd-rail-gacha" href="' + gachaHref + '">' +
+        '<span class="kd-rg-lbl">🎰 単語ガチャ</span>' +
+        '<span class="kd-rg-coin" id="kdRailCoin">🪙 ' + gsNow.coins + '</span>' +
+      '</a>' +
+      '<button type="button" class="kd-rail-miss" id="kdRailMiss"' + (mCount ? '' : ' hidden') + '>' +
+        '<span>📌 復習</span><b id="kdRailMissCnt">' + mCount + '</b>' +
+      '</button>';
+    rail.appendChild(toolsRow);
+
+    var missTrigger = toolsRow.querySelector('#kdRailMiss');
+    if (missTrigger) {
+      missTrigger.addEventListener('click', function () { openMistakeDrawer(rootPrefix); });
+    }
+    d.addEventListener('kd:gachacoin', function () {
+      var cEl = d.getElementById('kdRailCoin');
+      if (cEl) {
+        cEl.textContent = '🪙 ' + gachaSummary().coins;
+        cEl.classList.remove('is-bump');
+        void cEl.offsetWidth;
+        cEl.classList.add('is-bump');
+      }
+    });
+    d.addEventListener('kd:mistakes', function () {
+      var cnt = collectMistakes(rootPrefix).length;
+      var mb = d.getElementById('kdRailMiss');
+      var mc = d.getElementById('kdRailMissCnt');
+      if (mb && mc) {
+        mc.textContent = String(cnt);
+        mb.hidden = !cnt;
+      }
+    });
 
     /* 全14課クイックマトリクス（どのページからでも1クリックで別の課へ） */
     var matWrap = d.createElement('div');

@@ -80,6 +80,18 @@ for (const site of ['kaiwa', 'dokai']) {
   ok(same('zher4', 'zhe4r') && same('e4rlou2', 'e4rlo2u'), '儿化');
   ok(same('ri4ben3', 'Ri4be3n') && !same('riben43', 'Ri4be3n'), 'Ri4be3n');
 
+  // --- 入力プレビュー（数字式 → 声調記号）：プレビューした表記がそのまま〇になること ---
+  if (Q.pyMarks) {
+    for (const { f, a } of answers) {
+      const pv = Q.pyMarks(a);
+      ok(!/[0-9]/.test(pv), `${f} プレビューに数字が残る ${a} → ${pv}`);
+      if (!/5/.test(a)) ok(same(pv, a), `${f} プレビュー ${pv} が〇にならない（答え ${a}）`);
+    }
+    const pm = { ha3o: 'hǎo', hao3: 'hǎo', 'ni3 hao3': 'nǐ hǎo', lv4: 'lǜ', 'nu:3': 'nǚ', zhe4r: 'zhèr', Ri4be3n: 'rìběn', xue2sheng: 'xuésheng', gui4: 'guì', liu2: 'liú', dou1: 'dōu', "xi1'an1": "xī'ān" };
+    for (const [k, v] of Object.entries(pm)) ok(Q.pyMarks(k) === v, `pyMarks ${k} → ${Q.pyMarks(k)}（期待 ${v}）`);
+    ok(Q.pyMarks('你好') === '你好' && Q.pyMarks('hao') === 'hao', 'pyMarks 漢字・数字なしはそのまま');
+  }
+
   // --- N4: 句読点・全角半角・空白 ---
   const T = '我是爱知淑德大学的学生。';
   ok(same(T, T), 'text 完全一致');
