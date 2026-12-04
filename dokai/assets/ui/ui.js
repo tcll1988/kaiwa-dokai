@@ -295,7 +295,6 @@
 
       left.appendChild(top);
       left.appendChild(heroBox);
-      left.appendChild(ledger);
 
       /* Right Hardcover Volumes */
       var vols = d.createElement('div');
@@ -339,6 +338,29 @@
 
       mono.appendChild(left);
       mono.appendChild(vols);
+      // Handbook preview: the course choices precede the existing ledger in DOM order.
+      mono.appendChild(ledger);
+      if (lead) lead.textContent = 'まずはコースと課を選んでください。';
+      [
+        [kLink, '会話'],
+        [dLink, '読解']
+      ].forEach(function (item) {
+        var tag = item[0].querySelector('.kd-vol-tag');
+        var stamp = item[0].querySelector('.kd-vol-stamp');
+        if (tag) tag.textContent = item[1];
+        if (stamp) stamp.textContent = '全14課';
+      });
+      var reviewKicker = gachaCard.querySelector('.kd-gt-kicker');
+      var reviewTitle = gachaCard.querySelector('.kd-gt-title');
+      if (reviewKicker) reviewKicker.textContent = '授業のあとの復習';
+      if (reviewTitle) reviewTitle.textContent = '単語ガチャで復習する';
+      var teacherEntry = d.querySelector('.kd-gacha-entry');
+      if (teacherEntry) {
+        var teacherKicker = teacherEntry.querySelector('.kd-gacha-kicker');
+        var teacherGo = teacherEntry.querySelector('.kd-gacha-go');
+        if (teacherKicker) teacherKicker.textContent = '先生向け';
+        if (teacherGo) teacherGo.textContent = '先生向けページを開く →';
+      }
       mainEl.appendChild(mono);
     }
     return;
@@ -757,12 +779,47 @@
       contentTbl.parentNode.insertBefore(doneCard, contentTbl);
       doneCard.appendChild(contentTbl);
     }
-    $all('input[value="宿題提出"]').forEach(function (x) {
-      var n = d.createElement('div');
-      n.className = 'kd-mobile-note';
-      n.textContent = '※ 提出用のExcelファイルはパソコンで開いてください';
-      var host = x.closest('td,p,div') || x.parentNode;
-      host.appendChild(n);
+    $all('input[value="宿題提出"]').forEach(function (btn) {
+      var raw = (btn.getAttribute('onclick') || '').trim();
+      var match = raw.match(/^window\.open\(['"](\.\.\/\d+\.xlsx)['"]\);?$/);
+      if (!match || !btn.parentNode) return;
+
+      var link = d.createElement('a');
+      link.href = match[1];
+      link.setAttribute('download', '');
+      link.className = 'kd-excel-download';
+      link.textContent = '提出用Excelをダウンロード';
+
+      var parent = btn.parentNode;
+      var oldText = parent.textContent.replace(/[\s\u3000]+/g, '');
+      var disclosedCS = oldText === '宿題を提出したい場合はパソコンでCSにて提出してください。';
+      var genericOld = oldText === '宿題を提出したい場合はを押してください。';
+      var canReplace = parent.tagName === 'FONT' && parent.children.length === 1 &&
+        parent.firstElementChild === btn && (disclosedCS || genericOld);
+      var box = d.createElement('div');
+      box.className = 'kd-done-submit-note';
+      var p1 = d.createElement('p');
+      p1.textContent = '※ ダウンロードだけでは提出は完了しません。';
+      var p2 = d.createElement('p');
+      p2.textContent = canReplace && disclosedCS
+        ? 'ファイルに記入して保存し、授業で案内された提出先（CS）へ提出してください。'
+        : 'ファイルに記入して保存し、提出先は授業の案内を確認してください。';
+      box.appendChild(p1);
+      box.appendChild(p2);
+
+      if (canReplace) {
+        var wrapper = d.createElement('section');
+        wrapper.className = 'kd-done-submit';
+        var heading = d.createElement('h3');
+        heading.textContent = '宿題の提出手順';
+        wrapper.appendChild(heading);
+        wrapper.appendChild(link);
+        wrapper.appendChild(box);
+        parent.parentNode.replaceChild(wrapper, parent);
+      } else {
+        parent.replaceChild(link, btn);
+        link.insertAdjacentElement('afterend', box);
+      }
     });
     var doneGacha = d.createElement('div');
     doneGacha.style.marginTop = '16px';
