@@ -5,7 +5,7 @@
 - 入口：<https://tcll1988.github.io/kaiwa-dokai/>
 - 会話：`kaiwa/k1.html`　読解：`dokai/d1.html`
 - 単語ガチャ（漢字カプセル堂）：<https://tcll1988.github.io/kaiwa-dokai/hanzi-gacha/>（`hanzi-gacha/index.html`。会話・読解 全832語の実音声＆例文カード図鑑。宿題正解やクイズでコイン獲得）
-- 授業アイデアガチャ：<https://tcll1988.github.io/kaiwa-dokai/gacha/>（`gacha/index.html`。ハンドルを回すと授業案がカプセルで出る。記録はブラウザ内だけ）
+- 授業アイデアガチャ：<https://tcll1988.github.io/kaiwa-dokai/gacha/>（`gacha/index.html`。ハンドルを回すと授業案がカプセルで出る。記録はブラウザ内だけ。老师用，入口首页只在页脚留一个小链接）
 
 不需要构建（build），也不依赖任何框架。改完 HTML／JS 推到 main，几分钟后网页自动更新。
 
@@ -49,7 +49,13 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 `kaiwa/assets/js`・`kaiwa/assets/ui/ui.css`・`ui.js` 是原本，`dokai` 下是副本。
 **只改 kaiwa 那份，然后运行** `python3 tools/sync_assets.py` 复制到 dokai。
 
-改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。现在 `player.js`、`quiz.js`、`ui.css`、`ui.js` 均为 `20261202`（`lessons.js` 是 `20261024`）。
+改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。
+一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261210 ui.css=20261210`（只写要改的文件）。
+现在 `ui.css`、`ui.js`、`lessons.js` 为 `20261210`，`player.js`、`quiz.js` 为 `20261202`。
+
+所有页面的 `<head>` 开头都有两行（`tools/head_meta.py` 写入，新页面也请运行一次）：
+`<meta name="robots" content="noindex">`（不让搜索引擎收录）和 favicon
+（会話 = `kaiwa/assets/ui/favicon.svg` 绿色「話」，読解 = `dokai/assets/ui/favicon.svg` 蓝色「読」，入口和扭蛋 = 根目录 `favicon.svg`）。
 
 ---
 
@@ -179,7 +185,8 @@ python3 tools/new_lesson.py kaiwa 14k 15k --title "第15課 ○○○"
 | `python3 tools/gen_sets.py --check` | 进度显示用的题数是否最新 |
 | `python3 tools/sync_assets.py --check` | kaiwa 和 dokai 的共通文件是否一致 |
 | `python3 tools/verify_text.py main` | 和 main 比较，所有页面「看得见的文字」有没有变化（改代码时确认没动到内容） |
-| `python3 tools/browser_test.py` | （可选，需要 Playwright）用浏览器打开全部页面：JS 错误、全文朗读顺序、判分（含翻译题答错 → ×＋模範解答）、375px 手机宽度。有问题时结束代码为 1 |
+| `python3 tools/head_meta.py --check` | 所有页面都有 noindex 和 favicon 的两行 |
+| `python3 tools/browser_test.py` | （可选，需要 Playwright）用浏览器打开全部页面：JS 错误、全文朗读顺序、判分（含翻译题答错 → ×＋模範解答）、375px 手机宽度。有问题时结束代码为 1。`--chrome /usr/bin/google-chrome` 可指定浏览器。`known_missing.txt` 里的缺失页面不算 404（ui.js 会先确认链接是否存在，不存在就把按钮改成「準備中」） |
 
 `tools/known_missing.txt`：已知缺失的文件（OneDrive 下载失败等）。列在这里的不算错误；补上文件后把那一行删掉。
 

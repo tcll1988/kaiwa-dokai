@@ -23,6 +23,8 @@ jobs:
         run: python3 tools/gen_sets.py --check
       - name: 単語ガチャ用データ（vocab-data.js）が最新か
         run: python3 tools/gen_gacha_data.py --check
+      - name: 全ページに noindex / favicon があるか
+        run: python3 tools/head_meta.py --check
       - name: リンク・音声のチェック
         run: python3 tools/linkcheck.py --strict
       - name: 前へ／次へのチェック

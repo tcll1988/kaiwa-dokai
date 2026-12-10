@@ -183,6 +183,22 @@ QUIZ_JS = """() => {
 summary = {'pages': 0, 'js_errors': 0, 'pages_with_errors': [], 'reader_pages': 0, 'reader_ok': 0, 'reader_bad': [],
            'quiz_questions': 0, 'quiz_ok': 0, 'quiz_bad': [], 'quiz_flow_bad': [], 'free_bad': [], 'fileplay': 0, 'fileplay_bad': [],
            'mobile_overflow': [], 'requests_404': []}
+# tools/known_missing.txt に載っている欠落ページは 404 でも数えない。
+# ui.js が「使い方」「次へ」「補充単語」の先を HEAD で確かめ、無ければボタンを隠す／「準備中」にするため。
+KNOWN_404 = set()
+try:
+    for line in open(os.path.join(ROOT, 'tools', 'known_missing.txt'), encoding='utf-8'):
+        parts = line.rstrip('\n').split('\t')
+        if len(parts) == 2 and not line.startswith('#') and parts[0] != 'ORPHAN':
+            KNOWN_404.add(os.path.normpath(os.path.join(os.path.dirname(parts[0]), parts[1])).replace(os.sep, '/'))
+except OSError:
+    pass
+
+
+def is_known_404(url):
+    return url.replace(BASE, '').split('?')[0] in KNOWN_404
+
+
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path=a.chrome, args=['--no-sandbox', '--mute-audio', '--disable-dev-shm-usage'])
     ctx = br.new_context(viewport={'width': 375, 'height': 812}, device_scale_factor=1, is_mobile=True, has_touch=True)
@@ -192,7 +208,7 @@ with sync_playwright() as pw:
     errs = []
     pg.on('pageerror', lambda e: errs.append('pageerror: ' + str(e).split('\n')[0]))
     pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' and 'Failed to load resource' not in m.text else None)  # 404 は requests_404 で別集計
-    pg.on('response', lambda r: summary['requests_404'].append(r.url.replace(BASE, '')) if r.status == 404 and not r.url.endswith('favicon.ico') else None)
+    pg.on('response', lambda r: summary['requests_404'].append(r.url.replace(BASE, '')) if r.status == 404 and not r.url.endswith('favicon.ico') and not is_known_404(r.url) else None)
     for i, p in enumerate(pages):
         errs.clear()
         try:
