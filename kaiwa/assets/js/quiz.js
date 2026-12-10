@@ -227,6 +227,8 @@
     r.textContent = '';
     r.textContent = text;
     r.style.color = state === 'ok' ? 'red' : 'black';   // CSS が読めない環境向けの従来色
+    // ui.js に知らせる（選択肢カードに 〇／× を付ける・「次の問題へ」を出す）。採点そのものには関係しない
+    try { d.dispatchEvent(new CustomEvent('kd:result', { detail: { qid: qid, state: state, text: text } })); } catch (_) { }
   }
 
   function markField(el, ok) {
@@ -290,11 +292,24 @@
   var MISS_KEY = 'kd-mistakes';
   var slipped = {};   // この訪問中に間違えた／答えを見た小問
   function missLoad() { try { return JSON.parse(w.localStorage.getItem(MISS_KEY)) || {}; } catch (_) { return {}; } }
-  function missSnippet() {
+  // 復習ノートに出す「どの問題か」。指示文ではなく、その小問の表の最初の意味のある行（例：「1）你猜猜，他在干什么呢？」）
+  function clip(t) { return t.length > 48 ? t.slice(0, 47) + '…' : t; }
+  function missSnippet(qid) {
+    var f = fields(qid)[0];
+    var tbl = f && f.closest ? f.closest('table') : null;
+    if (tbl) {
+      var rows = tbl.querySelectorAll('tr');
+      for (var r = 0; r < rows.length; r++) {
+        if (rows[r].querySelector('input, select, button')) continue;
+        var t = (rows[r].textContent || '').replace(/[\s　 ]+/g, ' ').trim();
+        // 「①」「1」だけの行は飛ばす
+        if (t.replace(/[0-9０-９①-⑳()（）.．、\s]/g, '').length >= 2) return clip(t);
+      }
+    }
     var ps = d.querySelectorAll('p, h2, h3');
     for (var i = 0; i < ps.length; i++) {
-      var t = (ps[i].textContent || '').replace(/[\s\u3000\u00a0]+/g, ' ').trim();
-      if (t.length >= 4) return t.length > 48 ? t.slice(0, 47) + '…' : t;
+      var t2 = (ps[i].textContent || '').replace(/[\s　 ]+/g, ' ').trim();
+      if (t2.length >= 4) return clip(t2);
     }
     return '';
   }
@@ -304,7 +319,7 @@
       if (wrong) {
         var r = page[qid] || { n: 0 };
         r.n = (r.n || 0) + 1; r.t = Date.now();
-        if (!r.q) r.q = missSnippet();
+        r.q = missSnippet(qid) || r.q || '';
         page[qid] = r; all[key] = page;
       } else {
         if (!page[qid]) return;

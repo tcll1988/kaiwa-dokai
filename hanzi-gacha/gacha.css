@@ -1422,3 +1422,9 @@ button.ga-tile:hover {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* スマホ：選択欄は 16px（iPhone で拡大されない）・トーストは画面幅に収める */
+@media (max-width: 719px) {
+  .ga-field select, .ga-field input { font-size: 16px; }
+}
+.ga-toast { max-width: calc(100vw - 24px); white-space: normal; text-align: center; line-height: 1.45; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }

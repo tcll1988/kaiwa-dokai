@@ -13,6 +13,9 @@
   - 練習問題: すべての「確認」で、正しい答え → 〇、間違い → もう一度 → 2 回目で正解表示
   - 聞き取り「再生」: 指定の mp3 が再生されるか
   - スマホ幅（375px、単語ページは「全部」表示でも）で横にはみ出さないか
+  - 文字と背景のコントラストが 4.5 以上（大きい文字は 3 以上）か
+  - ボタン・入力欄・選択肢の高さが 40px 以上か（押しやすさ）
+  - 練習問題の最初の「確認」が、開いた直後の画面（375×812）に入っているか（参考値。エラーにはしない）
 を確かめます。
 """
 import os, re, sys, json, random, argparse, threading, functools, http.server, socketserver
@@ -60,6 +63,12 @@ threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = 'http://127.0.0.1:%d/' % srv.server_address[1]
 
 STUB = """
+// アニメーション・色の切り替え途中を測らないように（コントラスト判定用）
+document.addEventListener('DOMContentLoaded', function () {
+  var st = document.createElement('style');
+  st.textContent = '*,*::before,*::after{transition:none!important;animation:none!important}';
+  (document.head || document.documentElement).appendChild(st);
+});
 window.__plays = [];
 HTMLMediaElement.prototype.play = function () { window.__plays.push(decodeURIComponent(this.getAttribute('src') || '').split('/').pop()); return Promise.resolve(); };
 HTMLMediaElement.prototype.pause = function () {};
@@ -182,7 +191,48 @@ QUIZ_JS = """() => {
 
 summary = {'pages': 0, 'js_errors': 0, 'pages_with_errors': [], 'reader_pages': 0, 'reader_ok': 0, 'reader_bad': [],
            'quiz_questions': 0, 'quiz_ok': 0, 'quiz_bad': [], 'quiz_flow_bad': [], 'free_bad': [], 'fileplay': 0, 'fileplay_bad': [],
-           'mobile_overflow': [], 'requests_404': []}
+           'mobile_overflow': [], 'requests_404': [], 'low_contrast': [], 'small_targets': [],
+           'exercise_pages': 0, 'check_on_first_screen': 0, 'check_below_first_screen': []}
+
+# 見た目のチェック（読み込み直後に 1 回）
+A11Y_JS = r'''() => {
+  const vis = el => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return false;
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const cs = getComputedStyle(e);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.1) return false; } return true; };
+  const rgba = c => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const p = m[1].split(/[ ,\/]+/).filter(Boolean).map(Number); return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1]; };
+  const lum = c => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  const over = (top, bot) => { const a = top[3]; return [top[0] * a + bot[0] * (1 - a), top[1] * a + bot[1] * (1 - a), top[2] * a + bot[2] * (1 - a), 1]; };
+  const bgOf = el => { const layers = [];
+    for (let e = el; e && e.nodeType === 1; e = e.parentElement) { const cs = getComputedStyle(e);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;   // グラデーション・画像の上は判定しない
+      const c = rgba(cs.backgroundColor); if (c && c[3] > 0) { layers.push(c); if (c[3] >= 1) break; } }
+    let bg = [255, 255, 255, 1]; for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg); return bg; };
+  const low = [];
+  const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const seen = new Set(); let n;
+  while ((n = tw.nextNode())) {
+    const el = n.parentElement; if (!el || seen.has(el) || !n.nodeValue.trim()) continue; seen.add(el);
+    if (el.closest('select,option,script,style,noscript,[aria-hidden="true"]')) continue;
+    if (!vis(el)) continue;
+    const cs = getComputedStyle(el); const bg = bgOf(el); if (!bg) continue;
+    let fg = rgba(cs.color); if (!fg) continue; fg = over(fg, bg);
+    const L1 = lum(fg), L2 = lum(bg); const ratio = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+    const px = parseFloat(cs.fontSize), bold = parseInt(cs.fontWeight, 10) >= 700;
+    const need = (px >= 24 || (bold && px >= 18.66)) ? 3 : 4.5;
+    if (ratio < need - 0.05) low.push(n.nodeValue.trim().slice(0, 16) + ' ' + ratio.toFixed(2) + ' ' + cs.color + ' on rgb(' + bg.slice(0, 3).map(Math.round).join(',') + ')');
+  }
+  const small = [];
+  const SEL = 'button, input[type=button], input[type=submit], input[type=text], select, a.ui-btn, .kd-pager a, .kd-rail-mods a, .kd-steps a, [role=radio], a.kd-hw-link, a.kd-rail-pill, a.kd-rail-gacha, a.kd-pill-menu';
+  document.querySelectorAll(SEL).forEach(el => {
+    if (!vis(el) || el.closest('[aria-hidden="true"]')) return;
+    const r = el.getBoundingClientRect();
+    if (r.height < 39.5) small.push((el.className || el.tagName).toString().slice(0, 30) + ' "' + (el.value || el.textContent || '').trim().slice(0, 10) + '" ' + Math.round(r.width) + 'x' + Math.round(r.height));
+  });
+  const chk = document.querySelector('[onclick^="doRight("]');
+  let first = null;
+  if (chk && vis(chk)) { const r = chk.getBoundingClientRect(); first = r.bottom <= window.innerHeight; }
+  return { low: low.slice(0, 6), lowN: low.length, small: small.slice(0, 6), smallN: small.length, first: first };
+}'''
 # tools/known_missing.txt に載っている欠落ページは 404 でも数えない。
 # ui.js が「使い方」「次へ」「補充単語」の先を HEAD で確かめ、無ければボタンを隠す／「準備中」にするため。
 KNOWN_404 = set()
@@ -217,6 +267,20 @@ with sync_playwright() as pw:
             errs.append('goto: ' + str(e)[:80])
         summary['pages'] += 1
         if not a.load_only:
+            try:
+                ax = pg.evaluate(A11Y_JS)
+                if ax['lowN']:
+                    summary['low_contrast'].append({'page': p, 'n': ax['lowN'], 'ex': ax['low']})
+                if ax['smallN']:
+                    summary['small_targets'].append({'page': p, 'n': ax['smallN'], 'ex': ax['small']})
+                if ax['first'] is not None:
+                    summary['exercise_pages'] += 1
+                    if ax['first']:
+                        summary['check_on_first_screen'] += 1
+                    else:
+                        summary['check_below_first_screen'].append(p)
+            except Exception as e:
+                errs.append('a11y: ' + str(e).split('\n')[0][:120])
             s = pg.content()
             try:
                 if pg.evaluate("typeof playAllRadioList") == 'function' and pg.query_selector('#audiolocal'):
@@ -278,10 +342,12 @@ short = {k: (len(v) if isinstance(v, list) else v) for k, v in summary.items()}
 print(json.dumps(short, ensure_ascii=False))
 if a.out:
     json.dump(summary, open(a.out, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-for k in ('pages_with_errors', 'reader_bad', 'quiz_bad', 'quiz_flow_bad', 'free_bad', 'fileplay_bad', 'mobile_overflow', 'requests_404'):
+for k in ('pages_with_errors', 'reader_bad', 'quiz_bad', 'quiz_flow_bad', 'free_bad', 'fileplay_bad', 'mobile_overflow', 'requests_404', 'low_contrast', 'small_targets'):
     for x in summary[k][:8]:
         print(k.upper(), json.dumps(x, ensure_ascii=False)[:300])
-bad = summary['js_errors'] + sum(len(summary[k]) for k in ('reader_bad', 'quiz_bad', 'quiz_flow_bad', 'free_bad', 'fileplay_bad', 'mobile_overflow', 'requests_404'))
+if summary['exercise_pages']:
+    print('参考: 練習問題 %d ページ中 %d ページで、最初の「確認」が開いた直後の画面に入っています' % (summary['exercise_pages'], summary['check_on_first_screen']))
+bad = summary['js_errors'] + sum(len(summary[k]) for k in ('reader_bad', 'quiz_bad', 'quiz_flow_bad', 'free_bad', 'fileplay_bad', 'mobile_overflow', 'requests_404', 'low_contrast', 'small_targets'))
 if not a.load_only and summary['quiz_questions'] == 0:
     bad += 1; print('NG: 練習問題を 1 問もテストできませんでした')
 print('OK: 問題なし' if not bad else 'NG: 問題 %d 件' % bad)

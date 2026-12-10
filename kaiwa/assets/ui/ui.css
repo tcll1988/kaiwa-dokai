@@ -596,7 +596,7 @@ html body button.kd-rail-pill:hover {
 /* Module Navigation (本文 / 単語 / 文法 / 宿題) */
 .kd-rail-mods {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));   /* 本文・単語・文法・宿題・提出 */
   gap: 4px;
   margin-top: 9px;
   background: rgba(255, 255, 255, 0.05);
@@ -1622,6 +1622,8 @@ a.kd-hw-link:hover .kd-hw-idx { background: var(--seal); }
 .kd-hw-meta { font-size: 0.84rem; font-weight: 600; color: var(--muted); margin-left: 6px; }
 
 .kd-prog {
+  flex: none;
+  white-space: nowrap;
   margin-left: auto;
   margin-right: 6px;
   font-size: 0.82rem;
@@ -1639,6 +1641,82 @@ a.kd-hw-link:hover .kd-hw-idx { background: var(--seal); }
   border-color: var(--ok-line);
 }
 .kd-prog--done::before { content: "✓ "; }
+
+/* 宿題メニュー：左は「まだ＝空の四角／全問正解＝✓」、見出しの下に問題の種類 */
+.kd-hw-tt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.kd-hw-kind { font-size: 0.8rem; font-weight: 600; color: var(--muted); line-height: 1.4; }
+html body .kd-hw-idx--todo,
+html body .kd-hw-idx--done { width: 28px; height: 28px; margin: 0 7px; border-radius: 8px; font-family: var(--font-ja); }
+html body .kd-hw-idx--todo { background: var(--card); border: 2px solid var(--line-strong); }
+html body .kd-hw-idx--done { background: var(--ok); color: #fff; }
+html body a.kd-hw-link:hover .kd-hw-idx--todo { background: var(--card); border-color: var(--ink); }
+html body a.kd-hw-link:hover .kd-hw-idx--done { background: var(--ok); }
+
+/* 宿題メニュー最後の「提出（Excel）」 */
+.ui-hwmenu .kd-hw-submit-row { max-width: var(--maxw); margin: 6px auto 0; }
+html body.ui-hwmenu a.kd-hw-link.kd-hw-submit {
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+}
+html body.ui-hwmenu a.kd-hw-submit .kd-hw-idx { background: var(--accent); font-family: var(--font-ja); }
+.kd-hw-submit-t { white-space: nowrap; }
+
+/* 課トップの「提出（Excel）・提出手順」ボタン */
+html body a.ui-btn.kd-btn--submit {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff !important;
+}
+html body a.ui-btn.kd-btn--submit:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+/* 本文・単語・文法のページ送り（本文 1 2 3 4） */
+.kd-pager {
+  max-width: var(--maxw);
+  margin: 0 auto 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 14px;
+}
+.kd-pager-grp { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.kd-pager-lbl { font-size: 0.82rem; font-weight: 800; color: var(--muted); margin-right: 2px; white-space: nowrap; }
+html body .kd-pager a {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--card);
+  color: var(--ink) !important;
+  font-family: var(--font-py);
+  font-weight: 800;
+  text-decoration: none;
+}
+html body .kd-pager a:hover { border-color: var(--ink); }
+html body .kd-pager a.is-cur { background: var(--accent); border-color: var(--accent); color: #fff !important; }
+
+/* モジュール最後のページの「次は 〇〇へ →」 */
+html body a.kd-next-step {
+  display: block;
+  max-width: var(--maxw);
+  margin: 22px auto 8px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1.5px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink) !important;
+  text-decoration: none;
+}
+html body a.kd-next-step:hover { background: #fff; }
+.kd-next-step-k { display: block; font-size: 0.78rem; font-weight: 700; color: var(--accent); }
+.kd-next-step b { display: block; font-size: 1.15rem; margin-top: 2px; }
+.kd-next-step small { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
+
+/* 下の段から「問題一覧」を上へ移したあと、空になった行は詰める */
+html body .kd-empty-navrow { display: none !important; }
 
 /* Completion Certificate */
 .kd-done-card {
@@ -1704,36 +1782,58 @@ a.kd-hw-link:hover .kd-hw-idx { background: var(--seal); }
   border-radius: 999px;
 }
 .kd-pill-ok:empty { display: none; }
+/* 1 行目：問題名・✓・問題一覧 ／ 2 行目：番号ボタン ／ 3 行目：バー。✓ が出ても番号の位置は動かない */
+html body a.kd-pill-menu {
+  order: 2;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--console-line);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--console-ink) !important;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+html body a.kd-pill-menu::before { content: "≡ "; opacity: 0.7; }
+html body a.kd-pill-menu:hover { background: rgba(255, 255, 255, 0.16); }
 
 /* Interactive Question Number Stepper (1 2 3 4 5) */
 .kd-steps {
+  order: 3;
+  flex: 1 1 100%;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   overflow-x: auto;
   max-width: 100%;
   scrollbar-width: none;
-  margin-left: auto;
 }
+.kd-pill .kd-bar { order: 4; }
 .kd-steps::-webkit-scrollbar { display: none; }
 html body .kd-steps a {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 27px;
-  height: 27px;
-  border-radius: 7px;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   background: rgba(255, 255, 255, 0.08);
   color: var(--console-muted) !important;
   font-family: var(--font-py);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 800;
   text-decoration: none;
   transition: all 0.14s;
 }
 html body .kd-steps a:hover { background: rgba(255, 255, 255, 0.2); color: #fff !important; }
 html body .kd-steps a.is-done { background: rgba(82, 196, 134, 0.2); color: #9be7bc !important; }
+html body .kd-steps a.is-miss { background: rgba(240, 96, 96, 0.22); color: #ffc2c2 !important; }
 html body .kd-steps a.is-cur { background: var(--seal); color: #fff !important; }
 
 .kd-bar {
@@ -1851,6 +1951,105 @@ td.kd-opt-key.kd-opt-active {
   color: #fff !important;
 }
 
+/* 確認後：選んだ答えが × なら赤、正解（分かったとき）は緑。色だけに頼らず ✓ / × も付ける */
+html body td.kd-opt-ok, html body button.kd-key.kd-opt-ok, html body button.kd-wb-item.kd-opt-ok {
+  background-color: var(--ok-soft) !important;
+  color: var(--ok) !important;
+  box-shadow: inset 0 0 0 2px var(--ok) !important;
+}
+html body td.kd-opt-ng, html body button.kd-key.kd-opt-ng, html body button.kd-wb-item.kd-opt-ng {
+  background-color: var(--ng-soft) !important;
+  color: var(--ng) !important;
+  box-shadow: inset 0 0 0 2px var(--ng) !important;
+}
+html body td.kd-opt-key.kd-opt-ok { background-color: var(--ok) !important; color: #fff !important; }
+html body td.kd-opt-key.kd-opt-ng { background-color: var(--ng) !important; color: #fff !important; }
+td.kd-opt-val.kd-opt-ok::after, td.kd-opt-card.kd-opt-ok::after, .kd-key.kd-opt-ok::after, .kd-wb-item.kd-opt-ok::after { content: " ✓"; font-family: var(--font-ja); font-weight: 800; }
+td.kd-opt-val.kd-opt-ng::after, td.kd-opt-card.kd-opt-ng::after, .kd-key.kd-opt-ng::after, .kd-wb-item.kd-opt-ng::after { content: " ×"; font-family: var(--font-ja); font-weight: 800; }
+td.kd-opt-key:focus-visible, td.kd-opt-val:focus-visible, td.kd-opt-card:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+
+/* 選択肢を大きいボタンにしたので、元の下拉は隠す（値の受け渡しには使う） */
+html body select.kd-select-hidden {
+  position: absolute !important;
+  width: 1px !important; height: 1px !important; min-height: 0 !important;
+  padding: 0 !important; margin: -1px !important; border: 0 !important;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; opacity: 0; pointer-events: none;
+}
+
+/* 選択肢の表がない問題用の A・B・C ボタン */
+.kd-keypad { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 2px 0; }
+html body button.kd-key {
+  min-width: 58px; min-height: 48px !important; margin: 0;
+  padding: 0 16px !important;
+  border-radius: 12px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--card); color: var(--ink);
+  font: 800 1.15rem/1 var(--font-py) !important;
+  box-shadow: var(--shadow-xs);
+}
+html body button.kd-key:hover, html body button.kd-key.kd-opt-hover { background: var(--accent-soft); border-color: var(--ink); color: var(--ink); }
+html body button.kd-key.kd-opt-active { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* 語群（A要 B想 C了…）：字母と語をひとまとまりのカードに */
+td.kd-wordbank .kd-wb { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; text-align: left; font-weight: 700; }
+td.kd-wordbank .kd-wb--list { flex-direction: column; align-items: stretch; }
+.kd-wb-prefix { flex: 1 1 100%; text-align: center; color: var(--muted); font-size: 0.9rem; }
+html body .kd-wb-item {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px !important; margin: 0;
+  padding: 5px 12px 5px 6px !important;
+  border-radius: 10px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--card); color: var(--ink);
+  font: 700 1rem/1.5 var(--font-zh) !important;
+  letter-spacing: 0;
+  text-align: left;
+  box-shadow: none;
+}
+html body button.kd-wb-item:hover { background: var(--accent-soft); border-color: var(--ink); color: var(--ink); transform: none; }
+html body .kd-wb-item.kd-opt-active { background: var(--accent-soft); border-color: var(--accent); }
+.kd-wb-item b {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px;
+  background: var(--ink); color: #fff;
+  font: 800 0.85rem/1 var(--font-py);
+}
+.kd-wb--chips .kd-wb-item span { white-space: nowrap; }
+.kd-wb--list .kd-wb-item span { white-space: normal; }
+html body select.kd-sel-target { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* 長い本文（短文読解など）は枠の中でスクロール */
+.kd-passage { max-height: 45vh; overflow: auto; overscroll-behavior: contain; padding-right: 6px; }
+.kd-passage:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+
+/* 聞き取り問題の速度切替（再生の横） */
+html body button.kd-rate {
+  min-height: 40px !important; margin: 4px 0 4px 8px;
+  padding: 0 14px !important;
+  background: var(--card); color: var(--ink-2);
+  border: 1.5px solid var(--line-strong);
+  font: 800 0.85rem/1 var(--font-ja) !important;
+  box-shadow: none; vertical-align: middle; white-space: nowrap;
+}
+html body button.kd-rate:hover { background: var(--surface-subtle); color: var(--ink); }
+html body button.kd-rate.is-on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+
+/* 文中の下線（選択欄を隠したとき）：「（ B ）」の表示 */
+.kd-blank {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.6em; height: 1.9em; margin: 0 4px; padding: 0 6px;
+  border-bottom: 2.5px solid var(--ink-2);
+  font: 800 1.05rem/1 var(--font-py); color: var(--accent);
+  vertical-align: baseline;
+}
+.kd-blank.is-set { background: var(--accent-soft); border-radius: 6px 6px 0 0; }
+td.kd-keypad-cell { background: var(--surface-tint); }
+html body .kd-empty-p { display: none !important; }
+
+/* ページの小問が全部〇 → すぐ下に「次の問題へ」 */
+html body a.ui-btn.kd-after-ok { display: flex; width: fit-content; margin: 12px auto 4px; }
+html body a.ui-btn.kd-next-ready { box-shadow: 0 0 0 4px var(--accent-mid); }
+
 td.kd-action-cell {
   text-align: center !important;
   padding: 15px 16px !important;
@@ -1897,8 +2096,8 @@ label.is-model {
   text-align: left;
 }
 label.is-model::before { content: "模範解答\A"; font-family: var(--font-ja); font-size: 0.82rem; font-weight: 800; color: var(--accent-2); }
-label.is-ng.is-model { background: var(--ng-soft); border-color: var(--ng-line); }
-label.is-ng.is-model::before { content: "×　模範解答\A"; color: var(--ng); }
+label.is-ng.is-model { background: #fff8e8; border-color: #ecd39c; }
+label.is-ng.is-model::before { content: "模範解答と比べてみよう\A"; color: #7a5200; }
 label.is-retry {
   color: var(--ng) !important;
   background: var(--ng-soft);
@@ -1991,6 +2190,9 @@ html body input.kd-wait { animation: kd-pulse 1s ease-in-out infinite; }
     text-align: left;
     padding: 11px 8px;
   }
+  html body table[border="1"] td.kd-opt-val.kd-opt-wide { flex: 1 1 calc(100% - 42px); }
+  html body table[border="1"] td.kd-opt-val font[size="6"] { font-size: 1.25rem; }
+  html body table[border="1"] td.kd-keypad-cell { flex: 1 1 100%; }
 
   /* Strict <=375px fit for 3-column Vocab in "everything" mode */
   .ui-vocab table.ui-text { table-layout: fixed; width: 100%; }
@@ -2608,3 +2810,148 @@ html body.ui-done a.kd-excel-download:focus-visible{outline:2px solid var(--acce
 .kd-input-hint b{color:var(--ink)}
 html body .ui-btn--disabled{opacity:.55;pointer-events:none;cursor:default}
 .ui-done .kd-done-submit-note p+p{margin-top:4px}
+
+/* ==========================================================================
+   10. 2026-12 改修（第2段階）：スマホの上部を 100px 以内に・トップの使い方・課一覧 2 列
+   ========================================================================== */
+.kd-nw { white-space: nowrap; }
+.kd-rail-more { display: none; }
+
+@media (max-width: 959px) {
+  /* 1 行目：ロゴ／コイン・復習／メニュー　2 行目：本文 単語 文法 宿題 提出 */
+  .kd-rail {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+  }
+  .kd-rail-head { display: contents; }
+  .kd-rail-brand { grid-column: 1; grid-row: 1; }
+  .kd-rail-tools { grid-column: 2; grid-row: 1; margin-top: 0; gap: 4px; }
+  .kd-rail-actions { grid-column: 3; grid-row: 1; }
+  html body .kd-rail-actions .kd-rail-pill--top,
+  html body .kd-rail-actions .kd-rail-pill--switch { display: none !important; }
+  .kd-rail-mods, .kd-rail-matrix-wrap { grid-column: 1 / -1; }
+  .kd-rail-mods { margin-top: 6px; padding: 0; }
+  html body .kd-rail-mods a { min-height: 40px; padding: 0 4px; }
+  html body a.kd-rail-pill, html body button.kd-rail-pill { min-height: 40px !important; }
+  html body button.kd-rail-miss { min-height: 40px !important; }
+  html body a.kd-rail-gacha {
+    flex: none;
+    min-height: 40px;
+    padding: 0 4px;
+    background: transparent;
+    border-color: transparent;
+  }
+  html body a.kd-rail-gacha:hover { background: rgba(212, 155, 53, 0.14); }
+  .kd-rg-lbl, .kd-rm-lbl {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+  html body button.kd-rail-miss { padding: 0 8px !important; }
+  .kd-rail-more { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+  .kd-rail-more .kd-rail-pill { flex: 1 1 auto; min-height: 40px !important; }
+  /* 課トップは大きいカード（本文・単語・文法・宿題）があるので上のタブは出さない */
+  html body.ui-hub .kd-rail-mods { display: none; }
+  html body.ui-hub .ui-hero .ui-sub { display: none; }
+}
+/* 課一覧のページでは、上の「課を選ぶ」は同じものの繰り返しなので出さない */
+html body.ui-index .kd-rail-matrix-lbl,
+html body.ui-index .kd-rail-matrix { display: none !important; }
+@media (min-width: 960px) {
+  html body.ui-index .kd-rail-matrix-wrap { display: none !important; }
+}
+
+/* トップ：使い方（3 ステップ）と保存場所の説明 */
+.kd-howto {
+  background: var(--kd-surface, #fff);
+  border: 1px solid var(--kd-line, var(--line));
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.kd-howto h2 { margin: 0 0 8px; font-size: 1rem; font-weight: 800; color: var(--ink); }
+.kd-howto ol { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; }
+.kd-howto li { font-size: 0.92rem; line-height: 1.5; color: var(--ink-2); }
+.kd-howto li b { display: block; color: var(--ink); }
+.kd-howto li span { display: block; font-size: 0.84rem; color: var(--muted); }
+.kd-howto-note { margin: 10px 0 0; font-size: 0.82rem; line-height: 1.55; color: var(--muted); }
+html body.ui-portal .kd-gt-title { word-break: normal; font-size: 0.9rem; }
+html body.ui-portal .kd-gt-cta { padding: 5px 10px; font-size: 0.76rem; }
+@media (max-width: 480px) { html body.ui-portal .kd-gt-cta { display: none; } }
+
+/* 課一覧（スマホ）：2 列のコンパクトなカード */
+@media (max-width: 719px) {
+  .ui-lessons { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html body a.ui-lesson { position: relative; gap: 9px; padding: 11px 10px; min-height: 64px; }
+  .ui-lesson .ui-num { width: 34px; height: 34px; border-radius: 9px; font-size: 0.95rem; }
+  .ui-lesson .ui-lt small { font-size: 0.7rem; letter-spacing: 0.04em; }
+  .ui-lesson .ui-lt b { font-size: 1rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+  .ui-lesson::after { display: none; }
+  .kd-lesson-stat { position: absolute; top: 6px; right: 6px; padding: 2px 6px; font-size: 0.66rem; }
+}
+
+/* 本文・単語のコンソール：全文朗読（＋暗記カード）＋ ⚙設定 を 1 行に。スマホでは設定の中身を ⚙ で開く */
+html body #title td.kd-console-main { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; }
+html body #title button.kd-gear { display: none; }
+html body #title button.kd-popt { min-height: 36px !important; }
+@media (max-width: 719px) {
+  html body #title button.kd-gear { display: inline-flex; align-items: center; }
+  html body #title:not(.is-opts-open) tr.kd-console-sub { display: none; }
+  html body #title button.kd-seg-btn { min-height: 40px !important; }
+  html body #title input[type=button] { min-height: 40px !important; }
+  html body #title button.kd-popt { min-height: 40px !important; }
+  /* 本文の中国語：スマホでは 20px 前後・普通の太さ */
+  .ui-reader:not(.ui-vocab):not(.ui-poem) lable[id$="_ch"] { font-size: 1.25rem; font-weight: 500; line-height: 1.75; }
+  .ui-reader:not(.ui-vocab) .ui-text { padding: 16px 12px 12px; }
+}
+/* 暗記カードの間は、表示切替・全文朗読・設定は使わないので隠す */
+html body.kd-deck-on #title .kd-seg,
+html body.kd-deck-on #title input[value="全文朗読"],
+html body.kd-deck-on #title button.kd-gear,
+html body.kd-deck-on #title tr.kd-console-sub { display: none !important; }
+
+/* 再生中の行：中国語・ピンイン・日本語の 3 行をまとめて色付け */
+@supports selector(:has(*)) {
+  html body.ui-reader:not(.ui-vocab) .ui-text tr:has(lable.kd-playing) > td { background: var(--hl); }
+  html body.ui-reader:not(.ui-vocab) .ui-text tr:has(lable.kd-playing) > td:first-child { box-shadow: inset 4px 0 0 var(--seal); }
+  html body.ui-reader:not(.ui-vocab) .ui-text lable.kd-playing,
+  html body.ui-reader:not(.ui-vocab) .ui-text lable.kd-playing font { background: transparent !important; box-shadow: none !important; }
+}
+
+/* 「各行をタップすると…」は × で消せる */
+.kd-reader-hint { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
+html body button.kd-hint-x {
+  min-width: 40px; min-height: 40px !important; padding: 0 !important; margin: 0 !important;
+  border: 0; border-radius: 8px; background: transparent; color: var(--muted) !important;
+  font: 700 1rem/1 var(--font-ja) !important; box-shadow: none;
+}
+html body button.kd-hint-x:hover { background: var(--surface-subtle); color: var(--ink) !important; transform: none; }
+
+/* 単語：意味の列は読みやすい濃さ・大きさに */
+html body.ui-vocab td[id="td_jp"] lable { color: var(--ink-2) !important; }
+@media (max-width: 719px) {
+  html body.ui-vocab td[id="td_jp"] lable { font-size: 0.9rem !important; }
+}
+
+/* 小さいボタン・記号は途中で改行しない */
+.kd-pager a, a.kd-pill-menu, .kd-steps a, .kd-hw-idx, td.kd-opt-key, .kd-wb-item b, html body #title button.kd-popt, html body #title button.kd-seg-btn { white-space: nowrap; }
+
+/* 復習ノート：閉じるボタンを押しやすく */
+html body button.kd-modal-close { min-width: 40px; min-height: 40px !important; }
+html body.ui-vocab td[id="td_jp"] lable font { font-family: var(--font-ja) !important; color: inherit !important; }
+
+/* 詩の朗読（読解 第N課の朗読練習）：スマホでも 1 行に収める */
+@media (max-width: 719px) {
+  html body.ui-poem lable[id$="_ch"] { font-size: clamp(1.1rem, 5.4vw, 1.6rem); letter-spacing: 0.04em; }
+  html body.ui-poem .ui-text { padding: 22px 10px 16px; }
+}
+
+/* 「A ō」「B ē」のような 1 マスの選択肢も、押せるカードに見えるように */
+html body td.kd-opt-card { box-shadow: inset 0 0 0 1.5px var(--line-strong); border-radius: 12px; }
+html body td.kd-opt-card.kd-opt-active { box-shadow: inset 0 0 0 2.5px var(--accent); }
+
+/* 問題番号のボタンが 8 個以上あるとき：はみ出して隠れないように折り返す */
+html body .kd-steps { flex-wrap: wrap; overflow: visible; }
+html body .kd-steps a { flex: 0 1 40px; min-width: 34px; }
+html body a.kd-pill-menu { min-height: 40px; }

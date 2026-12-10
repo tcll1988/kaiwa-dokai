@@ -34,7 +34,7 @@ kaiwa/  dokai/             两个站点，结构完全相同
   assets/js/player.js      ★ 共通：音频播放（本文・単語・聴き取り）
   assets/js/quiz.js        ★ 共通：练习题判分
   assets/ui/ui.css, ui.js  ★ 共通：外观（手机适配、卡片、按钮）
-  assets/ui/lessons.js     课名一览 + 问题集信息（每个站点各一份）
+  assets/ui/lessons.js     课名一览 + 问题集信息（题数・题型・本文/単語/文法的页码；每个站点各一份，tools/gen_sets.py 生成）
 tools/                     检查・维护脚本（Python 3，无需额外安装）
 docs/content_fixes_for_teacher.md  给老师的内容修改清单（内容问题，代码没改）
 docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保存用，页面不引用）
@@ -50,8 +50,8 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 **只改 kaiwa 那份，然后运行** `python3 tools/sync_assets.py` 复制到 dokai。
 
 改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。
-一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261210 ui.css=20261210`（只写要改的文件）。
-现在 `ui.css`、`ui.js`、`lessons.js` 为 `20261210`，`player.js`、`quiz.js` 为 `20261202`。
+一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261210b ui.css=20261210b`（只写要改的文件）。
+现在 `ui.css`、`ui.js`、`lessons.js`、`player.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css` 为 `20261210b`，`gacha.js` 为 `20261202`，`vocab-data.js` 为 `20261210`。
 
 所有页面的 `<head>` 开头都有两行（`tools/head_meta.py` 写入，新页面也请运行一次）：
 `<meta name="robots" content="noindex">`（不让搜索引擎收录）和 favicon
@@ -170,7 +170,9 @@ python3 tools/new_lesson.py kaiwa 14k 15k --title "第15課 ○○○"
 3. 在 `kaiwa/k1.html` 加上 `15k/15k.html` 的链接
 4. 跑下面的检查，全部 0 错误再 push
 
-增减了练习题页面时运行 `python3 tools/gen_sets.py`（更新进度显示用的题数）。
+增减了练习题页面、或改了某个问题集第 1 页的指示文时，运行 `python3 tools/gen_sets.py`，再运行 `python3 tools/sync_assets.py`。
+它会更新 `lessons.js` 的题数（`sets`）、宿題菜单上的题型（`kinds`，根据第 1 页指示文里的关键词判断，规则在 `gen_sets.py` 开头的 `KIND_RULES`）、
+本文・単語・文法的页码（`pages`，用于「本文 1 2 3 4」翻页和「次は 単語 へ」），以及 `kaiwa/assets/ui/ui.js` 里 `/*KD-TOTALS*/` 的总题数（入口页的「進捗 24 / 462 問」）。
 
 ---
 
@@ -182,11 +184,11 @@ python3 tools/new_lesson.py kaiwa 14k 15k --title "第15課 ○○○"
 | `python3 tools/navcheck.py --strict` | 前へ／次へ 是否互相对应、有没有跳到别的课 |
 | `python3 tools/quizcheck.py --strict` | 每个「確認」：答案存在、答题栏・结果栏存在、空的个数=答案个数、选择题答案在选项里 |
 | `node tools/grading_test.js` | 判分规则：所有答案原样判〇；数字拼音声调写到别的音节判 ×（didi4 ≠ di4di）；标点不同判 ×，空格・全半角不同判〇 |
-| `python3 tools/gen_sets.py --check` | 进度显示用的题数是否最新 |
+| `python3 tools/gen_sets.py --check` | 题数・题型・页码（lessons.js）和 ui.js 的总题数是否最新 |
 | `python3 tools/sync_assets.py --check` | kaiwa 和 dokai 的共通文件是否一致 |
 | `python3 tools/verify_text.py main` | 和 main 比较，所有页面「看得见的文字」有没有变化（改代码时确认没动到内容） |
 | `python3 tools/head_meta.py --check` | 所有页面都有 noindex 和 favicon 的两行 |
-| `python3 tools/browser_test.py` | （可选，需要 Playwright）用浏览器打开全部页面：JS 错误、全文朗读顺序、判分（含翻译题答错 → ×＋模範解答）、375px 手机宽度。有问题时结束代码为 1。`--chrome /usr/bin/google-chrome` 可指定浏览器。`known_missing.txt` 里的缺失页面不算 404（ui.js 会先确认链接是否存在，不存在就把按钮改成「準備中」） |
+| `python3 tools/browser_test.py` | （可选，需要 Playwright）用浏览器打开全部页面：JS 错误、全文朗读顺序、判分（含翻译题答错 → 模範解答）、375px 手机宽度、文字对比度（4.5 以上，大字 3 以上）、按钮・输入栏高度 40px 以上；另外报告第一个「確認」是否在打开后的第一屏（参考值，不算错误）。有问题时结束代码为 1。`--chrome /usr/bin/google-chrome` 可指定浏览器。`known_missing.txt` 里的缺失页面不算 404（ui.js 会先确认链接是否存在，不存在就把按钮改成「準備中」） |
 
 `tools/known_missing.txt`：已知缺失的文件（OneDrive 下载失败等）。列在这里的不算错误；补上文件后把那一行删掉。
 
@@ -194,3 +196,17 @@ push 后 GitHub 的「Actions」页会自动跑前 5 项检查（`.github/workfl
 检查失败也**不会**阻止网页发布，只是提醒。
 
 `tools/migrations/` 是 2026-10 大整理时用过的一次性脚本和修正记录（`m20261024_fixes.json`），平时不用。
+
+---
+
+## 5. 界面的几个说明（2026-12 改版）
+
+- **手机上方**：第 1 行 = 站点名・🪙 コイン（点了去单词扭蛋）・📌 復習（有错题时才出现）・「≡ メニュー」（トップ／切换会話・読解／选课）；第 2 行 = 本文 単語 文法 宿題 提出。共约 100px。
+- **本文・単語**：上方有「本文 1 2 3 4」「単語 1 2 3　補充単語 1 2」的页码；每个部分最后一页有「次は 単語 へ →」之类的提示。
+  手机上「速度・リピート・シャドー」收在「⚙ 設定」里。単語页第一次打开显示「全部」（单词・拼音・意思），之后记住学生自己的选择（和本文分开记）。
+- **本文里汉字之间多余的空格**（如「你在 干什么」「现在　不行」）只在显示时合并，HTML 文件不改。读解练习题里的长短文也一样，并放进可滚动的框里。
+- **练习题**：选择题的选项变成大按钮（原来的下拉菜单还在页面里，只是隐藏，用来判分）；文中下线处显示「（ B ）」。确认后，选错的选项变红 ×，第 2 次答错时正确选项变绿 ✓。
+  语群（A要 B想 C了…）分成一张张卡片，点卡片就填进当前（或第一个空的）下线。听力题的「再生」旁边有「速度 1× / 0.75×」。
+  翻译题答错时显示「模範解答と比べてみよう」（判分规则不变）。全部答对后「次の問題」按钮会突出显示，必要时在结果下面再出一个。
+- **宿題菜单**：每个问题集下面显示题型（如「並べ替え（番号で入力）」），左边的方框全部答对后变成 ✓；最后一行是「提出（Excel）」。
+- **入口页**：有「使い方」3 步说明，并说明进度只保存在这台设备的浏览器里。完成页也提醒「提出必须用 Excel」。

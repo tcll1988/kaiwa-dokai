@@ -29,7 +29,9 @@
   'use strict';
 
   var SOUND_DIR = 'sound/';
-  var PREF_KEY = 'kd-view-mode';          // 表示切替をページ間で覚える
+  var PREF_KEY = 'kd-view-mode';          // 表示切替をページ間で覚える（本文）
+  var PREF_KEY_VOCAB = 'kd-view-mode-vocab';  // 単語ページは別に覚える（初めては「全部」）
+  function prefKey() { return d.getElementById('td_ch') ? PREF_KEY_VOCAB : PREF_KEY; }
   var MODES = { chinese: [1, 0, 0], japanese: [1, 1, 0], pinyin: [1, 0, 1], everything: [1, 1, 1] };
   var OPT_KEY = 'kd-player';
   var RATES = [0.75, 1, 1.25];
@@ -289,7 +291,7 @@
       var show = k === 'ch' ? m[0] : k === 'jp' ? m[1] : m[2];
       c.style.display = show ? '' : 'none';
     }
-    try { w.localStorage.setItem(PREF_KEY, lang); } catch (_) { }
+    try { w.localStorage.setItem(prefKey(), lang); } catch (_) { }
     // 表示が変わったことを ui.js に知らせる（横はみ出しの再チェック）
     try { d.dispatchEvent(new CustomEvent('kd:viewchange', { detail: lang })); } catch (_) { }
   };
@@ -298,8 +300,10 @@
   function restore() {
     var sel = d.getElementById('language_1');
     if (!sel) return;
-    var v = null;
-    try { v = w.localStorage.getItem(PREF_KEY); } catch (_) { }
+    var v = null, key = prefKey();
+    try { v = w.localStorage.getItem(key); } catch (_) { }
+    // 単語ページは、まだ選んだことがなければ「単語・ピンイン・意味」を全部見せる
+    if (!v && key === PREF_KEY_VOCAB) v = 'everything';
     if (v && MODES[v] && v !== sel.value) { sel.value = v; w.setViewItem(v); }
   }
   if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', restore); else restore();
