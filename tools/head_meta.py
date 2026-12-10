@@ -10,12 +10,25 @@
   <meta name="robots" content="noindex">           … 検索エンジンに載せない（老师 2026-12-10 同意）
   <link rel="icon" href="…/favicon.svg" type="image/svg+xml">   … 会話・読解は各 assets/ui/favicon.svg、入口とガチャはルートの favicon.svg
 表示テキストは変わらないので tools/verify_text.py には影響しない。
+
+ui.css / gacha.css を使うページには、さらに </head> の直前に 4 行（2026-12 デザイン刷新）:
+  <script>/*kd-theme*/…</script>   … 夜間モード。描画前に <html data-theme="dark|light"> を付ける
+                                      （中国語学習ポータルと同じ localStorage "theme"。無ければ端末の設定に合わせる）
+  <link rel="preconnect" …> ×2 と Google Fonts（Noto Sans JP・Noto Serif SC。ポータルと同じ文字）
 """
 import os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP_DIRS = {'.git', 'docs', 'tools', '.github'}
 MARK = '<meta name="robots" content="noindex">'
+THEME_MARK = '/*kd-theme*/'
+THEME = ("<script>/*kd-theme*/try{var t=localStorage.getItem('theme');"
+         "if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';"
+         "document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>")
+FONTS = ['<link rel="preconnect" href="https://fonts.googleapis.com">',
+         '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">',
+         '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+SC:wght@600;900&amp;display=swap">']
+USES_SKIN = re.compile(r'(ui|gacha)\.css\?v=')
 
 
 def html_files():
@@ -76,13 +89,21 @@ def main():
                     print('WRONG-ICON', os.path.relpath(p, ROOT))
                     continue
                 s = ICON_RE.sub(want, s, count=1)
+        if USES_SKIN.search(s) and THEME_MARK not in s:
+            if check:
+                missing += 1
+                print('NO-THEME', os.path.relpath(p, ROOT))
+                continue
+            m2 = re.search(r'</head>', s, re.I)
+            if m2:
+                s = s[:m2.start()] + THEME + eol + eol.join(FONTS) + eol + s[m2.start():]
         for name, ver in bumps.items():
             s = re.sub(r'(' + re.escape(name) + r')\?v=[0-9A-Za-z]+', r'\1?v=' + ver, s)
         if s != orig and not check:
             open(p, 'w', encoding='utf-8', newline='').write(s)
             changed += 1
     if check:
-        print('OK: 全ページに noindex / favicon あり' if not missing else 'NG: %d ページに無い（python3 tools/head_meta.py を実行）' % missing)
+        print('OK: 全ページに noindex / favicon（と夜間モード・文字の行）あり' if not missing else 'NG: %d ページに無い（python3 tools/head_meta.py を実行）' % missing)
         sys.exit(1 if missing else 0)
     print('updated', changed, 'files')
 

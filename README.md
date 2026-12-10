@@ -51,11 +51,15 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 
 改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。
 一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261210b ui.css=20261210b`（只写要改的文件）。
-现在 `ui.css`、`ui.js`、`lessons.js`、`player.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css` 为 `20261210b`，`gacha.js` 为 `20261202`，`vocab-data.js` 为 `20261210`。
+现在 `ui.css`、`ui.js` 为 `20261210c`，`lessons.js`、`player.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css`、`gacha.js` 为 `20261210c`，`vocab-data.js` 为 `20261210`。
 
 所有页面的 `<head>` 开头都有两行（`tools/head_meta.py` 写入，新页面也请运行一次）：
 `<meta name="robots" content="noindex">`（不让搜索引擎收录）和 favicon
 （会話 = `kaiwa/assets/ui/favicon.svg` 绿色「話」，読解 = `dokai/assets/ui/favicon.svg` 蓝色「読」，入口和扭蛋 = 根目录 `favicon.svg`）。
+用 `ui.css` 或 `gacha.css` 的页面，`</head>` 前还有 4 行（同样由 `tools/head_meta.py` 写入）：
+夜间模式的 1 行 `<script>/*kd-theme*/…</script>`（在显示之前给 `<html>` 加 `data-theme="dark|light"`，
+和「中国語学習ポータル」共用浏览器里的 `theme` 设置，所以在门户切换夜间模式，这里也一样），
+以及 Google Fonts（Noto Sans JP・Noto Serif SC，和门户相同的字体）的 3 行。
 
 ---
 
@@ -188,7 +192,7 @@ python3 tools/new_lesson.py kaiwa 14k 15k --title "第15課 ○○○"
 | `python3 tools/sync_assets.py --check` | kaiwa 和 dokai 的共通文件是否一致 |
 | `python3 tools/verify_text.py main` | 和 main 比较，所有页面「看得见的文字」有没有变化（改代码时确认没动到内容） |
 | `python3 tools/head_meta.py --check` | 所有页面都有 noindex 和 favicon 的两行 |
-| `python3 tools/browser_test.py` | （可选，需要 Playwright）用浏览器打开全部页面：JS 错误、全文朗读顺序、判分（含翻译题答错 → 模範解答）、375px 手机宽度、文字对比度（4.5 以上，大字 3 以上）、按钮・输入栏高度 40px 以上；另外报告第一个「確認」是否在打开后的第一屏（参考值，不算错误）。有问题时结束代码为 1。`--chrome /usr/bin/google-chrome` 可指定浏览器。`known_missing.txt` 里的缺失页面不算 404（ui.js 会先确认链接是否存在，不存在就把按钮改成「準備中」） |
+| `python3 tools/browser_test.py` | （可选，需要 Playwright）用浏览器打开全部页面：JS 错误、全文朗读顺序、判分（含翻译题答错 → 模範解答）、375px 手机宽度、文字对比度（4.5 以上，大字 3 以上）、按钮・输入栏高度 40px 以上；另外报告第一个「確認」是否在打开后的第一屏（参考值，不算错误）。`--theme dark` 用夜间模式检查（对比度等），`--theme light` 用白天检查。有问题时结束代码为 1。`--chrome /usr/bin/google-chrome` 可指定浏览器。`known_missing.txt` 里的缺失页面不算 404（ui.js 会先确认链接是否存在，不存在就把按钮改成「準備中」） |
 
 `tools/known_missing.txt`：已知缺失的文件（OneDrive 下载失败等）。列在这里的不算错误；补上文件后把那一行删掉。
 
@@ -200,6 +204,13 @@ push 后 GitHub 的「Actions」页会自动跑前 5 项检查（`.github/workfl
 ---
 
 ## 5. 界面的几个说明（2026-12 改版）
+
+- **外观和「中国語学習ポータル」统一**：米色纸底、明朝（宋体）大标题、卡片左边的色条和右下的大字、朱色的印。
+  課程的颜色：会話 = 翡翠绿，読解 = 藍。本文・单词・例句的中文用 Noto Serif SC（宋体），按钮和说明用 Noto Sans JP。
+- **夜间模式**：每页右上的「☾ 夜 / ☀ 昼」。第一次打开时跟随手机・电脑的设置，之后记住学生的选择（门户也一样）。
+  颜色都写在 `ui.css` 开头的变量里（`:root` = 白天，`:root[data-theme="dark"]` = 夜间），改颜色只改那里。
+  扭蛋页的颜色在 `hanzi-gacha/gacha.css` 开头，同样分白天和夜间。
+- **入口页**背景有慢慢往上飘的淡淡汉字（和门户相同；系统设置为「减少动态效果」或省流量时不显示）。
 
 - **手机上方**：第 1 行 = 站点名・🪙 コイン（点了去单词扭蛋）・📌 復習（有错题时才出现）・「≡ メニュー」（トップ／切换会話・読解／选课）；第 2 行 = 本文 単語 文法 宿題 提出。共约 100px。
 - **本文・単語**：上方有「本文 1 2 3 4」「単語 1 2 3　補充単語 1 2」的页码；每个部分最后一页有「次は 単語 へ →」之类的提示。

@@ -19,6 +19,89 @@
   d.documentElement.lang = d.documentElement.lang || 'ja';
   d.documentElement.setAttribute('data-site', SITE || 'portal');
 
+  /* ---- 夜間モード：中国語学習ポータルと同じ localStorage "theme"（同じサイト内なので切り替えが共有される）。
+     各ページの <head> 先頭の 1 行（tools/head_meta.py）が描画前に data-theme を付ける。ここは付いていない時の保険 ---- */
+  function curTheme() { return d.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'; }
+  function paintTheme(th) {
+    d.documentElement.setAttribute('data-theme', th);
+    var tc = d.querySelector('meta[name="theme-color"]');
+    if (!tc && d.head) { tc = d.createElement('meta'); tc.setAttribute('name', 'theme-color'); d.head.appendChild(tc); }
+    if (tc) tc.setAttribute('content', th === 'dark' ? '#111318' : '#f7f3ec');
+  }
+  (function () {
+    var t = d.documentElement.getAttribute('data-theme');
+    if (t !== 'dark' && t !== 'light') {
+      try { t = localStorage.getItem('theme'); } catch (e) { t = null; }
+      if (t !== 'dark' && t !== 'light') t = (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    paintTheme(t);
+  })();
+  function setTheme(th) {
+    paintTheme(th);
+    try { localStorage.setItem('theme', th); } catch (e) { }
+    try { d.dispatchEvent(new CustomEvent('kd:theme', { detail: th })); } catch (e) { }
+  }
+  /* 「☾ 夜」「☀ 昼」の切り替えボタン（ポータルと同じ見た目） */
+  function themeButton(extraCls) {
+    var bt = d.createElement('button');
+    bt.type = 'button';
+    bt.className = 'kd-theme-btn' + (extraCls ? ' ' + extraCls : '');
+    var sync = function () {
+      var dark = curTheme() === 'dark';
+      bt.innerHTML = '<span class="kd-theme-ico" aria-hidden="true">' + (dark ? '☀' : '☾') + '</span><span class="kd-theme-lbl">' + (dark ? '昼' : '夜') + '</span>';
+      bt.setAttribute('aria-label', dark ? '明るい表示にする' : '夜間モードにする');
+      bt.title = dark ? '明るい表示にする' : '夜間モードにする';
+    };
+    bt.addEventListener('click', function () { setTheme(curTheme() === 'dark' ? 'light' : 'dark'); });
+    d.addEventListener('kd:theme', sync);
+    sync();
+    return bt;
+  }
+  /* ポータルと同じ「ゆっくり上っていく漢字」の背景（入口だけ。動きを減らす設定・データ節約・非表示タブでは止める） */
+  function floatingGlyphs() {
+    var raf = window.requestAnimationFrame;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!raf || reduce || (navigator.connection && navigator.connection.saveData)) return;
+    var c = d.createElement('canvas');
+    c.id = 'kdGlyphs';
+    c.setAttribute('aria-hidden', 'true');
+    if (!c.getContext) return;
+    var ctx = c.getContext('2d');
+    if (!ctx) return;
+    b.insertBefore(c, b.firstChild);
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = 0, h = 0, lastW = -1, dots = [], timer = null;
+    var chars = '你好学中文汉语听说读写词句课文声调练习会话阅读'.split('');
+    var size = function () { w = c.width = Math.round((c.clientWidth || innerWidth) * dpr); h = c.height = Math.round((c.clientHeight || innerHeight) * dpr); };
+    var build = function () {
+      dots = [];
+      var n = Math.max(8, Math.min(26, Math.round((c.clientWidth || innerWidth) / 48)));
+      for (var i = 0; i < n; i++) dots.push({ x: Math.random() * w, y: Math.random() * h, s: (18 + Math.random() * 44) * dpr, v: (0.08 + Math.random() * 0.22) * dpr, ch: chars[(Math.random() * chars.length) | 0], a: 0.5 + Math.random() * 0.6 });
+    };
+    var draw = function () {
+      if (d.hidden) { raf(draw); return; }
+      ctx.clearRect(0, 0, w, h);
+      var col = getComputedStyle(d.documentElement).getPropertyValue('--glyph').trim() || 'rgba(0,0,0,.05)';
+      for (var i = 0; i < dots.length; i++) {
+        var o = dots[i];
+        ctx.globalAlpha = o.a; ctx.fillStyle = col;
+        ctx.font = '900 ' + o.s + 'px "Noto Serif SC","Noto Serif CJK SC",serif';
+        ctx.fillText(o.ch, o.x, o.y);
+        o.y -= o.v;
+        if (o.y < -o.s) { o.y = h + o.s; o.x = Math.random() * w; o.ch = chars[(Math.random() * chars.length) | 0]; }
+      }
+      ctx.globalAlpha = 1;
+      raf(draw);
+    };
+    var onResize = function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { var vw = c.clientWidth || innerWidth; size(); if (vw !== lastW) { lastW = vw; build(); } }, 150);
+    };
+    lastW = c.clientWidth || innerWidth;
+    size(); build(); raf(draw);
+    window.addEventListener('resize', onResize);
+  }
+  var GO_SVG = '<svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
   function $all(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
   function txt(el) { return (el ? (el.textContent || '') : '').replace(/[\s\u3000\u00a0]+/g, ''); }
   /* 隠した選択欄の場所に「（ B ）」を出す（文の中の下線の代わり。1 つの選択欄に 1 回だけ） */
@@ -307,7 +390,7 @@
   }
 
   /* ========================================================================
-     0. ROOT PORTAL (index.html — 非対称モノグラフ＋布装ハードカバー二巻組)
+     0. 入口（index.html）— 中国語学習ポータルと同じ構成：ヘッダー・中央の見出し・カード
      ======================================================================== */
   if (type === 'portal') {
     var mainEl = d.querySelector('main');
@@ -321,44 +404,74 @@
       var totalAll = kSt.total + dSt.total;
       var totalPct = totalAll ? Math.round(100 * totalDone / totalAll) : 0;
 
-      var mono = d.createElement('div');
-      mono.className = 'kd-monograph';
+      floatingGlyphs();
 
-      /* Left Editorial Column */
-      var left = d.createElement('section');
-      left.className = 'kd-mono-left';
+      /* ヘッダー：朱の印・名前・夜間モード */
+      var pHead = d.createElement('header');
+      pHead.className = 'kd-p-head';
+      pHead.innerHTML =
+        '<div class="kd-p-brand"><span class="kd-hanko" aria-hidden="true">語</span>' +
+        '<div><b>初級中国語</b><span>愛知淑徳大学</span></div></div>';
+      var pTools = d.createElement('div');
+      pTools.className = 'kd-p-tools';
+      pTools.appendChild(themeButton());
+      pHead.appendChild(pTools);
 
-      var top = d.createElement('div');
-      top.className = 'kd-mono-top';
-      top.innerHTML =
-        '<div style="display:flex;align-items:center;gap:12px">' +
-          '<span class="kd-hanko" aria-hidden="true">語</span>' +
-          '<div class="kd-mono-univ">愛知淑徳大学<br>初級中国語</div>' +
-        '</div>' +
-        '<div class="kd-mono-tategaki" aria-hidden="true">初級会話・読解 全二十八課</div>';
+      /* 中央の見出し */
+      var pHero = d.createElement('section');
+      pHero.className = 'kd-p-hero';
+      pHero.innerHTML = '<p class="kd-p-greet">会話・読解　第1課〜第14課</p>';
+      if (trimTxt(h1El) === '中国語 宿題サイト') h1El.innerHTML = '中国語 <em>宿題</em>サイト';
+      pHero.appendChild(h1El);
+      var pLead = d.createElement('p');
+      pLead.className = 'kd-p-lead';
+      pLead.textContent = 'まずはコースと課を選んでください。';
+      pHero.appendChild(pLead);
+      var pMeter = d.createElement('div');
+      pMeter.className = 'kd-p-meter';
+      pMeter.innerHTML = totalDone
+        ? '<span class="kd-bar"><i style="width:' + totalPct + '%"></i></span><span>総合達成度 <b>' + totalDone + '</b> / ' + totalAll + ' 問（' + totalPct + '%）</span>'
+        : '<span>練習問題 全 ' + totalAll + ' 問</span>';
+      pHero.appendChild(pMeter);
+      var pRule = d.createElement('div');
+      pRule.className = 'kd-p-rule';
+      pHero.appendChild(pRule);
 
-      var heroBox = d.createElement('div');
-      heroBox.className = 'kd-mono-hero';
-      var lead = d.createElement('p');
-      lead.className = 'kd-mono-lead';
-      lead.textContent = '音声点読つきの会話・読解本文、新出語彙帳、文法解説から全854問のインタラクティブ演習までを一冊の手帖のように統合。';
-      heroBox.appendChild(h1El);
-      heroBox.appendChild(lead);
+      /* カード：会話・読解 */
+      var pGrid = d.createElement('div');
+      pGrid.className = 'kd-p-grid';
+      [
+        { el: kLink, key: 'kaiwa', st: kSt, tag: '会話', glyph: '话', zh: '初级汉语会话' },
+        { el: dLink, key: 'dokai', st: dSt, tag: '読解', glyph: '读', zh: '初级汉语阅读' }
+      ].forEach(function (cfg) {
+        var a = cfg.el;
+        var sp = a.querySelector('span');
+        if (sp) sp.remove();
+        var mainTitle = trimTxt(a);
+        var pct = cfg.st.total ? Math.round(100 * cfg.st.done / cfg.st.total) : 0;
+        a.textContent = '';
+        a.className = 'kd-pcard kd-vol kd-vol--' + cfg.key;
+        a.innerHTML =
+          '<span class="kd-pcard-glyph" aria-hidden="true">' + cfg.glyph + '</span>' +
+          '<span class="kd-pcard-stamp">全14課</span>' +
+          '<span class="kd-pcard-tag">' + cfg.tag + '</span>' +
+          '<span class="kd-pcard-title"></span>' +
+          '<span class="kd-pcard-cn" lang="zh-CN">' + cfg.zh + '</span>' +
+          '<span class="kd-pcard-desc">第1課〜第14課 ・ 本文・単語・文法と練習問題 ' + cfg.st.total + ' 問</span>' +
+          (cfg.st.done
+            ? '<span class="kd-pcard-meter"><span class="kd-bar"><i style="width:' + pct + '%"></i></span><span>進捗 ' + cfg.st.done + ' / ' + cfg.st.total + ' 問（' + pct + '%）</span></span>'
+            : '') +
+          '<span class="kd-pcard-go">開く ' + GO_SVG + '</span>';
+        a.querySelector('.kd-pcard-title').textContent = mainTitle;
+        pGrid.appendChild(a);
+      });
 
-      var ledger = d.createElement('div');
-      ledger.className = 'kd-ledger';
-      ledger.innerHTML =
-        '<div class="kd-ledger-row">' +
-          '<span class="kd-ledger-lbl">総合達成度</span>' +
-          '<span class="kd-ledger-num">' + totalDone + ' <small>/ ' + totalAll + ' 問' + (totalDone ? ' (' + totalPct + '%)' : '') + '</small></span>' +
-        '</div>' +
-        (totalDone ? '<span class="kd-bar" style="background:var(--surface-subtle);height:6px"><i style="width:' + totalPct + '%;background:var(--ink)"></i></span>' : '');
-
+      /* 前回の続き */
       try {
         var last = JSON.parse(localStorage.getItem('kd-last') || 'null');
         if (last && (last.site === 'kaiwa' || last.site === 'dokai') && last.lesson >= 1 && last.lesson <= 14) {
           var resumeEl = d.createElement('a');
-          resumeEl.className = 'kd-resume';
+          resumeEl.className = 'kd-pcard kd-pcard--wide kd-resume';
           /* 最後に開いたページそのものへ（古い記録・不正な値は課トップへ） */
           var okHref = typeof last.href === 'string' &&
             /^(kaiwa|dokai)\/\d+k\/(\d+k\.html|homework\/(kaiwa|dokai)\/[\w\-]+\.html)$/.test(last.href) &&
@@ -366,32 +479,30 @@
           resumeEl.href = okHref ? last.href : last.site + '/' + last.lesson + 'k/' + last.lesson + 'k.html';
           var sLabel = last.site === 'dokai' ? '初級中国語読解' : '初級中国語会話';
           resumeEl.innerHTML =
-            '<span>' +
-              '<span class="kd-resume-tag">前回の続き</span>' +
-              '<span class="kd-resume-title"></span>' +
-            '</span>' +
-            '<span class="kd-resume-cta">再開 →</span>';
+            '<span class="kd-pcard-glyph" aria-hidden="true">续</span>' +
+            '<span class="kd-pcard-tag">前回の続き</span>' +
+            '<span class="kd-pcard-title kd-resume-title"></span>' +
+            '<span class="kd-pcard-go">再開 ' + GO_SVG + '</span>';
           resumeEl.querySelector('.kd-resume-title').textContent =
             sLabel + '　第' + last.lesson + '課' + (last.zh ? '「' + last.zh + '」' : '') +
             (okHref && last.label ? '　' + last.label + ' から' : '');
-          ledger.appendChild(resumeEl);
+          pGrid.appendChild(resumeEl);
         }
       } catch (e) { }
 
-      /* 単語ガチャ・スタジオチケット */
+      /* 単語ガチャ */
       var gs = gachaSummary();
       var gachaCard = d.createElement('a');
-      gachaCard.className = 'kd-gacha-ticket';
+      gachaCard.className = 'kd-pcard kd-pcard--wide kd-gacha-ticket';
       gachaCard.href = 'hanzi-gacha/index.html';
       gachaCard.innerHTML =
-        '<span class="kd-gt-seal" aria-hidden="true">扭</span>' +
-        '<span class="kd-gt-body">' +
-          '<span class="kd-gt-kicker">単語ガチャ＆図鑑</span>' +
-          '<span class="kd-gt-title">漢字カプセル堂・全' + gs.total + '語</span>' +
-          '<span class="kd-gt-meta"><span class="kd-nw">🪙 <b>' + gs.coins + '</b> コイン</span> ・ <span class="kd-nw">図鑑 <b>' + gs.owned + '</b>/' + gs.total + '</span></span>' +
-        '</span>' +
-        '<span class="kd-gt-cta">回す →</span>';
-      ledger.appendChild(gachaCard);
+        '<span class="kd-pcard-glyph" aria-hidden="true">扭</span>' +
+        '<span class="kd-pcard-tag">授業のあとの復習</span>' +
+        '<span class="kd-pcard-title">単語ガチャで復習する</span>' +
+        '<span class="kd-pcard-cn" lang="zh-CN">汉字扭蛋 · 词汇图鉴</span>' +
+        '<span class="kd-pcard-desc"><span class="kd-nw">🪙 <b>' + gs.coins + '</b> コイン</span> ・ <span class="kd-nw">図鑑 <b>' + gs.owned + '</b> / ' + gs.total + ' 語</span></span>' +
+        '<span class="kd-pcard-go">回す ' + GO_SVG + '</span>';
+      pGrid.appendChild(gachaCard);
 
       var portalMistakes = collectMistakes('');
       if (portalMistakes.length) {
@@ -400,85 +511,29 @@
         mBtn.className = 'kd-mistake-trigger';
         mBtn.innerHTML = '<span>📌 復習ノート（間違えた問題 ' + missCount(portalMistakes) + ' 問）</span><span>一覧を開く →</span>';
         mBtn.addEventListener('click', function () { openMistakeDrawer(''); });
-        ledger.appendChild(mBtn);
+        pGrid.appendChild(mBtn);
       }
 
-      left.appendChild(top);
-      left.appendChild(heroBox);
-
-      /* Right Hardcover Volumes */
-      var vols = d.createElement('div');
-      vols.className = 'kd-volumes';
-
-      [
-        { el: kLink, key: 'kaiwa', st: kSt, tag: '会話', stamp: '全14課', glyph: '話' },
-        { el: dLink, key: 'dokai', st: dSt, tag: '読解', stamp: '全14課', glyph: '読' }
-      ].forEach(function (cfg) {
-        var a = cfg.el;
-        var sp = a.querySelector('span');
-        var subText = sp ? trimTxt(sp) : '';
-        if (sp) sp.remove();
-        var mainTitle = trimTxt(a);
-        a.textContent = '';
-        add(a, 'kd-vol');
-        add(a, 'kd-vol--' + cfg.key);
-        var pct = cfg.st.total ? Math.round(100 * cfg.st.done / cfg.st.total) : 0;
-
-        a.innerHTML =
-          '<span class="kd-vol-glyph" aria-hidden="true">' + cfg.glyph + '</span>' +
-          '<div class="kd-vol-top">' +
-            '<span class="kd-vol-tag">' + cfg.tag + '</span>' +
-            '<span class="kd-vol-stamp">' + cfg.stamp + '</span>' +
-          '</div>' +
-          '<div class="kd-vol-mid">' +
-            '<div class="kd-vol-title"></div>' +
-            '<span class="kd-vol-sub"></span>' +
-          '</div>' +
-          '<div class="kd-vol-foot">' +
-            '<span class="kd-vol-meter">' +
-              (cfg.st.done
-                ? '<span class="kd-vol-meter-txt">進捗 ' + cfg.st.done + ' / ' + cfg.st.total + ' 問（' + pct + '%）</span>' +
-                  '<span class="kd-vol-track"><i style="width:' + pct + '%"></i></span>'
-                : '<span class="kd-vol-meter-txt">練習問題 全 ' + cfg.st.total + ' 問</span>') +
-            '</span>' +
-            '<span class="kd-vol-enter">開く →</span>' +
-          '</div>';
-        a.querySelector('.kd-vol-title').textContent = mainTitle;
-        a.querySelector('.kd-vol-sub').textContent = subText;
-        vols.appendChild(a);
-      });
-
-      mono.appendChild(left);
-      mono.appendChild(vols);
-      // Handbook preview: the course choices precede the existing ledger in DOM order.
-      mono.appendChild(ledger);
+      /* 使い方（3 ステップ）と保存場所の説明 */
       var howto = d.createElement('section');
       howto.className = 'kd-howto';
       howto.setAttribute('aria-label', '使い方');
       howto.innerHTML =
-        '<h2>使い方</h2>' +
+        '<div class="kd-howto-lbl">使い方　怎么用</div>' +
         '<ol>' +
           '<li><b>コースと課を選ぶ</b><span>会話・読解、それぞれ第1課〜第14課</span></li>' +
           '<li><b>本文・単語・文法で予習・復習</b><span>行や単語をタップすると音声が流れます</span></li>' +
           '<li><b>宿題（練習問題）を解いて提出</b><span>答えを確かめたら、パソコンで提出用 Excel に入力して提出</span></li>' +
         '</ol>' +
         '<p class="kd-howto-note">※ 正解の記録・コインは、この端末のブラウザーにだけ保存されます。別の端末やシークレットモードでは引き継がれません。</p>';
-      mono.appendChild(howto);
-      if (lead) lead.textContent = 'まずはコースと課を選んでください。';
-      [
-        [kLink, '会話'],
-        [dLink, '読解']
-      ].forEach(function (item) {
-        var tag = item[0].querySelector('.kd-vol-tag');
-        var stamp = item[0].querySelector('.kd-vol-stamp');
-        if (tag) tag.textContent = item[1];
-        if (stamp) stamp.textContent = '全14課';
-      });
-      var reviewKicker = gachaCard.querySelector('.kd-gt-kicker');
-      var reviewTitle = gachaCard.querySelector('.kd-gt-title');
-      if (reviewKicker) reviewKicker.textContent = '授業のあとの復習';
-      if (reviewTitle) reviewTitle.textContent = '単語ガチャで復習する';
-      mainEl.appendChild(mono);
+
+      mainEl.textContent = '';
+      mainEl.appendChild(pHead);
+      mainEl.appendChild(pHero);
+      mainEl.appendChild(pGrid);
+      mainEl.appendChild(howto);
+      var pFoot = d.querySelector('.kd-portal-foot');
+      if (pFoot) mainEl.appendChild(pFoot);
     }
     return;
   }
@@ -1747,7 +1802,6 @@
       var hero = d.createElement('header');
       hero.className = 'ui-hero';
       hero.innerHTML =
-        '<span class="ui-hero-wm" aria-hidden="true">' + (lessonNum ? pad2(lessonNum) : '') + '</span>' +
         '<div class="ui-eyebrow"></div>' +
         '<h1 class="ui-h" lang="zh-CN"></h1>' +
         '<div class="ui-sub">本文 → 単語 → 文法 → 宿題 の4ステップで定着させましょう。</div>' +
@@ -1761,24 +1815,33 @@
       var grid = d.createElement('nav');
       grid.className = 'ui-grid';
       grid.setAttribute('aria-label', '学習メニュー');
+      /* ポータルと同じカード：右下に大きな漢字、色の帯は 本文＝翡翠／単語＝金／文法＝藍／宿題＝朱 */
+      var HUBCARD = {
+        '本文': { glyph: '文', zh: '课文', pc: SITE === 'dokai' ? 'var(--indigo)' : 'var(--jade)' },
+        '単語': { glyph: '词', zh: '生词', pc: 'var(--gold-ink)' },
+        '文法': { glyph: '法', zh: '语法', pc: 'var(--plum)' },
+        '宿題': { glyph: '练', zh: '作业', pc: 'var(--vermilion)' }
+      };
       cards.forEach(function (c, i) {
+        var hc = HUBCARD[c.t] || { glyph: '', zh: '', pc: 'var(--accent)' };
         var a = d.createElement('a');
-        a.className = 'ui-card' + (c.t === '宿題' ? ' kd-card--featured' : '');
+        a.className = 'kd-pcard ui-card' + (c.t === '宿題' ? ' kd-card--featured' : '');
+        a.style.setProperty('--pc', hc.pc);
         a.href = c.href;
         var progHtml = '';
         if (c.t === '宿題' && hubStat.total) {
-          progHtml = '<span class="kd-card-prog">' +
-            (hubStat.done >= hubStat.total ? '✓ 全' + hubStat.total + '問 完了' : '進捗 ' + hubStat.done + ' / ' + hubStat.total + ' 問 →') +
-          '</span>';
+          progHtml = hubStat.done >= hubStat.total
+            ? '<span class="kd-pcard-meter"><span>✓ 全' + hubStat.total + '問 完了</span></span>'
+            : '<span class="kd-pcard-meter"><span class="kd-bar"><i style="width:' + hubPct + '%"></i></span><span>' + hubStat.done + ' / ' + hubStat.total + ' 問</span></span>';
         }
         a.innerHTML =
-          '<span class="kd-card-top">' +
-            '<span class="kd-card-icon">' + (ICONS[c.t] || '') + '</span>' +
-            '<span class="kd-card-step">0' + (i + 1) + '</span>' +
-          '</span>' +
-          '<span class="ui-card-t"></span>' +
-          '<span class="ui-card-s"></span>' +
-          progHtml;
+          '<span class="kd-pcard-glyph" aria-hidden="true">' + hc.glyph + '</span>' +
+          '<span class="kd-pcard-tag">ステップ ' + (i + 1) + '</span>' +
+          '<span class="kd-pcard-title ui-card-t"></span>' +
+          '<span class="kd-pcard-cn" lang="zh-CN">' + hc.zh + '</span>' +
+          '<span class="kd-pcard-desc ui-card-s"></span>' +
+          progHtml +
+          '<span class="kd-pcard-go">開く ' + GO_SVG + '</span>';
         a.querySelector('.ui-card-t').textContent = c.t;
         a.querySelector('.ui-card-s').textContent = c.s;
         grid.appendChild(a);
@@ -1810,7 +1873,6 @@
       var hero2 = d.createElement('header');
       hero2.className = 'ui-hero';
       hero2.innerHTML =
-        '<span class="ui-hero-wm" aria-hidden="true">' + sealChar + '</span>' +
         '<div class="ui-eyebrow">第1課〜第14課</div>' +
         '<h1 class="ui-h"></h1>' +
         '<div class="ui-sub">課を選んで、本文 → 単語 → 文法 → 宿題 の順に学習を進めましょう。</div>' +
@@ -1826,8 +1888,9 @@
         var n = parseInt(h, 10), t = TITLES[n] || '';
         var ls = calcSiteProgress(SITE, n);
         var isComp = ls.total > 0 && ls.done >= ls.total;
+        var zhT = t.replace(/^第\s*\S+?課\s*/, '');
         var a = d.createElement('a');
-        a.className = 'ui-card ui-lesson' + (isComp ? ' is-complete' : '');
+        a.className = 'kd-pcard ui-card ui-lesson' + (isComp ? ' is-complete' : '');
         a.href = h;
         var statBadge = '';
         if (ls.done > 0 && ls.total > 0) {
@@ -1836,10 +1899,12 @@
           '</span>';
         }
         a.innerHTML =
-          '<span class="ui-num">' + pad2(n) + '</span>' +
-          '<span class="ui-lt"><small>第' + n + '課</small><b lang="zh-CN"></b></span>' +
+          '<span class="kd-pcard-glyph" aria-hidden="true"></span>' +
+          '<span class="kd-pcard-tag ui-num">第' + n + '課</span>' +
+          '<span class="ui-lt"><b class="kd-pcard-title" lang="zh-CN"></b></span>' +
           statBadge;
-        a.querySelector('b').textContent = t.replace(/^第\s*\S+?課\s*/, '');
+        a.querySelector('b').textContent = zhT;
+        a.querySelector('.kd-pcard-glyph').textContent = zhT.charAt(0);
         g.appendChild(a);
       });
 
@@ -1912,22 +1977,34 @@
     rHead.innerHTML =
       '<a class="kd-rail-brand" href="' + courseHref + '">' +
         '<span class="kd-rail-seal" aria-hidden="true">' + sealChar + '</span>' +
-        '<span class="kd-rail-course">' + courseName + '</span>' +
+        '<span class="kd-rail-names"><span class="kd-rail-course">' + courseName + '</span>' +
+        (lessonNum ? '<span class="kd-rail-sub">第' + lessonNum + '課　<span lang="zh-CN"></span></span>' : '<span class="kd-rail-sub">第1課〜第14課</span>') +
+        '</span>' +
       '</a>' +
       '<div class="kd-rail-actions">' +
         '<a class="kd-rail-pill kd-rail-pill--top" href="' + portalHref + '">トップ</a>' +
         '<a class="kd-rail-pill kd-rail-pill--switch" href="' + switchHref + '">' + (SITE === 'dokai' ? '⇄ 会話' : '⇄ 読解') + '</a>' +
-        '<button type="button" class="kd-rail-pill kd-rail-toggle-lessons" aria-expanded="false">≡ メニュー</button>' +
+        '<button type="button" class="kd-rail-pill kd-rail-toggle-lessons" aria-expanded="false" aria-label="メニュー"></button>' +
       '</div>';
+    if (lessonNum) {
+      var subZh = rHead.querySelector('.kd-rail-sub [lang]');
+      if (subZh) subZh.textContent = lessonZhTitle || '';
+    }
     rail.appendChild(rHead);
+    /* 夜間モード（ポータルと同じ「☾ 夜」） */
+    var railActions = rHead.querySelector('.kd-rail-actions');
+    railActions.insertBefore(themeButton('kd-rail-pill'), railActions.querySelector('.kd-rail-toggle-lessons'));
 
     var toggleBtn = rHead.querySelector('.kd-rail-toggle-lessons');
     if (toggleBtn) {
-      toggleBtn.addEventListener('click', function () {
-        var open = rail.classList.toggle('is-open');
+      var syncToggle = function (open) {
+        toggleBtn.innerHTML = open
+          ? '<span aria-hidden="true">×</span><span class="kd-menu-lbl">閉じる</span>'
+          : '<span aria-hidden="true">≡</span><span class="kd-menu-lbl">メニュー</span>';
         toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        toggleBtn.textContent = open ? '× 閉じる' : '≡ メニュー';
-      });
+      };
+      syncToggle(false);
+      toggleBtn.addEventListener('click', function () { syncToggle(rail.classList.toggle('is-open')); });
     }
 
     /* 現在学習中の課カード（デスクトップ左レール表示） */

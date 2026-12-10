@@ -13,7 +13,7 @@
   - 練習問題: すべての「確認」で、正しい答え → 〇、間違い → もう一度 → 2 回目で正解表示
   - 聞き取り「再生」: 指定の mp3 が再生されるか
   - スマホ幅（375px、単語ページは「全部」表示でも）で横にはみ出さないか
-  - 文字と背景のコントラストが 4.5 以上（大きい文字は 3 以上）か
+  - 文字と背景のコントラストが 4.5 以上（大きい文字は 3 以上）か（--theme dark で夜間モードも）
   - ボタン・入力欄・選択肢の高さが 40px 以上か（押しやすさ）
   - 練習問題の最初の「確認」が、開いた直後の画面（375×812）に入っているか（参考値。エラーにはしない）
 を確かめます。
@@ -28,6 +28,7 @@ ap.add_argument('--sample', type=int, default=0)
 ap.add_argument('--chrome', default=None)
 ap.add_argument('--load-only', action='store_true', help='読み込み時のエラーだけ調べる（旧版との比較用）')
 ap.add_argument('--out', default=None)
+ap.add_argument('--theme', choices=['light', 'dark'], default=None, help='夜間モード（dark）／昼（light）で調べる。コントラストの確認用')
 a = ap.parse_args()
 
 pages = []
@@ -253,6 +254,8 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path=a.chrome, args=['--no-sandbox', '--mute-audio', '--disable-dev-shm-usage'])
     ctx = br.new_context(viewport={'width': 375, 'height': 812}, device_scale_factor=1, is_mobile=True, has_touch=True)
     ctx.add_init_script(STUB)
+    if a.theme:
+        ctx.add_init_script("try{localStorage.setItem('theme','%s')}catch(e){}" % a.theme)
     ctx.route(re.compile(r'.*\.(mp3|xlsx)(\?.*)?$'), lambda r: r.fulfill(status=200, body=b'', content_type='audio/mpeg'))
     pg = ctx.new_page()
     errs = []

@@ -3,61 +3,109 @@
    和紙・墨・朱漆・青磁・藍・金泥の東アジア工芸パレット（紫系不使用）
    ========================================================================== */
 :root {
-  --bg: #f3eee3;
-  --bg-warm: #e8e0d0;
-  --card: #fffdf9;
-  --surface: #f8f4eb;
-  --surface-2: #ede6d8;
+  /* 中国語学習ポータルと同じ紙・墨・朱（2026-12 デザイン刷新） */
+  --bg: #f7f3ec;
+  --bg-warm: #efe8dc;
+  --card: #fffdf8;
+  --surface: #faf6ef;
+  --surface-2: #efe9df;
 
-  --console: #141c1b;
-  --console-2: #1f2b29;
-  --console-line: rgba(246, 242, 232, 0.13);
-  --console-ink: #f6f2e8;
-  --console-muted: #9cacaa;
+  /* 濃い面（ボタン・番号など）。夜間モードでは明るい色に反転する */
+  --console: #1f1b16;
+  --console-2: #3b342c;
+  --console-line: rgba(31, 27, 22, 0.12);
+  --console-ink: #fffdf8;
+  --console-muted: #6b6257;
 
-  --ink: #161c1f;
-  --ink-2: #313b40;
-  --muted: #5d686e;
-  --line: rgba(22, 28, 31, 0.11);
-  --line-strong: rgba(22, 28, 31, 0.22);
+  --ink: #1f1b16;
+  --ink-2: #3b342c;
+  --muted: #6b6257;
+  --line: rgba(31, 27, 22, 0.12);
+  --line-strong: rgba(31, 27, 22, 0.22);
+  --shadow-c: rgba(31, 27, 22, 0.14);
+  --on-dark: #fffdf8;
 
-  /* Lacquer & Brass Machine Colors */
-  --lacquer: #bd3922;
+  /* ガチャマシン（朱漆と真鍮。挿絵なので昼夜で変えない） */
+  --lacquer: #c8372d;
   --lacquer-dark: #8e2614;
   --lacquer-light: #d95338;
   --brass: #dca338;
   --brass-dark: #a67416;
-  --celadon: #174941;
-  --indigo: #1c3b63;
+  --vermilion: #c8372d;
+  --gold: #b8860b;
+  --jade: #2f7a68;
+  --celadon: #2f7a68;
+  --indigo: #3b5a98;
 
-  /* 4 Mineral Pigment Rarities (No purple!) */
-  --r-n: #268068;
-  --r-n-soft: #e3f2ed;
-  --r-r: #225ca3;
-  --r-r-soft: #e3edf9;
-  --r-sr: #c84328;
-  --r-sr-soft: #fcebe6;
-  --r-ssr: #c98a14;
-  --r-ssr-soft: #fdf4dc;
+  /* レア度（ポータルの色）：N 翡翠・R 藍・SR 朱・SSR 金 */
+  --r-n: #2f7a68;
+  --r-n-soft: #e5f0ec;
+  --r-r: #3b5a98;
+  --r-r-soft: #e7ecf6;
+  --r-sr: #c8372d;
+  --r-sr-soft: #fbe9e6;
+  --r-ssr: #926a06;
+  --r-ssr-soft: #fbf1da;
 
-  /* Mandarin Tone Colors */
+  /* 声調の色 */
   --t1: #c83b2b;
-  --t2: #c0700a;
+  --t2: #96570a;
   --t3: #1c7c50;
   --t4: #1f5ea8;
-  --t5: #6c7880;
+  --t5: #6b6257;
 
-  --font-ja: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic UI", system-ui, sans-serif;
-  --font-zh: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", var(--font-ja);
-  --font-serif: "Songti SC", "STSong", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif CJK JP", serif;
-  --font-py: "Avenir Next", "Segoe UI", "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-ja: "Noto Sans JP", "Noto Sans CJK JP", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  --font-zh: "Noto Sans SC", "Noto Sans CJK SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", var(--font-ja);
+  --font-serif: "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "Noto Serif JP", "Hiragino Mincho ProN", serif;
+  --font-py: "Noto Sans", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, var(--font-ja);
 
-  --radius-xl: 24px;
+  --radius-xl: 20px;
   --radius-lg: 18px;
   --radius: 14px;
-  --shadow-sm: 0 4px 12px -2px rgba(18, 24, 27, 0.07), 0 1px 3px rgba(18, 24, 27, 0.04);
-  --shadow: 0 16px 38px -12px rgba(18, 24, 27, 0.14), 0 2px 8px rgba(18, 24, 27, 0.05);
-  --shadow-deep: 0 26px 56px -14px rgba(12, 18, 20, 0.34);
+  --shadow-sm: 0 2px 10px -6px var(--shadow-c);
+  --shadow: 0 10px 26px -18px var(--shadow-c), 0 2px 8px -6px var(--shadow-c);
+  --shadow-deep: 0 18px 34px -20px var(--shadow-c), 0 4px 12px -8px var(--shadow-c);
+  color-scheme: light;
+}
+
+/* 夜間モード（ポータルと同じ色。localStorage "theme"） */
+:root[data-theme="dark"] {
+  --bg: #111318;
+  --bg-warm: #15181e;
+  --card: #191c23;
+  --surface: #1d2028;
+  --surface-2: #232731;
+  --console: #f0ece4;
+  --console-2: #ddd7cc;
+  --console-line: rgba(240, 236, 228, 0.14);
+  --console-ink: #111318;
+  --console-muted: #a59e92;
+  --ink: #f0ece4;
+  --ink-2: #ddd7cc;
+  --muted: #a59e92;
+  --line: rgba(240, 236, 228, 0.14);
+  --line-strong: rgba(240, 236, 228, 0.26);
+  --shadow-c: rgba(0, 0, 0, 0.5);
+  --on-dark: #111318;
+  --vermilion: #ef6a5a;
+  --gold: #e0b64a;
+  --jade: #58b79f;
+  --celadon: #58b79f;
+  --indigo: #7d9ddb;
+  --r-n: #58b79f;
+  --r-n-soft: rgba(88, 183, 159, 0.16);
+  --r-r: #7d9ddb;
+  --r-r-soft: rgba(125, 157, 219, 0.16);
+  --r-sr: #ef6a5a;
+  --r-sr-soft: rgba(239, 106, 90, 0.16);
+  --r-ssr: #e0b64a;
+  --r-ssr-soft: rgba(224, 182, 74, 0.16);
+  --t1: #ff8a7a;
+  --t2: #f0b45a;
+  --t3: #6fcf8e;
+  --t4: #8fb3f0;
+  --t5: #a59e92;
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -68,9 +116,6 @@ html, body {
   padding: 0;
   min-height: 100vh;
   background-color: var(--bg);
-  background-image:
-    radial-gradient(ellipse 80% 50% at 15% 0%, rgba(23, 73, 65, 0.06), transparent 65%),
-    radial-gradient(ellipse 70% 50% at 88% 100%, rgba(200, 67, 40, 0.06), transparent 65%);
   color: var(--ink);
   font-family: var(--font-ja);
   line-height: 1.6;
@@ -88,15 +133,15 @@ button {
   background: none;
 }
 button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
-  outline: 3px solid var(--brass);
+  outline: 2.5px solid var(--vermilion);
   outline-offset: 2px;
 }
 
-/* ===== Top Sumi Studio Header ===== */
+/* ===== 上部（ポータルと同じ明るいヘッダー） ===== */
 .ga-topbar {
-  background: var(--console);
-  color: var(--console-ink);
-  border-bottom: 1px solid var(--console-line);
+  background: var(--bg);
+  color: var(--ink);
+  border-bottom: 1px solid var(--line);
   position: sticky;
   top: 0;
   z-index: 30;
@@ -104,102 +149,101 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .ga-topbar-inner {
   max-width: 1080px;
   margin: 0 auto;
-  padding: 11px 18px;
+  padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px 12px;
   flex-wrap: wrap;
 }
 .ga-brand {
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
 }
 .ga-seal {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--lacquer);
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: var(--vermilion);
   color: #fff;
   font-family: var(--font-serif);
-  font-weight: 800;
-  font-size: 1.05rem;
+  font-weight: 900;
+  font-size: 23px;
   display: grid;
   place-items: center;
   flex: none;
-  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.28);
+  box-shadow: 0 6px 18px -6px var(--vermilion);
 }
 .ga-brand-text h1 {
   margin: 0;
-  font-size: 1.08rem;
-  font-weight: 800;
-  letter-spacing: 0.03em;
-  line-height: 1.2;
-  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  color: var(--ink);
 }
 .ga-brand-text small {
   display: block;
-  font-family: var(--font-py);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  color: var(--console-muted);
+  font-family: var(--font-serif);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--muted);
 }
-
 .ga-hud {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
 }
-.ga-back-link {
+.ga-back-link,
+.ga-theme-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  min-height: 36px;
-  padding: 0 12px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--console-ink);
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
   text-decoration: none;
-  font-size: 0.8rem;
-  font-weight: 700;
-  transition: background 0.15s;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: transform 0.15s, border-color 0.2s;
 }
-.ga-back-link:hover { background: rgba(255, 255, 255, 0.18); }
-
+.ga-back-link:hover,
+.ga-theme-btn:hover { transform: translateY(-1px); border-color: var(--muted); }
 .ga-wallet {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 36px;
+  min-height: 40px;
   padding: 0 14px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ffe9ad, #f4c44e);
-  color: #4b3000;
-  font-weight: 900;
+  background: var(--card);
+  border: 1px solid var(--gold);
+  color: var(--ink);
+  font-weight: 700;
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 8px rgba(0, 0, 0, 0.25);
 }
 .ga-wallet.bump { animation: gaBump 0.38s ease; }
 @keyframes gaBump { 45% { transform: scale(1.18); } }
-
 .ga-icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: var(--console-ink);
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink);
   display: grid;
   place-items: center;
   font-size: 1rem;
 }
-.ga-icon-btn:hover { background: rgba(255, 255, 255, 0.18); }
+.ga-icon-btn:hover { border-color: var(--muted); }
 
 /* ===== Mode Tabs ===== */
 .ga-tabs {
@@ -212,33 +256,32 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 .ga-tab {
   background: var(--card);
-  border: 1px solid var(--line-strong);
-  border-radius: 14px;
-  padding: 10px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  min-height: 48px;
+  padding: 8px;
   text-align: center;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 0.92rem;
   color: var(--ink-2);
-  box-shadow: var(--shadow-sm);
-  transition: transform 0.14s, background 0.14s, color 0.14s;
+  box-shadow: none;
+  transition: transform 0.15s, background 0.2s, color 0.2s, border-color 0.2s;
 }
 .ga-tab small {
   display: block;
-  font-family: var(--font-py);
-  font-size: 0.66rem;
-  font-weight: 700;
+  font-size: 0.68rem;
+  font-weight: 400;
   letter-spacing: 0.08em;
   color: var(--muted);
-  margin-top: 2px;
+  margin-top: 1px;
 }
 .ga-tab:hover { transform: translateY(-1px); }
 .ga-tab.is-active {
-  background: var(--console);
-  border-color: var(--console);
-  color: #fff;
-  box-shadow: var(--shadow);
+  background: var(--vermilion);
+  border-color: var(--vermilion);
+  color: var(--on-dark);
 }
-.ga-tab.is-active small { color: #ebc167; }
+.ga-tab.is-active small { color: var(--on-dark); opacity: 0.85; }
 
 /* ===== Main Container ===== */
 .ga-main {
@@ -262,9 +305,9 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .ga-machine-card {
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   padding: 26px 18px 24px;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -435,7 +478,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   width: 32px;
   height: 5px;
   border-radius: 3px;
-  background: var(--console);
+  background: #1f1b16;
 }
 
 .ga-chute {
@@ -623,10 +666,10 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   color: var(--console-ink);
   font-weight: 800;
   font-size: 0.98rem;
-  box-shadow: 0 5px 0 #090d0c, var(--shadow-sm);
+  box-shadow: 0 5px 0 var(--console-2), var(--shadow-sm);
   transition: transform 0.1s, opacity 0.15s;
 }
-.ga-multi-btn small { color: #ebc167; }
+.ga-multi-btn small { color: inherit; }
 
 /* Pity & Odds */
 .ga-pity-track {
@@ -650,7 +693,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   border-radius: 10px;
   padding: 7px 6px;
   text-align: center;
-  color: #fff;
+  color: var(--on-dark);
   font-family: var(--font-py);
   font-weight: 800;
   font-size: 0.82rem;
@@ -687,7 +730,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 }
 .ga-chip:hover {
   transform: translateY(-1px);
-  background: #fff;
+  background: var(--card);
 }
 .ga-chip i {
   font-style: normal;
@@ -707,7 +750,7 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
   color: var(--ink-2);
 }
 .ga-inline-link {
-  color: var(--lacquer);
+  color: var(--vermilion);
   font-weight: 800;
   text-decoration: underline;
   padding: 0 2px;
@@ -825,7 +868,7 @@ button.ga-tile:hover {
   padding: 1px 6px;
   border-radius: 5px;
   background: var(--rc);
-  color: #fff;
+  color: var(--on-dark);
   font-family: var(--font-py);
 }
 .ga-tile-cnt {
@@ -943,7 +986,7 @@ button.ga-tile:hover {
   padding: 3px 12px;
   border-radius: 999px;
   background: var(--console);
-  color: #fff;
+  color: var(--console-ink);
   font-size: 0.75rem;
   font-weight: 800;
 }
@@ -969,14 +1012,14 @@ button.ga-tile:hover {
   width: 92px;
   height: 92px;
   border-radius: 50%;
-  background: linear-gradient(180deg, var(--celadon), #0f332d);
-  color: #fff;
+  background: var(--jade);
+  color: var(--on-dark);
   font-size: 2.2rem;
   display: grid;
   place-items: center;
-  box-shadow: 0 6px 0 #09201c, var(--shadow);
+  box-shadow: 0 6px 0 var(--console-2), var(--shadow);
 }
-.ga-audio-big:active { transform: translateY(3px); box-shadow: 0 3px 0 #09201c; }
+.ga-audio-big:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--console-2); }
 
 .ga-audio-mini {
   width: 36px;
@@ -989,7 +1032,7 @@ button.ga-tile:hover {
   font-size: 0.95rem;
   flex: none;
 }
-.ga-audio-mini:hover { background: #fff; }
+.ga-audio-mini:hover { background: var(--card); }
 
 .ga-qopts {
   display: grid;
@@ -1192,7 +1235,7 @@ button.ga-tile:hover {
   left: 50%;
   transform: translateX(-50%);
   background: var(--rc);
-  color: #fff;
+  color: var(--on-dark);
   padding: 4px 16px;
   border-radius: 999px;
   font-family: var(--font-py);
@@ -1320,7 +1363,7 @@ button.ga-tile:hover {
   padding: 0 14px;
   border-radius: 12px;
   background: var(--console);
-  color: #fff;
+  color: var(--console-ink);
   font-weight: 800;
   font-size: 0.9rem;
 }
@@ -1379,7 +1422,7 @@ button.ga-tile:hover {
   bottom: 24px;
   transform: translateX(-50%);
   background: var(--console);
-  color: #fff;
+  color: var(--console-ink);
   padding: 10px 18px;
   border-radius: 999px;
   font-size: 0.86rem;
@@ -1428,3 +1471,15 @@ button.ga-tile:hover {
   .ga-field select, .ga-field input { font-size: 16px; }
 }
 .ga-toast { max-width: calc(100vw - 24px); white-space: normal; text-align: center; line-height: 1.45; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+
+/* 夜間モード：SSR のカードは金色を薄くして文字が読めるように */
+:root[data-theme="dark"] .ga-wcard.is-ssr { background: linear-gradient(165deg, rgba(224, 182, 74, 0.22) 0%, var(--card) 48%, rgba(224, 182, 74, 0.14) 100%); }
+/* 夜間モード：マシンの白いドームは少し暗く（まぶしくないように） */
+:root[data-theme="dark"] .ga-dome { filter: brightness(0.82); }
+/* マシンの値札は挿絵なので、夜間モードでも黒い字のまま */
+.ga-slot { color: #1f1b16; }
+/* スマホ：上部は固定しない（3 行になるので画面を狭くしない） */
+@media (max-width: 719px) {
+  .ga-topbar { position: static; }
+  .ga-topbar-inner { padding: 10px 12px; }
+}

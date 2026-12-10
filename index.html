@@ -7,16 +7,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="愛知淑徳大学 初級中国語（会話・読解）第1課〜第14課の音声教材・単語・文法・宿題サイト">
 <title>中国語 宿題サイト</title>
-<link rel="stylesheet" href="kaiwa/assets/ui/ui.css?v=20261210b">
+<link rel="stylesheet" href="kaiwa/assets/ui/ui.css?v=20261210c">
 <style>
-  body { background: #f3eee3; margin: 0; padding: 36px 16px; color: #151b1e; font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif; }
-  main { max-width: 1140px; margin: 0 auto; }
-  main > a { display: block; background: #fffdf9; border: 1px solid rgba(21,27,30,.12); border-radius: 18px; padding: 24px 26px; margin-bottom: 16px; text-decoration: none; color: inherit; box-shadow: 0 8px 24px -8px rgba(18,23,26,.08); font-size: 1.2rem; font-weight: 700; }
-  main > a span { display: block; font-weight: 400; font-size: .92rem; color: #5a656b; margin-top: 6px; }
-  body.ui-portal { justify-content: flex-start; }
-  .kd-portal-foot { max-width: 1140px; margin: 8px auto 0; font-size: .82rem; color: #5a656b; }
-  .kd-portal-foot a { color: #5a656b; }
+  /* ui.js が読み込まれる前の仮の見た目（色は ui.css の変数。夜間モードにも対応） */
+  body { background: var(--bg, #f7f3ec); margin: 0; color: var(--ink, #1f1b16); }
+  main { max-width: 1080px; margin: 0 auto; padding: 36px 16px; }
+  main > a { display: block; background: var(--card, #fffdf8); border: 1px solid var(--line, rgba(31,27,22,.12)); border-radius: 18px; padding: 24px 26px; margin-bottom: 16px; text-decoration: none; color: inherit; font-size: 1.2rem; font-weight: 700; }
+  main > a span { display: block; font-weight: 400; font-size: .92rem; color: var(--muted, #6b6257); margin-top: 6px; }
 </style>
+<script>/*kd-theme*/try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&amp;family=Noto+Serif+SC:wght@600;900&amp;display=swap">
 </head>
 <body>
 <main>
@@ -25,6 +27,6 @@
   <a href="dokai/d1.html">初級中国語読解<span>読解（第1課〜第14課）</span></a>
 </main>
 <footer class="kd-portal-foot"><a href="gacha/index.html">先生向け：授業アイデアガチャ</a></footer>
-<script src="kaiwa/assets/ui/ui.js?v=20261210b"></script>
+<script src="kaiwa/assets/ui/ui.js?v=20261210c"></script>
 </body>
 </html>

@@ -19,10 +19,10 @@
   var PAGE_SIZE = 48;
 
   var RARITY = {
-    N:   { code: 'N',   name: '普通・青磁', color: 'var(--r-n)',   hex: '#268068', prob: 60, rank: 1 },
-    R:   { code: 'R',   name: '希少・藍染', color: 'var(--r-r)',   hex: '#225ca3', prob: 27, rank: 2 },
-    SR:  { code: 'SR',  name: '特選・朱漆', color: 'var(--r-sr)',  hex: '#c84328', prob: 10, rank: 3 },
-    SSR: { code: 'SSR', name: '極上・金泥', color: 'var(--r-ssr)', hex: '#c98a14', prob: 3,  rank: 4 }
+    N:   { code: 'N',   name: '普通・青磁', color: 'var(--r-n)',   hex: 'var(--r-n)', prob: 60, rank: 1 },
+    R:   { code: 'R',   name: '希少・藍染', color: 'var(--r-r)',   hex: 'var(--r-r)', prob: 27, rank: 2 },
+    SR:  { code: 'SR',  name: '特選・朱漆', color: 'var(--r-sr)',  hex: 'var(--r-sr)', prob: 10, rank: 3 },
+    SSR: { code: 'SSR', name: '極上・金泥', color: 'var(--r-ssr)', hex: 'var(--r-ssr)', prob: 3,  rank: 4 }
   };
   var RARITY_ORDER = ['SSR', 'SR', 'R', 'N'];
 
@@ -933,7 +933,25 @@
       return '<div class="ga-odd-pill" style="background:' + R.hex + '">' + R.code + ' ' + R.prob + '%<small>' + R.name.split('・')[1] + '</small></div>';
     }).join('');
 
+    /* 夜間モード（中国語学習ポータル・宿題サイトと同じ localStorage "theme"） */
     var muteBtn = $('#gaMuteBtn');
+    var themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'ga-theme-btn';
+    var syncTheme = function () {
+      var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      themeBtn.innerHTML = '<span aria-hidden="true">' + (dark ? '☀' : '☾') + '</span>' + (dark ? '昼' : '夜');
+      themeBtn.setAttribute('aria-label', dark ? '明るい表示にする' : '夜間モードにする');
+    };
+    themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) { }
+      syncTheme();
+    });
+    syncTheme();
+    muteBtn.parentNode.insertBefore(themeBtn, muteBtn);
+
     muteBtn.textContent = S.muted ? '🔇' : '🔊';
     muteBtn.addEventListener('click', function () {
       S.muted = !S.muted;
