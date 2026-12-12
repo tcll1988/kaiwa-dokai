@@ -12,6 +12,8 @@
 
 ## 一、最优先（🔴）
 
+> 2026-12-12 更新　下列九项保留原始核对记录。会話第 2 课题 3-5 的答案与文法示例、读解第 12 课第 4 句拼音和第 13 课第 19–25 词日译已在课程页修正，待教师复核。第 13 课这七词暂不加入扭蛋，以免重新编号导致已有图鉴错位。
+
 - [ ] **dokai 第12课** https://tcll1988.github.io/kaiwa-dokai/dokai/12k/homework/dokai/12k-h-1.html — `d1-12k-h-4_py`（拼音是另一句的）：现在「Shàng kè shí, tā sǎngzi téng de lìhài,Kèwén niàn de bú tài hǎo.」→ 按本句中文重写，参考：Xiūxi de shíhou Tiánzhōng xǐhuan chūqu dǎ qiú, ér Língmù xǐhuan zài jiā li kàn shū.（请老师确认）
 - [ ] **dokai 第13课** https://tcll1988.github.io/kaiwa-dokai/dokai/13k/homework/dokai/13k-t1-3.html — `d1-13k-t-19_jp`（日文复制自第12课）：现在「～しさえすれば～」→ 日文整段是第12课的，请按本课中文（总之／杂志／男朋友／第一次／早上／把…）重写
 - [ ] **dokai 第13课** https://tcll1988.github.io/kaiwa-dokai/dokai/13k/homework/dokai/13k-t1-3.html — `d1-13k-t-20_jp`（日文复制自第12课）：现在「難しい」→ 日文整段是第12课的，请按本课中文（总之／杂志／男朋友／第一次／早上／把…）重写
