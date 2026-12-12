@@ -7,6 +7,7 @@
 
 各ページを実際に開いて
   - JavaScript のエラーが出ないか（読み込み時・操作時）
+  - 会話第2課の本文2ページでA/Bの一往復、補助表示、宿題への導線を確認
   - 本文/単語ページ: 「全文朗読」で文が上から順に 1 回ずつ再生され、終わったら止まるか、
     単文クリック後に勝手に次の文へ進まないか、表示切替でエラーが出ないか
     （音は出さず、play() を記録して ended を模擬）
@@ -79,6 +80,27 @@ window.__audios = 0;
 (function () { var OA = window.Audio; window.Audio = function (s) { window.__audios++; return new OA(s); }; })();
 window.alert = function (m) { window.__alerts = (window.__alerts || []).concat([String(m)]); };
 """
+
+DIALOGUE_JS = """() => {
+  const lines = [...document.querySelectorAll('button.dlg-line')];
+  if (lines.length !== 6) return 'expected six turns';
+  const [a, b] = lines.map(line => line.getBoundingClientRect());
+  const view = document.querySelector('.kd-stage');
+  if (lines[0].dataset.role !== 'A' || lines[1].dataset.role !== 'B' ||
+      a.left >= b.left || a.bottom > b.top || b.bottom > view.getBoundingClientRect().bottom ||
+      view.scrollWidth > view.clientWidth) return 'first exchange not visible';
+  if (!document.querySelector('.dlg-task[href="2k-l.html"]')) return 'homework link missing';
+  const [py, jp] = document.querySelectorAll('.dlg-aids button');
+  const visible = id => document.getElementById(id).getBoundingClientRect().height > 0;
+  const mode = () => [visible('td_py_1'), visible('td_jp_1')].map(Number).join('');
+  const modes = [mode()];
+  for (const button of [py, jp, py, jp]) {
+    button.click();
+    modes.push(mode());
+  }
+  if (modes.join() !== '11,01,00,10,11') return 'reading aids: ' + modes.join();
+  return '';
+}"""
 
 READER_JS = """() => {
   const res = {};
@@ -287,6 +309,10 @@ with sync_playwright() as pw:
             s = pg.content()
             try:
                 if pg.evaluate("typeof playAllRadioList") == 'function' and pg.query_selector('#audiolocal'):
+                    if p.replace(os.sep, '/') in ('kaiwa/2k/homework/kaiwa/2k-h-1.html', 'kaiwa/2k/homework/kaiwa/2k-h-2.html'):
+                        issue = pg.evaluate(DIALOGUE_JS)
+                        if issue:
+                            errs.append('dialogue: ' + issue)
                     summary['reader_pages'] += 1
                     r = pg.evaluate(READER_JS)
                     good = (r['played'] == r['expected'] and len(r['single']) == 1 and r['afterStop'] == 0 and r['after'] == 0
