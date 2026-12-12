@@ -5,7 +5,7 @@ var answerFirstArr = ["1#la3o","2#na2n","3#za1ng","4#ha3o","5#la2n","6#ba2i","7#
 // 大問題２
 var answerSecondArr = ["1#B","2#A","3#A","4#A","5#B"];
 // 大問題3
-var answerThirdArr = ["1#A@A","2#B","3#A","4#A","5#B"];
+var answerThirdArr = ["1#A@A","2#B","3#A","4#A","5#A"];
 // 大問題4
 var answerFourthArr = ["1#今天@今日は何月何日ですか。","2#明天@明日は「子供の日」です。",
 　　　　　　　　　　　　　　"3#生日@昨日は私の誕生日です。","4#是五月五号@明日は五月五日ですか。","5#五月四号@今日は五月四日ではありません。"];
