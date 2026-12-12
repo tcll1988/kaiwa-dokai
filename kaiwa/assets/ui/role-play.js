@@ -1,19 +1,30 @@
-/* 第2課・役割練習。台詞・音声は本文のまま。練習状態はページ内だけに保持。 */
+/* 会話本文の役割練習。練習状態はページ内だけに保持する。 */
 (function () {
   'use strict';
-  const stage = document.querySelector('.dlg-reader .kd-stage');
+  const stage = document.querySelector('.kd-stage');
   const footer = document.querySelector('.dlg-audio');
-  if (!stage || !footer) return;
+  if (!stage || !window.KDPlayer || document.documentElement.dataset.site !== 'kaiwa') return;
 
-  const lines = Array.from(stage.querySelectorAll('.dlg-line'), el => ({
-    role: el.dataset.role,
-    zh: el.querySelector('.dlg-zh').textContent,
-    py: el.querySelector('[id$="_py"]').textContent,
-    jp: el.querySelector('[id$="_jp"]').textContent,
-    file: el.id.replace(/_ch$/, '.mp3')
-  }));
+  // 第2課の吹き出しと従来の表のどちらでも、役名・原音・ヒントを本文の ID から読む。
+  // 同じ課でも場面が変われば役は変わり得る。音声番号の偶奇では判定しない。
+  function readLine(el) {
+    const id = el.id.replace(/_ch$/, '');
+    const py = document.getElementById(id + '_py');
+    const jp = document.getElementById(id + '_jp');
+    const bubble = el.querySelector('.dlg-zh');
+    const parts = el.textContent.trim().match(/^([AB])\s*[:：]\s*([\s\S]+)$/);
+    const role = bubble ? el.dataset.role : parts && parts[1];
+    const zh = bubble ? bubble.textContent : parts && parts[2];
+    if (!/^[AB]$/.test(role) || !zh || !py || !jp || !/^\d+k-h-\d+$/.test(id)) return null;
+    const clean = node => node.textContent.trim().replace(/\s+/g, ' ');
+    return { role, zh: zh.trim(), py: clean(py), jp: clean(jp), file: id + '.mp3' };
+  }
+  const lines = Array.from(stage.querySelectorAll('.dlg-line, .ui-text [id$="_ch"]'), readLine);
   const scenes = stage.querySelector('.kd-pager-grp');
-  if (!lines.length || !scenes || !scenes.querySelector('[aria-current]')) return;
+  if (!scenes || !scenes.querySelector('[aria-current]') || !lines.length ||
+      lines.some(l => !l || !l.py || !l.jp) || new Set(lines.map(l => l.role)).size !== 2) return;
+  const lesson = lines[0].file.split('k-')[0];
+  document.body.classList.add('rp-reader');
 
   const open = document.createElement('button');
   open.type = 'button';
@@ -30,7 +41,12 @@
     '<div class="rp-content"></div><p class="rp-notice" role="status"></p>';
   const sceneLinks = scenes.cloneNode(true);
   const currentScene = sceneLinks.querySelector('[aria-current]');
-  const topic = currentScene.textContent === '1' ? '日付と祝日' : '誕生日と年齢';
+  const topic = lesson === '2' ? (currentScene.textContent === '1' ? '日付と祝日' : '誕生日と年齢')
+    : '第' + lesson + '課・場面 ' + currentScene.textContent;
+  sceneLinks.querySelector('.kd-pager-lbl').textContent = '場面';
+  // 14-4 は最後の話者が要確認。本文のページ送りはそのまま残す。
+  const pending = sceneLinks.querySelector('a[href="14k-h-4.html"]');
+  if (pending) pending.remove();
   sceneLinks.querySelectorAll('a').forEach(a => {
     a.setAttribute('href', a.getAttribute('href') + '#role');
     a.setAttribute('aria-label', '場面 ' + a.textContent + ' で役割練習');
@@ -47,7 +63,7 @@
     '<button type="button" class="rp-next rp-primary">言えた！次へ</button>';
   const swap = bar.querySelector('.rp-swap');
   const next = bar.querySelector('.rp-next');
-  footer.after(practice, bar);
+  (footer || stage).after(practice, bar);
 
   let role, index, player, session = 0;
   const otherRole = () => role === 'A' ? 'B' : 'A';
@@ -115,7 +131,9 @@
   function enter() {
     window.myrefresh();
     stop();
-    stage.hidden = footer.hidden = true;
+    stage.hidden = true;
+    if (footer) footer.hidden = true;
+    document.body.classList.add('rp-active');
     bar.hidden = true;
     practice.hidden = false;
     notice.textContent = '';
@@ -123,8 +141,12 @@
       '<div class="rp-intro"><p class="rp-kicker">役割練習　' + topic + '</p><h2 tabindex="-1">どちらの役で話しますか？</h2>' +
       '<p>相手の声を聞いて、自分の番に声を出そう。<br>言えたら、自分で次へ進めます。</p></div>' +
       '<div class="rp-choices">' +
-      '<button type="button" data-as="A"><b>A</b><span>A 役で始める<small>最初に質問します</small></span>›</button>' +
-      '<button type="button" data-as="B"><b>B</b><span>B 役で始める<small>先に相手の質問を聞きます</small></span>›</button></div>' +
+      ['A', 'B'].map(as => {
+        const first = lines[0].role === as;
+        const tip = first ? '自分から話し始めます' : '先に相手の声を聞きます';
+        return '<button type="button" data-as="' + as + '"><b>' + as + '</b><span>' + as +
+          ' 役で始める<small>' + tip + '</small></span>›</button>';
+      }).join('') + '</div>' +
       '<p class="rp-note">録音・採点はありません。ヒントはいつでも見られます。</p>';
     content.querySelectorAll('[data-as]').forEach(btn => {
       btn.onclick = () => begin(btn.dataset.as);
@@ -134,11 +156,14 @@
   function leave() {
     stop();
     practice.hidden = bar.hidden = true;
-    stage.hidden = footer.hidden = false;
+    document.body.classList.remove('rp-active');
+    stage.hidden = false;
+    if (footer) footer.hidden = false;
     if (location.hash === '#role') {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (_) { }
     }
     open.focus({ preventScroll: true });
+    if (!footer) open.scrollIntoView({ block: 'nearest' });
   }
   function begin(as) {
     stop();
@@ -221,7 +246,7 @@
     function reset() {
       level = 0;
       hide.hidden = true;
-      answer.textContent = index === 0 ? '日付を聞いてみましょう。' : '声に出してみましょう。';
+      answer.textContent = index === 0 && lesson === '2' ? '日付を聞いてみましょう。' : '声に出してみましょう。';
       hint.textContent = '日本語のヒント';
     }
     reset();
