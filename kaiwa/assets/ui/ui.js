@@ -57,49 +57,6 @@
     sync();
     return bt;
   }
-  /* ポータルと同じ「ゆっくり上っていく漢字」の背景（入口だけ。動きを減らす設定・データ節約・非表示タブでは止める） */
-  function floatingGlyphs() {
-    var raf = window.requestAnimationFrame;
-    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!raf || reduce || (navigator.connection && navigator.connection.saveData)) return;
-    var c = d.createElement('canvas');
-    c.id = 'kdGlyphs';
-    c.setAttribute('aria-hidden', 'true');
-    if (!c.getContext) return;
-    var ctx = c.getContext('2d');
-    if (!ctx) return;
-    b.insertBefore(c, b.firstChild);
-    var dpr = Math.min(window.devicePixelRatio || 1, 2), w = 0, h = 0, lastW = -1, dots = [], timer = null;
-    var chars = '你好学中文汉语听说读写词句课文声调练习会话阅读'.split('');
-    var size = function () { w = c.width = Math.round((c.clientWidth || innerWidth) * dpr); h = c.height = Math.round((c.clientHeight || innerHeight) * dpr); };
-    var build = function () {
-      dots = [];
-      var n = Math.max(8, Math.min(26, Math.round((c.clientWidth || innerWidth) / 48)));
-      for (var i = 0; i < n; i++) dots.push({ x: Math.random() * w, y: Math.random() * h, s: (18 + Math.random() * 44) * dpr, v: (0.08 + Math.random() * 0.22) * dpr, ch: chars[(Math.random() * chars.length) | 0], a: 0.5 + Math.random() * 0.6 });
-    };
-    var draw = function () {
-      if (d.hidden) { raf(draw); return; }
-      ctx.clearRect(0, 0, w, h);
-      var col = getComputedStyle(d.documentElement).getPropertyValue('--glyph').trim() || 'rgba(0,0,0,.05)';
-      for (var i = 0; i < dots.length; i++) {
-        var o = dots[i];
-        ctx.globalAlpha = o.a; ctx.fillStyle = col;
-        ctx.font = '900 ' + o.s + 'px "Noto Serif SC","Noto Serif CJK SC",serif';
-        ctx.fillText(o.ch, o.x, o.y);
-        o.y -= o.v;
-        if (o.y < -o.s) { o.y = h + o.s; o.x = Math.random() * w; o.ch = chars[(Math.random() * chars.length) | 0]; }
-      }
-      ctx.globalAlpha = 1;
-      raf(draw);
-    };
-    var onResize = function () {
-      clearTimeout(timer);
-      timer = setTimeout(function () { var vw = c.clientWidth || innerWidth; size(); if (vw !== lastW) { lastW = vw; build(); } }, 150);
-    };
-    lastW = c.clientWidth || innerWidth;
-    size(); build(); raf(draw);
-    window.addEventListener('resize', onResize);
-  }
   var GO_SVG = '<svg width="16" height="10" viewBox="0 0 16 10" fill="none" aria-hidden="true"><path d="M1 5h13M10 1l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
   function $all(s, r) { return Array.prototype.slice.call((r || d).querySelectorAll(s)); }
@@ -282,6 +239,36 @@
     } catch (e) { }
   }
 
+  /* 学習手帳。既存の教材・採点をそのまま使い、共通の表示層を両コースで共有する。 */
+  (function loadHandbook(src) {
+    if (!src) return;
+    var base = new URL('../../../handbook/', src).href;
+    var modules = ['common'];
+    if (type === 'reader' && !isPoem) modules.push('reader');
+    if (['hwmenu', 'exercise', 'done'].indexOf(type) >= 0) modules.push('homework');
+    modules.forEach(function (name) {
+      var link = d.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = base + name + '.css';
+      d.head.appendChild(link);
+    });
+    function attach() {
+      window.KDHandbook = { site: SITE, type: type, lesson: lessonNum, title: lessonZhTitle,
+        pages: PAGES, label: pageLabel, progress: calcSiteProgress, gacha: gachaSummary };
+      modules.forEach(function (name, index) {
+        var script = d.createElement('script');
+        script.async = false;
+        script.src = base + name + '.js';
+        if (index === modules.length - 1) script.onload = function () {
+          d.documentElement.classList.add('hb-ready');
+        };
+        d.body.appendChild(script);
+      });
+    }
+    if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', attach, { once: true });
+    else setTimeout(attach, 0);
+  })(d.currentScript && d.currentScript.src);
+
   /* ---- 単語ガチャ統計 & 復習ノート集計 ---- */
   var GACHA_TOTAL_WORDS = 832;
   function gachaSummary() {
@@ -385,8 +372,24 @@
 
     overlay.appendChild(box);
     b.appendChild(overlay);
-    box.querySelector('.kd-modal-close').addEventListener('click', function () { overlay.remove(); });
-    overlay.addEventListener('click', function (e) { if (e.target === overlay) overlay.remove(); });
+    var opener = d.activeElement;
+    var closeButton = box.querySelector('.kd-modal-close');
+    function close() {
+      overlay.remove();
+      if (opener && opener.isConnected) opener.focus({ preventScroll: true });
+    }
+    closeButton.addEventListener('click', close);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    overlay.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.stopPropagation(); close(); }
+      if (e.key !== 'Tab') return;
+      var last = box.querySelector('.kd-mistake-item:last-child') || closeButton;
+      if ((e.shiftKey && e.target === closeButton) || (!e.shiftKey && e.target === last)) {
+        e.preventDefault();
+        (e.shiftKey ? last : closeButton).focus();
+      }
+    });
+    closeButton.focus();
   }
 
   /* ========================================================================
@@ -404,7 +407,6 @@
       var totalAll = kSt.total + dSt.total;
       var totalPct = totalAll ? Math.round(100 * totalDone / totalAll) : 0;
 
-      floatingGlyphs();
 
       /* ヘッダー：朱の印・名前・夜間モード */
       var pHead = d.createElement('header');
