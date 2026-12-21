@@ -173,7 +173,7 @@
   }
 
   function confetti(count) {
-    var colors = ['#c84328', '#dca338', '#268068', '#225ca3', '#e87a24', '#389e7f'];
+    var colors = ['#ff7a4d', '#ffc42e', '#37b6f1', '#2b62f0', '#7747ee', '#cf1f86'];
     for (var i = 0; i < count; i++) {
       (function () {
         var el = document.createElement('i');
@@ -277,7 +277,7 @@
   function buildDome() {
     var dome = $('#gaDome');
     if (!dome) return;
-    var palette = ['#268068', '#225ca3', '#c84328', '#dca338', '#33997d', '#3474c4', '#e06348', '#eab84b'];
+    var palette = ['#37b6f1', '#2b62f0', '#ff7a4d', '#ffc42e', '#7747ee', '#cf1f86', '#6fcaf5', '#ffd564'];
     var R = 126, cr = 25, row = 0;
     for (var y = 218; y > 64; y -= 38, row++) {
       for (var x = 22 + (row % 2 ? 22 : 0); x < 238; x += 45) {
@@ -539,7 +539,7 @@
             return '<button type="button" class="ga-tile" style="--rc:' + R.hex + '" data-midx="' + idx + '">' +
               '<span class="ga-tile-top">' +
                 '<span class="ga-tile-rar">' + R.code + '</span>' +
-                '<span class="ga-tile-cnt" style="color:' + (r.isNew ? '#bd3922' : 'var(--muted)') + '">' + (r.isNew ? 'NEW!' : '+1🪙') + '</span>' +
+                '<span class="ga-tile-cnt" style="color:' + (r.isNew ? 'var(--r-sr)' : 'var(--muted)') + '">' + (r.isNew ? 'NEW!' : '+1🪙') + '</span>' +
               '</span>' +
               '<span class="ga-tile-art">' + renderArt(c) + '</span>' +
               '<strong class="ga-tile-hz" lang="zh-CN">' + esc(c.hanzi) + '</strong>' +

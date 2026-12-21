@@ -41,14 +41,27 @@
     try { localStorage.setItem('theme', th); } catch (e) { }
     try { d.dispatchEvent(new CustomEvent('kd:theme', { detail: th })); } catch (e) { }
   }
-  /* 「☾ 夜」「☀ 昼」の切り替えボタン（ポータルと同じ見た目） */
+  /* 線のアイコン（handbook/common.js と同じ太さ）。絵文字は端末ごとに形と色が変わるので使わない */
+  var LINE_ICONS = {
+    moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z',
+    sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+    menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6L6 18',
+    cards: 'M8 8h12v12H8zM16 8V4H4v12h4', list: 'M4 6h16M4 12h16M4 18h16',
+    sound: 'M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+    gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8v4.4M9 14.8v4.4',
+    note: 'M6 4h12v17H6zM10 2.5v3M14 2.5v3M9.5 11h5M9.5 15h3.5'
+  };
+  function ico(name) {
+    return '<svg class="kd-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + LINE_ICONS[name] + '"/></svg>';
+  }
+  /* 「夜」「昼」の切り替えボタン */
   function themeButton(extraCls) {
     var bt = d.createElement('button');
     bt.type = 'button';
     bt.className = 'kd-theme-btn' + (extraCls ? ' ' + extraCls : '');
     var sync = function () {
       var dark = curTheme() === 'dark';
-      bt.innerHTML = '<span class="kd-theme-ico" aria-hidden="true">' + (dark ? '☀' : '☾') + '</span><span class="kd-theme-lbl">' + (dark ? '昼' : '夜') + '</span>';
+      bt.innerHTML = ico(dark ? 'sun' : 'moon') + '<span class="kd-theme-lbl">' + (dark ? '昼' : '夜') + '</span>';
       bt.setAttribute('aria-label', dark ? '明るい表示にする' : '夜間モードにする');
       bt.title = dark ? '明るい表示にする' : '夜間モードにする';
     };
@@ -211,7 +224,7 @@
     else if (type === 'grammar-list') pageLabel = '文法一覧';
     else if (type === 'grammar') pageLabel = '文法' + (MODPG ? ' ' + MODPG.cur : '');
     else if (type === 'hwmenu') pageLabel = '宿題（問題一覧）';
-    else if (type === 'done') pageLabel = '提出';
+    else if (type === 'done') pageLabel = '練習の結果';
     else if (type === 'exercise' && ex) pageLabel = '問題' + ex[1] + '-' + ex[2];
   })();
 
@@ -243,13 +256,14 @@
   (function loadHandbook(src) {
     if (!src) return;
     var base = new URL('../../../handbook/', src).href;
+    var ver = new URL(src).search;   /* 更新したとき古いファイルが残らないよう、ui.js の ?v= をそのまま付ける */
     var modules = ['common'];
     if (type === 'reader' && !isPoem) modules.push('reader');
     if (['hwmenu', 'exercise', 'done'].indexOf(type) >= 0) modules.push('homework');
     modules.forEach(function (name) {
       var link = d.createElement('link');
       link.rel = 'stylesheet';
-      link.href = base + name + '.css';
+      link.href = base + name + '.css' + ver;
       d.head.appendChild(link);
     });
     function attach() {
@@ -258,7 +272,7 @@
       modules.forEach(function (name, index) {
         var script = d.createElement('script');
         script.async = false;
-        script.src = base + name + '.js';
+        script.src = base + name + '.js' + ver;
         if (index === modules.length - 1) script.onload = function () {
           d.documentElement.classList.add('hb-ready');
         };
@@ -487,7 +501,7 @@
             '<span class="kd-pcard-go">再開 ' + GO_SVG + '</span>';
           resumeEl.querySelector('.kd-resume-title').textContent =
             sLabel + '　第' + last.lesson + '課' + (last.zh ? '「' + last.zh + '」' : '') +
-            (okHref && last.label ? '　' + last.label + ' から' : '');
+            (okHref && last.label ? '　' + (last.label === '提出' ? '練習の結果' : last.label) + ' から' : '');   /* 「提出」は 2026-12 までの記録に残る旧名 */
           pGrid.appendChild(resumeEl);
         }
       } catch (e) { }
@@ -502,7 +516,7 @@
         '<span class="kd-pcard-tag">授業のあとの復習</span>' +
         '<span class="kd-pcard-title">単語ガチャで復習する</span>' +
         '<span class="kd-pcard-cn" lang="zh-CN">汉字扭蛋 · 词汇图鉴</span>' +
-        '<span class="kd-pcard-desc"><span class="kd-nw">🪙 <b>' + gs.coins + '</b> コイン</span> ・ <span class="kd-nw">図鑑 <b>' + gs.owned + '</b> / ' + gs.total + ' 語</span></span>' +
+        '<span class="kd-pcard-desc"><span class="kd-nw"><b>' + gs.coins + '</b> コイン</span> ・ <span class="kd-nw">図鑑 <b>' + gs.owned + '</b> / ' + gs.total + ' 語</span></span>' +
         '<span class="kd-pcard-go">回す ' + GO_SVG + '</span>';
       pGrid.appendChild(gachaCard);
 
@@ -511,7 +525,7 @@
         var mBtn = d.createElement('button');
         mBtn.type = 'button';
         mBtn.className = 'kd-mistake-trigger';
-        mBtn.innerHTML = '<span>📌 復習ノート（間違えた問題 ' + missCount(portalMistakes) + ' 問）</span><span>一覧を開く →</span>';
+        mBtn.innerHTML = '<span>復習ノート（間違えた問題 ' + missCount(portalMistakes) + ' 問）</span><span>一覧を開く →</span>';
         mBtn.addEventListener('click', function () { openMistakeDrawer(''); });
         pGrid.appendChild(mBtn);
       }
@@ -525,7 +539,7 @@
         '<ol>' +
           '<li><b>コースと課を選ぶ</b><span>会話・読解、それぞれ第1課〜第14課</span></li>' +
           '<li><b>本文・単語・文法で予習・復習</b><span>行や単語をタップすると音声が流れます</span></li>' +
-          '<li><b>宿題（練習問題）を解いて提出</b><span>答えを確かめたら、パソコンで提出用 Excel に入力して提出</span></li>' +
+          '<li><b>宿題（練習問題）を解く</b><span>その場で答え合わせができます。間違えた問題は復習ノートに残ります</span></li>' +
         '</ol>' +
         '<p class="kd-howto-note">※ 正解の記録・コインは、この端末のブラウザーにだけ保存されます。別の端末やシークレットモードでは引き継がれません。</p>';
 
@@ -636,9 +650,9 @@
         subTd.className = 'kd-console-sub-td';
         subTd.innerHTML =
           '<button type="button" class="kd-popt" data-popt="rate" title="再生速度を切替">1×</button>' +
-          '<button type="button" class="kd-popt" data-popt="loop" aria-pressed="false" title="1文または全文を繰り返し再生">🔁 リピート</button>' +
-          '<button type="button" class="kd-popt" data-popt="shadow" aria-pressed="false" title="1文ごとに発音練習の間を空ける">🗣 シャドー</button>' +
-          (type === 'vocab' ? '<button type="button" class="kd-popt kd-popt--deck" id="kdDeckToggle" aria-pressed="false">🃏 暗記カード</button>' : '');
+          '<button type="button" class="kd-popt" data-popt="loop" aria-pressed="false" title="1文または全文を繰り返し再生">リピート</button>' +
+          '<button type="button" class="kd-popt" data-popt="shadow" aria-pressed="false" title="1文ごとに発音練習の間を空ける">シャドー</button>' +
+          (type === 'vocab' ? '<button type="button" class="kd-popt kd-popt--deck" id="kdDeckToggle" aria-pressed="false">' + ico('cards') + '暗記カード</button>' : '');
         subTr.appendChild(subTd);
         (titleTbl.querySelector('tbody') || titleTbl).appendChild(subTr);
 
@@ -646,7 +660,7 @@
         var loopBtn = subTd.querySelector('[data-popt="loop"]');
         var shadBtn = subTd.querySelector('[data-popt="shadow"]');
 
-        /* スマホでは「速度・リピート・シャドー」を ⚙ の中にしまう（全文朗読・暗記カードは外に出したまま） */
+        /* スマホでは「速度・リピート・シャドー」を「設定」の中にしまう（全文朗読・暗記カードは外に出したまま） */
         var gear = null;
         var allPlay = titleTbl.querySelector('input[value="全文朗読"]');
         var allTd = allPlay && allPlay.closest('td');
@@ -659,7 +673,7 @@
           gear.className = 'kd-popt kd-gear';
           gear.setAttribute('aria-expanded', 'false');
           gear.setAttribute('aria-label', '再生の設定（速度・リピート・シャドー）');
-          gear.textContent = '⚙ 設定';
+          gear.innerHTML = ico('gear') + '設定';
           gear.addEventListener('click', function () {
             var open = titleTbl.classList.toggle('is-opts-open');
             gear.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -793,12 +807,12 @@
         deck.innerHTML =
           '<div class="kd-fc-meta"><span class="kd-fc-pos"></span><span class="kd-fc-known-cnt"></span></div>' +
           '<button type="button" class="kd-fc-card" aria-label="カードをめくる">' +
-            '<span class="kd-fc-front"><b lang="zh-CN"></b><small>タップでピンイン・意味を表示 🔊</small></span>' +
+            '<span class="kd-fc-front"><b lang="zh-CN"></b><small>タップでピンイン・意味を表示</small></span>' +
             '<span class="kd-fc-back" hidden><b lang="zh-CN"></b><i lang="zh-Latn"></i><em></em></span>' +
           '</button>' +
           '<div class="kd-fc-controls">' +
             '<button type="button" class="kd-fc-btn" data-fc="prev">← 前</button>' +
-            '<button type="button" class="kd-fc-btn" data-fc="sound">🔊 音声</button>' +
+            '<button type="button" class="kd-fc-btn" data-fc="sound">' + ico('sound') + '音声</button>' +
             '<button type="button" class="kd-fc-btn kd-fc-btn--know" data-fc="know">✓ 覚えた</button>' +
             '<button type="button" class="kd-fc-btn" data-fc="next">次 →</button>' +
           '</div>';
@@ -858,7 +872,7 @@
           tables[0].style.display = on ? 'none' : '';
           deckToggle.classList.toggle('is-on', on);
           deckToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-          deckToggle.textContent = on ? '📋 一覧表に戻す' : '🃏 暗記カード';
+          deckToggle.innerHTML = on ? ico('list') + '一覧に戻す' : ico('cards') + '暗記カード';
           b.classList.toggle('kd-deck-on', on);
           if (on) renderFC();
         });
@@ -910,7 +924,7 @@
       else if (/(^|\/)(k1|d1)\.html$/.test(href)) label = '\u8ab2\u306e\u4e00\u89a7';
     } else {
       var isNext = a.classList.contains('ui-btn--next');
-      if (isNext && /-l-o\.html$/.test(href)) label = '\u63d0\u51fa\u3078';
+      if (isNext && /-l-o\.html$/.test(href)) label = '結果を見る';
       else if (type === 'exercise') label = isNext ? '\u6b21\u306e\u554f\u984c' : '\u524d\u306e\u554f\u984c';
       else if (type === 'grammar') label = isNext ? '\u6b21\u306e\u6587\u6cd5' : '\u524d\u306e\u6587\u6cd5';
       else if (type === 'reader' || type === 'vocab') label = isNext ? '\u6b21\u306e\u30da\u30fc\u30b8' : '\u524d\u306e\u30da\u30fc\u30b8';
@@ -966,7 +980,7 @@
     var to = null;
     if (MODPG.kind === 'h') to = [lessonNum + 'k-t1-1.html', '\u5358\u8a9e', '\u65b0\u51fa\u5358\u8a9e\u30fb\u30d4\u30f3\u30a4\u30f3\u30fb\u610f\u5473'];
     else if (MODPG.kind === 't1' || MODPG.kind === 't2') to = [lessonNum + 'k-p.html', '\u6587\u6cd5', '\u91cd\u8981\u6587\u6cd5\u306e\u30dd\u30a4\u30f3\u30c8'];
-    else if (MODPG.kind === 'p') to = [lessonNum + 'k-l.html', '\u5bbf\u984c', '\u7df4\u7fd2\u554f\u984c\u3092\u89e3\u3044\u3066\u63d0\u51fa'];
+    else if (MODPG.kind === 'p') to = [lessonNum + 'k-l.html', '\u5bbf\u984c', '練習問題を解いて答え合わせ'];
     if (!to) return null;
     var a = d.createElement('a');
     a.className = 'kd-next-step';
@@ -1106,18 +1120,6 @@
       }
     });
 
-    /* 最後のステップ「提出」（以前は最後の問題の「次へ」からしか行けなかった） */
-    if (lessonNum && menuTbl) {
-      var subA = d.createElement('a');
-      subA.className = 'kd-hw-link kd-hw-submit';
-      subA.href = lessonNum + 'k-l-o.html#kd-submit';
-      subA.innerHTML = '<span class="kd-hw-idx" aria-hidden="true">提</span>' +
-        '<span class="kd-hw-tt"><span class="kd-hw-submit-t">提出（Excel）</span><span class="kd-hw-kind">手順とダウンロード</span></span>';
-      var subWrap = d.createElement('div');
-      subWrap.className = 'kd-hw-submit-row';
-      subWrap.appendChild(subA);
-      menuTbl.parentNode.insertBefore(subWrap, menuTbl.nextSibling);
-    }
   }
 
   if (type === 'done') {
@@ -1189,65 +1191,11 @@
         if (!trimTxt(tr) && !tr.querySelector('input,a,img,select')) tr.parentNode.removeChild(tr);
       });
     }
-    $all('input[value="宿題提出"]').forEach(function (btn) {
-      var raw = (btn.getAttribute('onclick') || '').trim();
-      var match = raw.match(/^window\.open\(['"](\.\.\/\d+\.xlsx)['"]\);?$/);
-      if (!match || !btn.parentNode) return;
-
-      var link = d.createElement('a');
-      link.href = match[1];
-      link.setAttribute('download', '');
-      link.className = 'kd-excel-download';
-      link.textContent = '提出用Excelをダウンロード';
-
-      var parent = btn.parentNode;
-      var oldText = parent.textContent.replace(/[\s\u3000]+/g, '');
-      var disclosedCS = oldText === '宿題を提出したい場合はパソコンでCSにて提出してください。';
-      var genericOld = oldText === '宿題を提出したい場合はを押してください。';
-      var canReplace = parent.tagName === 'FONT' && parent.children.length === 1 &&
-        parent.firstElementChild === btn && (disclosedCS || genericOld);
-      /* 提出の手順（番号つき）。会話の旧文言「パソコンで…CSにて提出」の情報を残す */
-      var steps3 = d.createElement('ol');
-      steps3.className = 'kd-submit-steps';
-      [
-        'パソコンで、下のボタンから提出用Excelをダウンロードする',
-        '全部の問題の答えを入力して保存する（Excelの選択肢の記号〈①②…〉はサイト〈A・B…〉と違うことがあります。選択肢の中身を見て入力してください）',
-        disclosedCS ? '授業で案内された提出先（CS）に提出する' : '授業で案内された提出先に提出する'
-      ].forEach(function (s) {
-        var li = d.createElement('li');
-        li.textContent = s;
-        steps3.appendChild(li);
-      });
-      var box = d.createElement('div');
-      box.className = 'kd-done-submit-note';
-      var p1 = d.createElement('p');
-      p1.textContent = '※ ダウンロードだけでは提出は完了しません。';
-      box.appendChild(p1);
-      var p2 = d.createElement('p');
-      p2.textContent = '※ このサイトの「正解 〇 / 〇 問」は、この端末のブラウザーの記録です。先生には届かないので、提出は必ず Excel で行ってください。';
-      box.appendChild(p2);
-
-      if (canReplace) {
-        var wrapper = d.createElement('section');
-        wrapper.className = 'kd-done-submit';
-        wrapper.id = 'kd-submit';
-        var heading = d.createElement('h3');
-        heading.textContent = '宿題の提出手順';
-        wrapper.appendChild(heading);
-        wrapper.appendChild(steps3);
-        wrapper.appendChild(link);
-        wrapper.appendChild(box);
-        parent.parentNode.replaceChild(wrapper, parent);
-      } else {
-        parent.replaceChild(link, btn);
-        link.insertAdjacentElement('afterend', box);
-      }
-    });
     var doneGacha = d.createElement('div');
     doneGacha.style.marginTop = '16px';
     doneGacha.innerHTML =
       '<a class="ui-btn kd-btn--gacha" href="../../../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">' +
-      (allClear ? '🎰 ご褒美に単語ガチャを回す' : '🎰 単語ガチャで復習する') + '（🪙 ' + gachaSummary().coins + '）</a>';
+      (allClear ? 'ご褒美に単語ガチャを回す' : '単語ガチャで復習する') + '（' + gachaSummary().coins + ' コイン）</a>';
     doneCard.appendChild(doneGacha);
   }
 
@@ -1747,7 +1695,7 @@
       go.id = 'kdAfterOk';
       go.className = 'ui-btn ui-btn--next kd-after-ok';
       go.href = nextNav.getAttribute('href');
-      go.textContent = /-l-o\.html$/.test(go.getAttribute('href')) ? '提出へ' : '次の問題へ';
+      go.textContent = /-l-o\.html$/.test(go.getAttribute('href')) ? '結果を見る' : '次の問題へ';
       var lastQ = allQ[allQ.length - 1];
       var lastLab = (function () {
         var mq = (lastQ.getAttribute('onclick') || '').match(/doRight\((\d+)\s*,\s*(\d+)\)/);
@@ -1785,7 +1733,7 @@
       ['本文', '-h-1.html', SITE === 'dokai' ? '本文を読み・音声を聞く' : '会話・本文を聞く'],
       ['単語', '-t1-1.html', '新出単語・ピンイン・語義'],
       ['文法', '-p.html', '重要文法のポイント解説'],
-      ['宿題', '-l.html', '練習問題ドリル・提出']
+      ['宿題', '-l.html', '練習問題ドリル']
     ];
     var cards = [];
     items.forEach(function (it) {
@@ -1819,10 +1767,10 @@
       grid.setAttribute('aria-label', '学習メニュー');
       /* ポータルと同じカード：右下に大きな漢字、色の帯は 本文＝翡翠／単語＝金／文法＝藍／宿題＝朱 */
       var HUBCARD = {
-        '本文': { glyph: '文', zh: '课文', pc: SITE === 'dokai' ? 'var(--indigo)' : 'var(--jade)' },
-        '単語': { glyph: '词', zh: '生词', pc: 'var(--gold-ink)' },
-        '文法': { glyph: '法', zh: '语法', pc: 'var(--plum)' },
-        '宿題': { glyph: '练', zh: '作业', pc: 'var(--vermilion)' }
+        '本文': { glyph: '文', zh: '课文', pc: 'var(--c-text-ink)' },
+        '単語': { glyph: '词', zh: '生词', pc: 'var(--c-word-ink)' },
+        '文法': { glyph: '法', zh: '语法', pc: 'var(--c-gram-ink)' },
+        '宿題': { glyph: '练', zh: '作业', pc: 'var(--c-task-ink)' }
       };
       cards.forEach(function (c, i) {
         var hc = HUBCARD[c.t] || { glyph: '', zh: '', pc: 'var(--accent)' };
@@ -1852,9 +1800,8 @@
       var links = d.createElement('div');
       links.className = 'ui-links';
       links.innerHTML =
-        (lessonNum ? '<a class="ui-btn kd-btn--submit" href="homework/' + SITE + '/' + lessonNum + 'k-l-o.html#kd-submit">提出（Excel）・提出手順</a>' : '') +
         '<a class="ui-btn ui-btn--back" href="' + back + '">全14課の一覧へ</a>' +
-        '<a class="ui-btn kd-btn--gacha" href="../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">🎰 この課の単語ガチャ（🪙 ' + gachaSummary().coins + '）</a>';
+        '<a class="ui-btn kd-btn--gacha" href="../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">この課の単語ガチャ（' + gachaSummary().coins + ' コイン）</a>';
 
       legacy.forEach(function (x) { add(x, 'ui-legacy-hidden'); });
       b.insertBefore(links, b.firstChild);
@@ -1915,7 +1862,7 @@
       var how = d.querySelector('a[href$="-m.html"]');
       links2.innerHTML =
         '<a class="ui-btn ui-btn--back" href="../index.html">トップへ</a>' +
-        '<a class="ui-btn kd-btn--gacha" href="../hanzi-gacha/index.html?site=' + SITE + '">🎰 単語ガチャ＆図鑑（🪙 ' + gachaSummary().coins + '）</a>';
+        '<a class="ui-btn kd-btn--gacha" href="../hanzi-gacha/index.html?site=' + SITE + '">単語ガチャ＆図鑑（' + gachaSummary().coins + ' コイン）</a>';
       /* 「使い方」ページ（k1-m.html / d1-m.html）は現在ないので、実在するときだけボタンを出す */
       if (how) {
         var howHref = how.getAttribute('href');
@@ -1993,7 +1940,7 @@
       if (subZh) subZh.textContent = lessonZhTitle || '';
     }
     rail.appendChild(rHead);
-    /* 夜間モード（ポータルと同じ「☾ 夜」） */
+    /* 夜間モード */
     var railActions = rHead.querySelector('.kd-rail-actions');
     railActions.insertBefore(themeButton('kd-rail-pill'), railActions.querySelector('.kd-rail-toggle-lessons'));
 
@@ -2001,8 +1948,8 @@
     if (toggleBtn) {
       var syncToggle = function (open) {
         toggleBtn.innerHTML = open
-          ? '<span aria-hidden="true">×</span><span class="kd-menu-lbl">閉じる</span>'
-          : '<span aria-hidden="true">≡</span><span class="kd-menu-lbl">メニュー</span>';
+          ? ico('close') + '<span class="kd-menu-lbl">閉じる</span>'
+          : ico('menu') + '<span class="kd-menu-lbl">メニュー</span>';
         toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       };
       syncToggle(false);
@@ -2027,8 +1974,7 @@
       if (type === 'reader' && !isPoem) activeMod = 'reader';
       else if (type === 'vocab') activeMod = 'vocab';
       else if (type === 'grammar-list' || type === 'grammar') activeMod = 'grammar';
-      else if (type === 'done') activeMod = 'submit';
-      else if (type === 'hwmenu' || type === 'exercise' || isPoem) activeMod = 'hw';
+      else if (type === 'hwmenu' || type === 'exercise' || type === 'done' || isPoem) activeMod = 'hw';
 
       var mods = d.createElement('nav');
       mods.className = 'kd-rail-mods';
@@ -2037,10 +1983,10 @@
         ['reader', '01', '本文', '-h-1.html'],
         ['vocab', '02', '単語', '-t1-1.html'],
         ['grammar', '03', '文法', '-p.html'],
-        ['hw', '04', '宿題', '-l.html'],
-        ['submit', '05', '提出', '-l-o.html']
+        ['hw', '04', '宿題', '-l.html']
       ].forEach(function (it) {
         var a = d.createElement('a');
+        a.className = 'kd-mod--' + it[0];
         a.href = modHrefFn(it[3]);
         a.innerHTML = '<span class="kd-mod-num">' + it[1] + '</span><span>' + it[2] + '</span>';
         if (it[0] === activeMod) {
@@ -2059,11 +2005,11 @@
     var mCount = missCount(collectMistakes(rootPrefix));
     toolsRow.innerHTML =
       '<a class="kd-rail-gacha" href="' + gachaHref + '">' +
-        '<span class="kd-rg-lbl">🎰 単語ガチャ</span>' +
-        '<span class="kd-rg-coin" id="kdRailCoin">🪙 ' + gsNow.coins + '</span>' +
+        '<span class="kd-rg-lbl">単語ガチャ</span>' +
+        '<span class="kd-rg-coin" id="kdRailCoin">' + gsNow.coins + ' コイン</span>' +
       '</a>' +
       '<button type="button" class="kd-rail-miss" id="kdRailMiss"' + (mCount ? '' : ' hidden') + '>' +
-        '<span>📌<span class="kd-rm-lbl"> 復習</span></span><b id="kdRailMissCnt">' + mCount + '</b>' +
+        '<span>' + ico('note') + '<span class="kd-rm-lbl"> 復習</span></span><b id="kdRailMissCnt">' + mCount + '</b>' +
       '</button>';
     rail.appendChild(toolsRow);
 
@@ -2074,7 +2020,7 @@
     d.addEventListener('kd:gachacoin', function () {
       var cEl = d.getElementById('kdRailCoin');
       if (cEl) {
-        cEl.textContent = '🪙 ' + gachaSummary().coins;
+        cEl.textContent = gachaSummary().coins + ' コイン';
         cEl.classList.remove('is-bump');
         void cEl.offsetWidth;
         cEl.classList.add('is-bump');

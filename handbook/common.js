@@ -19,6 +19,32 @@
     return a;
   }
   function text(el, value) { el.textContent = value; return el; }
+  // 日本語の行に混じる中国語の課名を lang 付きにする（字形を日本の漢字と混ぜないため）。
+  function markTitle(el, title) {
+    const value = el.textContent, at = title ? value.indexOf(title) : -1;
+    if (at < 0) return el;
+    const zh = d.createElement('span');
+    zh.lang = 'zh-CN';
+    el.replaceChildren(value.slice(0, at), text(zh, title), value.slice(at + title.length));
+    return el;
+  }
+  // 日本語の説明の中で“ ”に入った中国語も、同じように簡体字の字形で見せる。
+  function quoteZh(root) {
+    if (!root) return;
+    const walker = d.createTreeWalker(root, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walker.nextNode()) if (/“[^”]*”/.test(walker.currentNode.nodeValue)) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      if (node.parentNode.closest('[lang^="zh"]')) return;
+      const parts = node.nodeValue.split(/“([^“”]*)”/).flatMap((part, i) => {
+        if (!(i % 2)) return [part];
+        if (!part || /[\u3041-\u30fa]/.test(part)) return ['“' + part + '”'];
+        const zh = d.createElement('span');
+        zh.lang = 'zh-CN';
+        return ['“', text(zh, part), '”'];
+      });
+      node.replaceWith(...parts);
+    });
+  }
   const strokes = {
     back: 'M14 5l-7 7 7 7', arrow: 'M4 12h16m-7-7 7 7-7 7', go: 'M9 5l7 7-7 7',
     note: 'M5 21h14V4H5zM9 3v3m6-3v3M9 11h6m-6 4h4',
@@ -33,24 +59,14 @@
     hat: 'M2 9l10-5 10 5-10 5zM6 12v5c4 3 8 3 12 0v-5M22 9v7'
   };
   function icon(key) {
-    return '<svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + strokes[key] + '"/></svg>';
+    return '<svg class="hb-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + strokes[key] + '"/></svg>';
   }
-  // 二つの表紙は縮小時も輪郭が残るように描く。装飾に本文情報は持たせない。
+  // コースの絵は白い丸の中のアイコン。装飾なので読み上げない。
   function cover(key) {
-    const chat = '<g transform="rotate(-7 67 58)">' +
-      '<path fill="var(--art-back)" d="M19 30q0-11 12-11h64q11 0 11 11v33q0 11-11 11H57L35 88l2-14h-6q-12 0-12-11z"/>' +
-      '<path fill="var(--art-paper)" d="M14 25q0-11 12-11h64q11 0 11 11v33q0 11-11 11H52L30 83l2-14h-6q-12 0-12-11z"/>' +
-      '<text x="28" y="51" font-family="var(--font-serif)" font-size="24" font-weight="700" fill="currentColor" stroke="none" lang="zh-CN">你好!</text></g>' +
-      '<g transform="rotate(7 97 84)"><path fill="var(--art-solid)" d="M65 64q0-9 10-9h48q9 0 9 9v21q0 9-9 9h-4l2 12-18-12H75q-10 0-10-9Z"/>' +
-      '<path d="M81 74h34m-34 8h19" stroke="var(--art-on)" stroke-width="3.4"/></g><path d="M117 20l4-9m3 16 9-4M29 101l-6 6"/>';
-    const book = '<g transform="rotate(-8 75 62)"><path fill="var(--art-solid)" d="M15 28q25-4 60 12 31-16 60-12v70q-33-4-60 10-30-14-60-10Z"/>' +
-      '<path fill="var(--art-paper)" d="M22 18q30 0 53 15 19-13 52-15v72q-25-1-52 12-27-13-53-12z"/>' +
-      '<path d="M75 33v69M31 37q18 1 34 10M31 47q18 1 34 10M31 57q18 1 34 10M31 67q10 1 23 6M85 47q14-9 31-10M85 57q14-9 31-10M85 67q9-6 25-9"/>' +
-      '<path fill="var(--art-ribbon)" d="M96 23l11-3v30l-6-4-5 7z"/></g><path d="M47 16l-4-9M58 14l2-8m72 77 9 3"/>';
-    return '<svg class="hb-cover" viewBox="0 0 150 120" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">' + (key === 'kaiwa' ? chat : book) + '</svg>';
+    return '<span class="hb-cover" aria-hidden="true">' + icon(key === 'kaiwa' ? 'chat' : 'read') + '</span>';
   }
   function mark() {
-    return '<svg class="hb-mark" viewBox="0 0 42 42" aria-hidden="true"><rect x="1" y="1" width="40" height="40" rx="11" fill="var(--accent)"/><path d="M11 14h20v12H11zm10-6v25" stroke="var(--on-accent)" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="9" r="2" fill="#e8bc73"/></svg>';
+    return '<svg class="hb-mark" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="13" fill="var(--c-text)"/><path d="M11 14.5h20v11.5H11zM21 8.5v25" stroke="var(--c-text-on)" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   }
   function meter(stats) {
     const value = stats.total ? Math.min(100, 100 * stats.done / stats.total) : 0;
@@ -88,8 +104,8 @@
     if (resume) {
       const s = q('.kd-resume-title',resume).textContent.replace('初級中国語','').replace(/ から$/,'');
       resume.className = 'hb-resume' + (done ? ' is-progress' : '');
-      resume.innerHTML = icon('pin')+'<span><b>' + (done ? '前回の続き' : '前回開いたページ') + '</b><span></span></span>'+icon('arrow');
-      text(q('span span',resume),s);
+      resume.innerHTML = '<span><b>' + (done ? '前回の続き' : '前回開いたページ') + '</b><span></span></span><span class="hb-resume-go">'+icon('arrow')+'</span>';
+      markTitle(text(q('span > span',resume),s), (s.match(/「(.+?)」/) || [])[1]);
       if (done) inner.append(resume);
     }
     inner.append(courses);
@@ -105,7 +121,7 @@
     extras.append(reviewRow(review));
     inner.append(extras);
     const guide = make('details','hb-how','<summary>使い方と学習記録'+icon('plus')+'</summary>'+
-      '<ol><li>コースと課を選び、本文で一文ずつ音声を聞きます。</li><li>単語・文法を確認し、宿題で答え合わせをします。</li><li>提出用の Excel を保存し、授業で案内された方法で提出します。</li></ol>'+
+      '<ol><li>コースと課を選び、本文で一文ずつ音声を聞きます。</li><li>単語・文法を確認し、宿題で答え合わせをします。</li><li>間違えた問題は復習ノートで、単語は単語ガチャで復習します。</li></ol>'+
       '<p>正解の記録とコインは、このブラウザーに保存されます。別の端末には引き継がれません。</p>');
     inner.append(guide);
     if (teacher) {
@@ -141,13 +157,8 @@
     }
     const gachaLabel = q('.kd-rg-lbl',rail);
     if (gachaLabel) text(gachaLabel, '単語ガチャ');
-    const submit = q('.kd-rail-mods a[href$="-l-o.html"] span:last-child',rail);
-    if (submit) text(submit, 'Excel');
-    const task = q('.kd-rail-mods a[href$="-l.html"]',rail);
-    if (task && type==='reader' && /-h-\d+\.html$/.test(location.pathname) && !q('.dlg-task',rail)) {
-      const a = link(task.getAttribute('href'), 'hb-task', '宿題'+icon('go'));
-      q('.kd-rail-actions',rail).before(a);
-    }
+    // 第2課の本文だけにあった「宿題」の近道は、全ページ共通のタブに置き換える。
+    q('.dlg-task',rail)?.remove();
     if (menu) {
       const pane = q('.kd-rail-matrix-wrap',rail);
       pane.id = 'hb-lesson-menu';
@@ -187,7 +198,7 @@
   }
 
   function chapter() {
-    const stage=q('.kd-stage'), nav=q('.ui-grid'), heading=q('.ui-h'), review=q('.kd-btn--gacha'), excel=q('.kd-btn--submit');
+    const stage=q('.kd-stage'), nav=q('.ui-grid'), heading=q('.ui-h'), review=q('.kd-btn--gacha');
     if (!stage || !nav || !heading) return;
     const rows=qa('.ui-card',nav);
     const header=make('header','hb-chapter-title','<span>'+name+'　/　第'+lesson+'課</span><h1 lang="zh-CN"></h1>');
@@ -210,11 +221,6 @@
         homework.append(a);
       } else menu.append(a);
     });
-    if(excel) {
-      excel.className='hb-entry hb-entry-excel';
-      excel.innerHTML=icon('down')+'<span><b>Excel と提出手順</b></span>'+icon('go');
-      homework.append(excel);
-    }
     stage.replaceChildren(header,menu,homework);
     if(review) stage.append(reviewRow(review));
     body.classList.add('hb-chapter-page');
@@ -225,9 +231,21 @@
     rail();
     if (type==='index') catalogue();
     if (type==='hub') chapter();
+    if (type==='vocab') qa('.kd-stage h1').forEach(h => markTitle(text(h, h.textContent.trim()), state.title));
+    if (type==='grammar' && q('.kd-grammar-banner')) {
+      markTitle(q('.kd-grammar-banner'), state.title);
+      q('.kd-grammar-sheet > div[align="center"] > p')?.classList.add('hb-point');
+      quoteZh(q('.kd-grammar-sheet'));
+    }
     if (type==='grammar-list' && q('.kd-section-head h2')) {
-      text(q('.kd-section-head .kd-kicker'), name+'　第'+lesson+'課 '+(state.title || ''));
+      markTitle(text(q('.kd-section-head .kd-kicker'), name+'　第'+lesson+'課 '+(state.title || '')), state.title);
       text(q('.kd-section-head h2'), '文法');
+      quoteZh(q('.kd-stage table'));
+      qa('.kd-stage th a').forEach(a => {
+        const label = make('span','');
+        label.append(...a.childNodes);
+        a.append(label);
+      });
     }
   }
 })();
