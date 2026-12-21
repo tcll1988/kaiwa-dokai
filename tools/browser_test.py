@@ -89,7 +89,7 @@ DIALOGUE_JS = """() => {
   if (lines[0].dataset.role !== 'A' || lines[1].dataset.role !== 'B' ||
       a.left >= b.left || a.bottom > b.top || b.bottom > view.getBoundingClientRect().bottom ||
       view.scrollWidth > view.clientWidth) return 'first exchange not visible';
-  if (!document.querySelector('.dlg-task[href="2k-l.html"]')) return 'homework link missing';
+  if (!document.querySelector('.kd-rail-mods a[href$="2k-l.html"]')) return 'homework link missing';
   const [py, jp] = document.querySelectorAll('.dlg-aids button');
   const visible = id => document.getElementById(id).getBoundingClientRect().height > 0;
   const mode = () => [visible('td_py_1'), visible('td_jp_1')].map(Number).join('');

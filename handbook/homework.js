@@ -18,7 +18,11 @@
   function heading(label, action) {
     const head = create('header', 'hw-heading');
     const description = create('div');
-    description.append(create('p', 'hw-context', courseName + '　' + title), create('h1', '', label));
+    const context = create('p', 'hw-context', courseName + '　第' + number + '課 ');
+    const zh = create('span', '', title.replace(/^第\d+課\s*/, ''));
+    zh.lang = 'zh-CN';
+    context.append(zh);
+    description.append(context, create('h1', '', label));
     head.append(description, action);
     return head;
   }
@@ -139,13 +143,65 @@
       details.append(create('summary', '', '未正解の問題を見る'), remaining);
       aside.append(details);
     }
-    review.textContent = review.textContent.replace(/🎰\s*/g, '').replace(/🪙\s*(\d+)/, '$1コイン');
     aside.append(review);
     grid.append(instructions, aside);
     stage.id = 'kd-submit';
     stage.replaceChildren(head, grid);
     // 古い手順見出しへの既存リンクでも、教材名と手順を一緒に読めるようにする。
     if (location.hash === '#kd-submit') window.scrollTo(0, 0);
+  }
+  // 表の行に役目の名前を付ける（番号・問題文・語句・記入欄）。文字は変えない。
+  const FIELD = 'input,button,select,label,a,img';
+  const kana = /[\u3041-\u30fa]/;
+  function dress(table) {
+    let ask;
+    for (const row of Array.from(table.rows)) {
+      const cells = Array.from(row.cells);
+      const plain = cell => !/kd-|ui-navrow/.test(cell.className);
+      const words = cell => cell.textContent.replace(/\s+/g, ' ').trim();
+      cells.forEach(cell => {
+        if (!cell.querySelector('input,button,label,a') && words(cell)) cell.lang = kana.test(words(cell)) ? 'ja' : 'zh-CN';
+      });
+      const [first, second] = cells;
+      if (!first) { row.classList.add('hw-void'); continue; }
+      if (cells.length === 2 && plain(first) && !first.querySelector(FIELD)) {
+        if (/^[\d０-９①-⑳()（）.．]{0,4}$/.test(words(first))) {
+          row.classList.add('hw-q');
+          first.classList.add('hw-no');
+          first.hidden = !words(first);
+          // 「２」「①」「3」が混ざっているので、丸の中の数字は同じ形にそろえる。
+          if (!first.hidden) first.textContent = words(first).normalize('NFKC').replace(/[().\s]/g, '');
+          second.classList.add('hw-stem');
+          second.classList.remove('kd-prose-cell');
+        } else first.classList.add('hw-label');
+        continue;
+      }
+      if (cells.length !== 1) continue;
+      // 見えるものがない行（隠した選択欄だけ・空の行）は間を空けない。
+      if (!words(first) && !first.querySelector('input,button,label,select:not(.kd-select-hidden)')) { row.classList.add('hw-void'); continue; }
+      if (first.querySelector(FIELD) || !plain(first) && !first.matches('.kd-prose-cell')) {
+        if (first.querySelector('select.kd-select-hidden') && !first.querySelector('input,button,label')) row.classList.add('hw-void');
+        continue;
+      }
+      if (first.querySelector('font[size="15"]')) { first.classList.add('hw-word'); continue; }
+      // 「1这种 2喜欢 3颜色」のような語句は 1 語ずつの札に。元の文字と一致するときだけ置き換える。
+      const parts = words(first).match(/\d+\s*[^\d\s]+/g);
+      if (parts && parts.length > 1 && parts.join('').replace(/\s/g, '') === words(first).replace(/\s/g, '')) {
+        first.classList.add('hw-words');
+        first.replaceChildren(...parts.map(part => {
+          const [, n, word] = part.match(/^(\d+)\s*(.+)$/);
+          const chip = create('span', 'hw-chip');
+          chip.append(create('b', '', n), create('span', '', word));
+          return chip;
+        }));
+      } else if (/^[\d０-９]+[)）]/.test(words(first))) {
+        // 「１） 这种有点儿贵。」は問題文。語群より上に置く。
+        first.classList.add('hw-ask');
+        ask = row;
+      } else if (plain(first)) first.classList.add('hw-text');
+    }
+    const top = table.rows[0];
+    if (ask && ask !== top && ask.parentNode === top.parentNode) top.before(ask);
   }
   function exercise() {
     const table = find('table[border="1"]');
@@ -161,6 +217,7 @@
       label.textContent = label.textContent.trim().replace(/\s*\((.+)\)/, '　$1');
     }
     toolbar.querySelector('.kd-pill-ok')?.removeAttribute('aria-hidden');
+    dress(table);
     // 既存の確認処理・キー操作・入力要素は置き換えない。
     const fields = table.querySelectorAll('input[type="text"],input:not([type])');
     fields.forEach((input, i) => {
@@ -178,6 +235,7 @@
         text.lang = 'zh-CN';
         button.append(text);
       });
+      table.querySelectorAll('.kd-keypad').forEach(pad => pad.classList.toggle('hw-keys-short', !pad.querySelector('span')));
     }
     // キーボード操作のため、ラジオボタンの既存クリック処理へ矢印移動をつなぐ。
     const options = Array.from(table.querySelectorAll('[role="radio"]'));

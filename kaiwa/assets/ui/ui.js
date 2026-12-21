@@ -41,14 +41,27 @@
     try { localStorage.setItem('theme', th); } catch (e) { }
     try { d.dispatchEvent(new CustomEvent('kd:theme', { detail: th })); } catch (e) { }
   }
-  /* 「☾ 夜」「☀ 昼」の切り替えボタン（ポータルと同じ見た目） */
+  /* 線のアイコン（handbook/common.js と同じ太さ）。絵文字は端末ごとに形と色が変わるので使わない */
+  var LINE_ICONS = {
+    moon: 'M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z',
+    sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
+    menu: 'M4 7h16M4 12h16M4 17h16', close: 'M6 6l12 12M18 6L6 18',
+    cards: 'M8 8h12v12H8zM16 8V4H4v12h4', list: 'M4 6h16M4 12h16M4 18h16',
+    sound: 'M4 9.5v5h3.5L12 18V6L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11',
+    gear: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.8v4.4M9 14.8v4.4',
+    note: 'M6 4h12v17H6zM10 2.5v3M14 2.5v3M9.5 11h5M9.5 15h3.5'
+  };
+  function ico(name) {
+    return '<svg class="kd-ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="' + LINE_ICONS[name] + '"/></svg>';
+  }
+  /* 「夜」「昼」の切り替えボタン */
   function themeButton(extraCls) {
     var bt = d.createElement('button');
     bt.type = 'button';
     bt.className = 'kd-theme-btn' + (extraCls ? ' ' + extraCls : '');
     var sync = function () {
       var dark = curTheme() === 'dark';
-      bt.innerHTML = '<span class="kd-theme-ico" aria-hidden="true">' + (dark ? '☀' : '☾') + '</span><span class="kd-theme-lbl">' + (dark ? '昼' : '夜') + '</span>';
+      bt.innerHTML = ico(dark ? 'sun' : 'moon') + '<span class="kd-theme-lbl">' + (dark ? '昼' : '夜') + '</span>';
       bt.setAttribute('aria-label', dark ? '明るい表示にする' : '夜間モードにする');
       bt.title = dark ? '明るい表示にする' : '夜間モードにする';
     };
@@ -243,13 +256,14 @@
   (function loadHandbook(src) {
     if (!src) return;
     var base = new URL('../../../handbook/', src).href;
+    var ver = new URL(src).search;   /* 更新したとき古いファイルが残らないよう、ui.js の ?v= をそのまま付ける */
     var modules = ['common'];
     if (type === 'reader' && !isPoem) modules.push('reader');
     if (['hwmenu', 'exercise', 'done'].indexOf(type) >= 0) modules.push('homework');
     modules.forEach(function (name) {
       var link = d.createElement('link');
       link.rel = 'stylesheet';
-      link.href = base + name + '.css';
+      link.href = base + name + '.css' + ver;
       d.head.appendChild(link);
     });
     function attach() {
@@ -258,7 +272,7 @@
       modules.forEach(function (name, index) {
         var script = d.createElement('script');
         script.async = false;
-        script.src = base + name + '.js';
+        script.src = base + name + '.js' + ver;
         if (index === modules.length - 1) script.onload = function () {
           d.documentElement.classList.add('hb-ready');
         };
@@ -502,7 +516,7 @@
         '<span class="kd-pcard-tag">授業のあとの復習</span>' +
         '<span class="kd-pcard-title">単語ガチャで復習する</span>' +
         '<span class="kd-pcard-cn" lang="zh-CN">汉字扭蛋 · 词汇图鉴</span>' +
-        '<span class="kd-pcard-desc"><span class="kd-nw">🪙 <b>' + gs.coins + '</b> コイン</span> ・ <span class="kd-nw">図鑑 <b>' + gs.owned + '</b> / ' + gs.total + ' 語</span></span>' +
+        '<span class="kd-pcard-desc"><span class="kd-nw"><b>' + gs.coins + '</b> コイン</span> ・ <span class="kd-nw">図鑑 <b>' + gs.owned + '</b> / ' + gs.total + ' 語</span></span>' +
         '<span class="kd-pcard-go">回す ' + GO_SVG + '</span>';
       pGrid.appendChild(gachaCard);
 
@@ -511,7 +525,7 @@
         var mBtn = d.createElement('button');
         mBtn.type = 'button';
         mBtn.className = 'kd-mistake-trigger';
-        mBtn.innerHTML = '<span>📌 復習ノート（間違えた問題 ' + missCount(portalMistakes) + ' 問）</span><span>一覧を開く →</span>';
+        mBtn.innerHTML = '<span>復習ノート（間違えた問題 ' + missCount(portalMistakes) + ' 問）</span><span>一覧を開く →</span>';
         mBtn.addEventListener('click', function () { openMistakeDrawer(''); });
         pGrid.appendChild(mBtn);
       }
@@ -636,9 +650,9 @@
         subTd.className = 'kd-console-sub-td';
         subTd.innerHTML =
           '<button type="button" class="kd-popt" data-popt="rate" title="再生速度を切替">1×</button>' +
-          '<button type="button" class="kd-popt" data-popt="loop" aria-pressed="false" title="1文または全文を繰り返し再生">🔁 リピート</button>' +
-          '<button type="button" class="kd-popt" data-popt="shadow" aria-pressed="false" title="1文ごとに発音練習の間を空ける">🗣 シャドー</button>' +
-          (type === 'vocab' ? '<button type="button" class="kd-popt kd-popt--deck" id="kdDeckToggle" aria-pressed="false">🃏 暗記カード</button>' : '');
+          '<button type="button" class="kd-popt" data-popt="loop" aria-pressed="false" title="1文または全文を繰り返し再生">リピート</button>' +
+          '<button type="button" class="kd-popt" data-popt="shadow" aria-pressed="false" title="1文ごとに発音練習の間を空ける">シャドー</button>' +
+          (type === 'vocab' ? '<button type="button" class="kd-popt kd-popt--deck" id="kdDeckToggle" aria-pressed="false">' + ico('cards') + '暗記カード</button>' : '');
         subTr.appendChild(subTd);
         (titleTbl.querySelector('tbody') || titleTbl).appendChild(subTr);
 
@@ -646,7 +660,7 @@
         var loopBtn = subTd.querySelector('[data-popt="loop"]');
         var shadBtn = subTd.querySelector('[data-popt="shadow"]');
 
-        /* スマホでは「速度・リピート・シャドー」を ⚙ の中にしまう（全文朗読・暗記カードは外に出したまま） */
+        /* スマホでは「速度・リピート・シャドー」を「設定」の中にしまう（全文朗読・暗記カードは外に出したまま） */
         var gear = null;
         var allPlay = titleTbl.querySelector('input[value="全文朗読"]');
         var allTd = allPlay && allPlay.closest('td');
@@ -659,7 +673,7 @@
           gear.className = 'kd-popt kd-gear';
           gear.setAttribute('aria-expanded', 'false');
           gear.setAttribute('aria-label', '再生の設定（速度・リピート・シャドー）');
-          gear.textContent = '⚙ 設定';
+          gear.innerHTML = ico('gear') + '設定';
           gear.addEventListener('click', function () {
             var open = titleTbl.classList.toggle('is-opts-open');
             gear.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -793,12 +807,12 @@
         deck.innerHTML =
           '<div class="kd-fc-meta"><span class="kd-fc-pos"></span><span class="kd-fc-known-cnt"></span></div>' +
           '<button type="button" class="kd-fc-card" aria-label="カードをめくる">' +
-            '<span class="kd-fc-front"><b lang="zh-CN"></b><small>タップでピンイン・意味を表示 🔊</small></span>' +
+            '<span class="kd-fc-front"><b lang="zh-CN"></b><small>タップでピンイン・意味を表示</small></span>' +
             '<span class="kd-fc-back" hidden><b lang="zh-CN"></b><i lang="zh-Latn"></i><em></em></span>' +
           '</button>' +
           '<div class="kd-fc-controls">' +
             '<button type="button" class="kd-fc-btn" data-fc="prev">← 前</button>' +
-            '<button type="button" class="kd-fc-btn" data-fc="sound">🔊 音声</button>' +
+            '<button type="button" class="kd-fc-btn" data-fc="sound">' + ico('sound') + '音声</button>' +
             '<button type="button" class="kd-fc-btn kd-fc-btn--know" data-fc="know">✓ 覚えた</button>' +
             '<button type="button" class="kd-fc-btn" data-fc="next">次 →</button>' +
           '</div>';
@@ -858,7 +872,7 @@
           tables[0].style.display = on ? 'none' : '';
           deckToggle.classList.toggle('is-on', on);
           deckToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
-          deckToggle.textContent = on ? '📋 一覧表に戻す' : '🃏 暗記カード';
+          deckToggle.innerHTML = on ? ico('list') + '一覧に戻す' : ico('cards') + '暗記カード';
           b.classList.toggle('kd-deck-on', on);
           if (on) renderFC();
         });
@@ -1247,7 +1261,7 @@
     doneGacha.style.marginTop = '16px';
     doneGacha.innerHTML =
       '<a class="ui-btn kd-btn--gacha" href="../../../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">' +
-      (allClear ? '🎰 ご褒美に単語ガチャを回す' : '🎰 単語ガチャで復習する') + '（🪙 ' + gachaSummary().coins + '）</a>';
+      (allClear ? 'ご褒美に単語ガチャを回す' : '単語ガチャで復習する') + '（' + gachaSummary().coins + ' コイン）</a>';
     doneCard.appendChild(doneGacha);
   }
 
@@ -1819,10 +1833,10 @@
       grid.setAttribute('aria-label', '学習メニュー');
       /* ポータルと同じカード：右下に大きな漢字、色の帯は 本文＝翡翠／単語＝金／文法＝藍／宿題＝朱 */
       var HUBCARD = {
-        '本文': { glyph: '文', zh: '课文', pc: SITE === 'dokai' ? 'var(--indigo)' : 'var(--jade)' },
-        '単語': { glyph: '词', zh: '生词', pc: 'var(--gold-ink)' },
-        '文法': { glyph: '法', zh: '语法', pc: 'var(--plum)' },
-        '宿題': { glyph: '练', zh: '作业', pc: 'var(--vermilion)' }
+        '本文': { glyph: '文', zh: '课文', pc: 'var(--c-text-ink)' },
+        '単語': { glyph: '词', zh: '生词', pc: 'var(--c-word-ink)' },
+        '文法': { glyph: '法', zh: '语法', pc: 'var(--c-gram-ink)' },
+        '宿題': { glyph: '练', zh: '作业', pc: 'var(--c-task-ink)' }
       };
       cards.forEach(function (c, i) {
         var hc = HUBCARD[c.t] || { glyph: '', zh: '', pc: 'var(--accent)' };
@@ -1854,7 +1868,7 @@
       links.innerHTML =
         (lessonNum ? '<a class="ui-btn kd-btn--submit" href="homework/' + SITE + '/' + lessonNum + 'k-l-o.html#kd-submit">提出（Excel）・提出手順</a>' : '') +
         '<a class="ui-btn ui-btn--back" href="' + back + '">全14課の一覧へ</a>' +
-        '<a class="ui-btn kd-btn--gacha" href="../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">🎰 この課の単語ガチャ（🪙 ' + gachaSummary().coins + '）</a>';
+        '<a class="ui-btn kd-btn--gacha" href="../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">この課の単語ガチャ（' + gachaSummary().coins + ' コイン）</a>';
 
       legacy.forEach(function (x) { add(x, 'ui-legacy-hidden'); });
       b.insertBefore(links, b.firstChild);
@@ -1915,7 +1929,7 @@
       var how = d.querySelector('a[href$="-m.html"]');
       links2.innerHTML =
         '<a class="ui-btn ui-btn--back" href="../index.html">トップへ</a>' +
-        '<a class="ui-btn kd-btn--gacha" href="../hanzi-gacha/index.html?site=' + SITE + '">🎰 単語ガチャ＆図鑑（🪙 ' + gachaSummary().coins + '）</a>';
+        '<a class="ui-btn kd-btn--gacha" href="../hanzi-gacha/index.html?site=' + SITE + '">単語ガチャ＆図鑑（' + gachaSummary().coins + ' コイン）</a>';
       /* 「使い方」ページ（k1-m.html / d1-m.html）は現在ないので、実在するときだけボタンを出す */
       if (how) {
         var howHref = how.getAttribute('href');
@@ -1993,7 +2007,7 @@
       if (subZh) subZh.textContent = lessonZhTitle || '';
     }
     rail.appendChild(rHead);
-    /* 夜間モード（ポータルと同じ「☾ 夜」） */
+    /* 夜間モード */
     var railActions = rHead.querySelector('.kd-rail-actions');
     railActions.insertBefore(themeButton('kd-rail-pill'), railActions.querySelector('.kd-rail-toggle-lessons'));
 
@@ -2001,8 +2015,8 @@
     if (toggleBtn) {
       var syncToggle = function (open) {
         toggleBtn.innerHTML = open
-          ? '<span aria-hidden="true">×</span><span class="kd-menu-lbl">閉じる</span>'
-          : '<span aria-hidden="true">≡</span><span class="kd-menu-lbl">メニュー</span>';
+          ? ico('close') + '<span class="kd-menu-lbl">閉じる</span>'
+          : ico('menu') + '<span class="kd-menu-lbl">メニュー</span>';
         toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
       };
       syncToggle(false);
@@ -2041,6 +2055,7 @@
         ['submit', '05', '提出', '-l-o.html']
       ].forEach(function (it) {
         var a = d.createElement('a');
+        a.className = 'kd-mod--' + it[0];
         a.href = modHrefFn(it[3]);
         a.innerHTML = '<span class="kd-mod-num">' + it[1] + '</span><span>' + it[2] + '</span>';
         if (it[0] === activeMod) {
@@ -2059,11 +2074,11 @@
     var mCount = missCount(collectMistakes(rootPrefix));
     toolsRow.innerHTML =
       '<a class="kd-rail-gacha" href="' + gachaHref + '">' +
-        '<span class="kd-rg-lbl">🎰 単語ガチャ</span>' +
-        '<span class="kd-rg-coin" id="kdRailCoin">🪙 ' + gsNow.coins + '</span>' +
+        '<span class="kd-rg-lbl">単語ガチャ</span>' +
+        '<span class="kd-rg-coin" id="kdRailCoin">' + gsNow.coins + ' コイン</span>' +
       '</a>' +
       '<button type="button" class="kd-rail-miss" id="kdRailMiss"' + (mCount ? '' : ' hidden') + '>' +
-        '<span>📌<span class="kd-rm-lbl"> 復習</span></span><b id="kdRailMissCnt">' + mCount + '</b>' +
+        '<span>' + ico('note') + '<span class="kd-rm-lbl"> 復習</span></span><b id="kdRailMissCnt">' + mCount + '</b>' +
       '</button>';
     rail.appendChild(toolsRow);
 
@@ -2074,7 +2089,7 @@
     d.addEventListener('kd:gachacoin', function () {
       var cEl = d.getElementById('kdRailCoin');
       if (cEl) {
-        cEl.textContent = '🪙 ' + gachaSummary().coins;
+        cEl.textContent = gachaSummary().coins + ' コイン';
         cEl.classList.remove('is-bump');
         void cEl.offsetWidth;
         cEl.classList.add('is-bump');
