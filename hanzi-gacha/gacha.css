@@ -1,3 +1,12 @@
+/* ピンインの声調つき母音（ā á ǎ à …）だけの小さなフォント。これがないと、Google Fonts の ō・ū などで第一声の記号が右にずれる。
+   作り方は tools/make_pinyin_font.py（M PLUS Rounded 1c・Noto Sans SC の一部、SIL Open Font License 1.1） */
+@font-face { font-family: "KD Pinyin"; font-weight: 500; font-display: swap; src: url("../handbook/fonts/pinyin-rounded-500.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin"; font-weight: 700; font-display: swap; src: url("../handbook/fonts/pinyin-rounded-700.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin"; font-weight: 800; font-display: swap; src: url("../handbook/fonts/pinyin-rounded-800.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin Zh"; font-weight: 500; font-display: swap; src: url("../handbook/fonts/pinyin-sans-500.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin Zh"; font-weight: 700; font-display: swap; src: url("../handbook/fonts/pinyin-sans-700.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin Zh"; font-weight: 900; font-display: swap; src: url("../handbook/fonts/pinyin-sans-900.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+
 /* ==========================================================================
    hanzi-gacha/gacha.css — 単語ガチャ
    色と形は kaiwa/assets/ui/ui.css の先頭と同じ（このページは ui.css を読み込まないので、値をここにも書く）
@@ -56,9 +65,9 @@
   --t4: #1f4fd0;
   --t5: #5a6085;
 
-  --font-ja: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", -apple-system, BlinkMacSystemFont, "Yu Gothic", "Meiryo", "Noto Sans SC", sans-serif;
-  --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", var(--font-ja);
-  --font-py: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-ja: "KD Pinyin", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", -apple-system, BlinkMacSystemFont, "Yu Gothic", "Meiryo", "Noto Sans SC", sans-serif;
+  --font-zh: "KD Pinyin Zh", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", var(--font-ja);
+  --font-py: "KD Pinyin", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 
   --radius-sm: 12px;
   --radius: 18px;

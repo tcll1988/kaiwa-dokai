@@ -6,6 +6,15 @@
    ・編集後は `python3 tools/sync_assets.py` で dokai 側へ同期
    ========================================================================== */
 
+/* ピンインの声調つき母音（ā á ǎ à …）だけの小さなフォント。これがないと、Google Fonts の ō・ū などで第一声の記号が右にずれる。
+   作り方は tools/make_pinyin_font.py（M PLUS Rounded 1c・Noto Sans SC の一部、SIL Open Font License 1.1） */
+@font-face { font-family: "KD Pinyin"; font-weight: 500; font-display: swap; src: url("../../../handbook/fonts/pinyin-rounded-500.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin"; font-weight: 700; font-display: swap; src: url("../../../handbook/fonts/pinyin-rounded-700.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin"; font-weight: 800; font-display: swap; src: url("../../../handbook/fonts/pinyin-rounded-800.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin Zh"; font-weight: 500; font-display: swap; src: url("../../../handbook/fonts/pinyin-sans-500.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin Zh"; font-weight: 700; font-display: swap; src: url("../../../handbook/fonts/pinyin-sans-700.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+@font-face { font-family: "KD Pinyin Zh"; font-weight: 900; font-display: swap; src: url("../../../handbook/fonts/pinyin-sans-900.woff2") format("woff2"); unicode-range: U+00C0-00C1, U+00C8-00C9, U+00CC-00CD, U+00D2-00D3, U+00D9-00DA, U+00DC, U+00E0-00E1, U+00E8-00E9, U+00EC-00ED, U+00F2-00F3, U+00F9-00FA, U+00FC, U+0100-0101, U+0112-0113, U+011A-011B, U+012A-012B, U+0144, U+0148, U+014C-014D, U+016A-016B, U+01CD-01DC, U+01F9, U+1E3F; }
+
 /* ==========================================================================
    色と形はこのファイルの先頭だけで決める（dialogue.css・role-play.css・handbook/ は同じ変数を使う）。
    ・内容ごとに色を 1 つ：本文 = 青、単語 = 黄、文法 = 紫、宿題 = ピンク、会話コース = 橙、読解コース = 空色
@@ -67,9 +76,9 @@
   --shadow-deep: 0 14px 34px -12px var(--shadow-c);
 
   /* 文字：日本語は丸ゴシック、中国語は簡体字のゴシック（Google Fonts はページ先頭で読み込む） */
-  --font-ja: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", -apple-system, BlinkMacSystemFont, "Yu Gothic", "Meiryo", "Noto Sans SC", sans-serif;
-  --font-zh: "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", var(--font-ja);
-  --font-py: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-ja: "KD Pinyin", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Hiragino Kaku Gothic ProN", -apple-system, BlinkMacSystemFont, "Yu Gothic", "Meiryo", "Noto Sans SC", sans-serif;
+  --font-zh: "KD Pinyin Zh", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", var(--font-ja);
+  --font-py: "KD Pinyin", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
 
   --tap: 44px;
   --maxw: 880px;

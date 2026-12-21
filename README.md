@@ -39,6 +39,7 @@ handbook/                  两门课共用的页面布局（由 ui.js 在每页�
   common.css, common.js    上方的栏和 4 个标签、入口、课一览、课首页、文法
   reader.css, reader.js    本文（会話的气泡、読解的段落、下方播放栏）
   homework.css, homework.js  宿題菜单、练习题、練習の結果
+  fonts/*.woff2            只含拼音声调元音（ā á ǎ à …）的小字体，保证第一声符号的位置正确（tools/make_pinyin_font.py 生成，SIL OFL 1.1）
 tools/                     检查・维护脚本（Python 3，无需额外安装）
 docs/content_fixes_for_teacher.md  给老师的内容修改清单（内容问题，代码没改）
 docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保存用，页面不引用）
