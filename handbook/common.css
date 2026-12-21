@@ -70,6 +70,7 @@ html body .hb-rail.is-open .kd-rail-matrix a.is-cur { background:var(--accent); 
 @media(max-width:358px) {
   html[data-site], :root { --hb-pad: max(12px,env(safe-area-inset-left),env(safe-area-inset-right)); }
   html body .hb-rail a.hb-back { font-size:.92rem !important; }
+  html body .hb-tools { grid-template-columns:minmax(0,1fr); }
   html body .hb-rail .kd-rail-mods { gap:4px; }
   html body .hb-rail .kd-rail-mods a { font-size:.84rem; }
 }
@@ -207,7 +208,7 @@ html body a.hb-entry {
 html body a.hb-entry-words { --f:var(--c-word); --o:var(--c-word-on); --d:var(--c-word-deep); }
 html body a.hb-entry-grammar { --f:var(--c-gram); --o:var(--c-gram-on); --d:var(--c-gram-deep); }
 html body a.hb-entry-edit { --f:var(--c-task); --o:var(--c-task-on); --d:var(--c-task-deep); }
-.hb-entry span { flex:1; min-width:0; }
+.hb-entry > span { flex:1; min-width:0; }
 html body .hb-entry>svg:first-child { width:48px; height:48px; padding:11px; border-radius:50%; background:#fff; color:var(--d); }
 html body .hb-entry-words>svg:first-child { color:#7a5000; }
 .hb-entry>svg:last-child { width:20px; }
@@ -223,7 +224,7 @@ html body .hb-entry-excel>svg:first-child { width:24px; height:24px; padding:0; 
 .hb-entry-excel b { font-size:1rem; font-weight:700; }
 @media(max-width:719px) {
   html body .hb-entry:is(.hb-entry-words,.hb-entry-grammar) { flex-wrap:wrap; gap:8px; align-content:flex-start; }
-  .hb-entry:is(.hb-entry-words,.hb-entry-grammar) span { flex:1 1 100%; }
+  .hb-entry:is(.hb-entry-words,.hb-entry-grammar) > span { flex:1 1 100%; }
   .hb-entry:is(.hb-entry-words,.hb-entry-grammar)>svg:last-child { display:none; }
 }
 @media(min-width:720px) {
