@@ -224,7 +224,7 @@
     else if (type === 'grammar-list') pageLabel = '文法一覧';
     else if (type === 'grammar') pageLabel = '文法' + (MODPG ? ' ' + MODPG.cur : '');
     else if (type === 'hwmenu') pageLabel = '宿題（問題一覧）';
-    else if (type === 'done') pageLabel = '提出';
+    else if (type === 'done') pageLabel = '練習の結果';
     else if (type === 'exercise' && ex) pageLabel = '問題' + ex[1] + '-' + ex[2];
   })();
 
@@ -501,7 +501,7 @@
             '<span class="kd-pcard-go">再開 ' + GO_SVG + '</span>';
           resumeEl.querySelector('.kd-resume-title').textContent =
             sLabel + '　第' + last.lesson + '課' + (last.zh ? '「' + last.zh + '」' : '') +
-            (okHref && last.label ? '　' + last.label + ' から' : '');
+            (okHref && last.label ? '　' + (last.label === '提出' ? '練習の結果' : last.label) + ' から' : '');   /* 「提出」は 2026-12 までの記録に残る旧名 */
           pGrid.appendChild(resumeEl);
         }
       } catch (e) { }
@@ -539,7 +539,7 @@
         '<ol>' +
           '<li><b>コースと課を選ぶ</b><span>会話・読解、それぞれ第1課〜第14課</span></li>' +
           '<li><b>本文・単語・文法で予習・復習</b><span>行や単語をタップすると音声が流れます</span></li>' +
-          '<li><b>宿題（練習問題）を解いて提出</b><span>答えを確かめたら、パソコンで提出用 Excel に入力して提出</span></li>' +
+          '<li><b>宿題（練習問題）を解く</b><span>その場で答え合わせができます。間違えた問題は復習ノートに残ります</span></li>' +
         '</ol>' +
         '<p class="kd-howto-note">※ 正解の記録・コインは、この端末のブラウザーにだけ保存されます。別の端末やシークレットモードでは引き継がれません。</p>';
 
@@ -924,7 +924,7 @@
       else if (/(^|\/)(k1|d1)\.html$/.test(href)) label = '\u8ab2\u306e\u4e00\u89a7';
     } else {
       var isNext = a.classList.contains('ui-btn--next');
-      if (isNext && /-l-o\.html$/.test(href)) label = '\u63d0\u51fa\u3078';
+      if (isNext && /-l-o\.html$/.test(href)) label = '結果を見る';
       else if (type === 'exercise') label = isNext ? '\u6b21\u306e\u554f\u984c' : '\u524d\u306e\u554f\u984c';
       else if (type === 'grammar') label = isNext ? '\u6b21\u306e\u6587\u6cd5' : '\u524d\u306e\u6587\u6cd5';
       else if (type === 'reader' || type === 'vocab') label = isNext ? '\u6b21\u306e\u30da\u30fc\u30b8' : '\u524d\u306e\u30da\u30fc\u30b8';
@@ -980,7 +980,7 @@
     var to = null;
     if (MODPG.kind === 'h') to = [lessonNum + 'k-t1-1.html', '\u5358\u8a9e', '\u65b0\u51fa\u5358\u8a9e\u30fb\u30d4\u30f3\u30a4\u30f3\u30fb\u610f\u5473'];
     else if (MODPG.kind === 't1' || MODPG.kind === 't2') to = [lessonNum + 'k-p.html', '\u6587\u6cd5', '\u91cd\u8981\u6587\u6cd5\u306e\u30dd\u30a4\u30f3\u30c8'];
-    else if (MODPG.kind === 'p') to = [lessonNum + 'k-l.html', '\u5bbf\u984c', '\u7df4\u7fd2\u554f\u984c\u3092\u89e3\u3044\u3066\u63d0\u51fa'];
+    else if (MODPG.kind === 'p') to = [lessonNum + 'k-l.html', '\u5bbf\u984c', '練習問題を解いて答え合わせ'];
     if (!to) return null;
     var a = d.createElement('a');
     a.className = 'kd-next-step';
@@ -1120,18 +1120,6 @@
       }
     });
 
-    /* 最後のステップ「提出」（以前は最後の問題の「次へ」からしか行けなかった） */
-    if (lessonNum && menuTbl) {
-      var subA = d.createElement('a');
-      subA.className = 'kd-hw-link kd-hw-submit';
-      subA.href = lessonNum + 'k-l-o.html#kd-submit';
-      subA.innerHTML = '<span class="kd-hw-idx" aria-hidden="true">提</span>' +
-        '<span class="kd-hw-tt"><span class="kd-hw-submit-t">提出（Excel）</span><span class="kd-hw-kind">手順とダウンロード</span></span>';
-      var subWrap = d.createElement('div');
-      subWrap.className = 'kd-hw-submit-row';
-      subWrap.appendChild(subA);
-      menuTbl.parentNode.insertBefore(subWrap, menuTbl.nextSibling);
-    }
   }
 
   if (type === 'done') {
@@ -1203,60 +1191,6 @@
         if (!trimTxt(tr) && !tr.querySelector('input,a,img,select')) tr.parentNode.removeChild(tr);
       });
     }
-    $all('input[value="宿題提出"]').forEach(function (btn) {
-      var raw = (btn.getAttribute('onclick') || '').trim();
-      var match = raw.match(/^window\.open\(['"](\.\.\/\d+\.xlsx)['"]\);?$/);
-      if (!match || !btn.parentNode) return;
-
-      var link = d.createElement('a');
-      link.href = match[1];
-      link.setAttribute('download', '');
-      link.className = 'kd-excel-download';
-      link.textContent = '提出用Excelをダウンロード';
-
-      var parent = btn.parentNode;
-      var oldText = parent.textContent.replace(/[\s\u3000]+/g, '');
-      var disclosedCS = oldText === '宿題を提出したい場合はパソコンでCSにて提出してください。';
-      var genericOld = oldText === '宿題を提出したい場合はを押してください。';
-      var canReplace = parent.tagName === 'FONT' && parent.children.length === 1 &&
-        parent.firstElementChild === btn && (disclosedCS || genericOld);
-      /* 提出の手順（番号つき）。会話の旧文言「パソコンで…CSにて提出」の情報を残す */
-      var steps3 = d.createElement('ol');
-      steps3.className = 'kd-submit-steps';
-      [
-        'パソコンで、下のボタンから提出用Excelをダウンロードする',
-        '全部の問題の答えを入力して保存する（Excelの選択肢の記号〈①②…〉はサイト〈A・B…〉と違うことがあります。選択肢の中身を見て入力してください）',
-        disclosedCS ? '授業で案内された提出先（CS）に提出する' : '授業で案内された提出先に提出する'
-      ].forEach(function (s) {
-        var li = d.createElement('li');
-        li.textContent = s;
-        steps3.appendChild(li);
-      });
-      var box = d.createElement('div');
-      box.className = 'kd-done-submit-note';
-      var p1 = d.createElement('p');
-      p1.textContent = '※ ダウンロードだけでは提出は完了しません。';
-      box.appendChild(p1);
-      var p2 = d.createElement('p');
-      p2.textContent = '※ このサイトの「正解 〇 / 〇 問」は、この端末のブラウザーの記録です。先生には届かないので、提出は必ず Excel で行ってください。';
-      box.appendChild(p2);
-
-      if (canReplace) {
-        var wrapper = d.createElement('section');
-        wrapper.className = 'kd-done-submit';
-        wrapper.id = 'kd-submit';
-        var heading = d.createElement('h3');
-        heading.textContent = '宿題の提出手順';
-        wrapper.appendChild(heading);
-        wrapper.appendChild(steps3);
-        wrapper.appendChild(link);
-        wrapper.appendChild(box);
-        parent.parentNode.replaceChild(wrapper, parent);
-      } else {
-        parent.replaceChild(link, btn);
-        link.insertAdjacentElement('afterend', box);
-      }
-    });
     var doneGacha = d.createElement('div');
     doneGacha.style.marginTop = '16px';
     doneGacha.innerHTML =
@@ -1761,7 +1695,7 @@
       go.id = 'kdAfterOk';
       go.className = 'ui-btn ui-btn--next kd-after-ok';
       go.href = nextNav.getAttribute('href');
-      go.textContent = /-l-o\.html$/.test(go.getAttribute('href')) ? '提出へ' : '次の問題へ';
+      go.textContent = /-l-o\.html$/.test(go.getAttribute('href')) ? '結果を見る' : '次の問題へ';
       var lastQ = allQ[allQ.length - 1];
       var lastLab = (function () {
         var mq = (lastQ.getAttribute('onclick') || '').match(/doRight\((\d+)\s*,\s*(\d+)\)/);
@@ -1799,7 +1733,7 @@
       ['本文', '-h-1.html', SITE === 'dokai' ? '本文を読み・音声を聞く' : '会話・本文を聞く'],
       ['単語', '-t1-1.html', '新出単語・ピンイン・語義'],
       ['文法', '-p.html', '重要文法のポイント解説'],
-      ['宿題', '-l.html', '練習問題ドリル・提出']
+      ['宿題', '-l.html', '練習問題ドリル']
     ];
     var cards = [];
     items.forEach(function (it) {
@@ -1866,7 +1800,6 @@
       var links = d.createElement('div');
       links.className = 'ui-links';
       links.innerHTML =
-        (lessonNum ? '<a class="ui-btn kd-btn--submit" href="homework/' + SITE + '/' + lessonNum + 'k-l-o.html#kd-submit">提出（Excel）・提出手順</a>' : '') +
         '<a class="ui-btn ui-btn--back" href="' + back + '">全14課の一覧へ</a>' +
         '<a class="ui-btn kd-btn--gacha" href="../../hanzi-gacha/index.html?site=' + SITE + (lessonNum ? '&lesson=' + lessonNum : '') + '">この課の単語ガチャ（' + gachaSummary().coins + ' コイン）</a>';
 
@@ -2041,8 +1974,7 @@
       if (type === 'reader' && !isPoem) activeMod = 'reader';
       else if (type === 'vocab') activeMod = 'vocab';
       else if (type === 'grammar-list' || type === 'grammar') activeMod = 'grammar';
-      else if (type === 'done') activeMod = 'submit';
-      else if (type === 'hwmenu' || type === 'exercise' || isPoem) activeMod = 'hw';
+      else if (type === 'hwmenu' || type === 'exercise' || type === 'done' || isPoem) activeMod = 'hw';
 
       var mods = d.createElement('nav');
       mods.className = 'kd-rail-mods';
@@ -2051,8 +1983,7 @@
         ['reader', '01', '本文', '-h-1.html'],
         ['vocab', '02', '単語', '-t1-1.html'],
         ['grammar', '03', '文法', '-p.html'],
-        ['hw', '04', '宿題', '-l.html'],
-        ['submit', '05', '提出', '-l-o.html']
+        ['hw', '04', '宿題', '-l.html']
       ].forEach(function (it) {
         var a = d.createElement('a');
         a.className = 'kd-mod--' + it[0];

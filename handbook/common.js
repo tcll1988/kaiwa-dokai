@@ -121,7 +121,7 @@
     extras.append(reviewRow(review));
     inner.append(extras);
     const guide = make('details','hb-how','<summary>使い方と学習記録'+icon('plus')+'</summary>'+
-      '<ol><li>コースと課を選び、本文で一文ずつ音声を聞きます。</li><li>単語・文法を確認し、宿題で答え合わせをします。</li><li>提出用の Excel を保存し、授業で案内された方法で提出します。</li></ol>'+
+      '<ol><li>コースと課を選び、本文で一文ずつ音声を聞きます。</li><li>単語・文法を確認し、宿題で答え合わせをします。</li><li>間違えた問題は復習ノートで、単語は単語ガチャで復習します。</li></ol>'+
       '<p>正解の記録とコインは、このブラウザーに保存されます。別の端末には引き継がれません。</p>');
     inner.append(guide);
     if (teacher) {
@@ -157,8 +157,6 @@
     }
     const gachaLabel = q('.kd-rg-lbl',rail);
     if (gachaLabel) text(gachaLabel, '単語ガチャ');
-    const submit = q('.kd-rail-mods a[href$="-l-o.html"] span:last-child',rail);
-    if (submit) text(submit, 'Excel');
     // 第2課の本文だけにあった「宿題」の近道は、全ページ共通のタブに置き換える。
     q('.dlg-task',rail)?.remove();
     if (menu) {
@@ -200,7 +198,7 @@
   }
 
   function chapter() {
-    const stage=q('.kd-stage'), nav=q('.ui-grid'), heading=q('.ui-h'), review=q('.kd-btn--gacha'), excel=q('.kd-btn--submit');
+    const stage=q('.kd-stage'), nav=q('.ui-grid'), heading=q('.ui-h'), review=q('.kd-btn--gacha');
     if (!stage || !nav || !heading) return;
     const rows=qa('.ui-card',nav);
     const header=make('header','hb-chapter-title','<span>'+name+'　/　第'+lesson+'課</span><h1 lang="zh-CN"></h1>');
@@ -223,11 +221,6 @@
         homework.append(a);
       } else menu.append(a);
     });
-    if(excel) {
-      excel.className='hb-entry hb-entry-excel';
-      excel.innerHTML=icon('down')+'<span><b>Excel と提出手順</b></span>'+icon('go');
-      homework.append(excel);
-    }
     stage.replaceChildren(header,menu,homework);
     if(review) stage.append(reviewRow(review));
     body.classList.add('hb-chapter-page');

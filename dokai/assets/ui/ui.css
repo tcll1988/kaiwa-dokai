@@ -481,7 +481,7 @@ html body button.kd-theme-btn:hover { transform: translateY(-1px); border-color:
 
 /* ==========================================================================
    1. アプリの上部（ポータルと同じ明るいヘッダー。全画面幅で共通）
-      1 行目：印・コース名（課）／コイン・復習／夜・メニュー　2 行目：本文 単語 文法 宿題 提出
+      1 行目：印・コース名（課）／コイン・復習／夜・メニュー　2 行目：本文 単語 文法 宿題
    ========================================================================== */
 .kd-shell {
   min-height: 100vh;
@@ -591,11 +591,11 @@ html body button.kd-rail-miss b {
   font-weight: 700;
 }
 
-/* 本文・単語・文法・宿題・提出 */
+/* 本文・単語・文法・宿題 */
 .kd-rail-mods {
   grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
   margin-top: 12px;
   max-width: 640px;
@@ -1447,21 +1447,6 @@ html body .kd-hw-idx--todo,
 html body .kd-hw-idx--done { width: 28px; height: 28px; margin: 0 7px; border-radius: var(--radius-sm); font-family: var(--font-ja); }
 html body .kd-hw-idx--todo { background: var(--card); border: 2px solid var(--line-strong); }
 html body .kd-hw-idx--done { background: var(--ok); color: var(--ok-on); font-size: 0.95rem; }
-/* 最後の「提出（Excel）」 */
-.ui-hwmenu .kd-hw-submit-row { max-width: var(--maxw); margin: 6px auto 0; }
-html body.ui-hwmenu a.kd-hw-link.kd-hw-submit { border-color: var(--accent); }
-html body.ui-hwmenu a.kd-hw-link.kd-hw-submit::before { background: var(--accent); transform: scaleY(1); }
-html body.ui-hwmenu a.kd-hw-link.kd-hw-submit::after { color: var(--accent-ink); }
-html body.ui-hwmenu a.kd-hw-submit .kd-hw-idx { background: var(--accent); color: var(--on-accent); }
-.kd-hw-submit-t { white-space: nowrap; }
-/* 課トップの「提出（Excel）・提出手順」 */
-html body a.ui-btn.kd-btn--submit {
-  background: var(--accent);
-  border-color: var(--accent-ink);
-  color: var(--on-accent) !important;
-}
-html body a.ui-btn.kd-btn--submit:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
-
 /* 本文・単語・文法のページ送り（本文 1 2 3 4） */
 .kd-pager {
   max-width: var(--maxw);
@@ -1902,12 +1887,6 @@ html body input.kd-wait { animation: kd-pulse 1s ease-in-out infinite; }
    ========================================================================== */
 @media (max-width: 719px) {
   .ui-hero, .kd-section-head { padding: 20px 18px; border-radius: var(--radius); }
-  html body input[value="宿題提出"] {
-    background: var(--card);
-    color: var(--ink);
-    border: 1.5px solid var(--line-strong);
-    box-shadow: var(--shadow-xs);
-  }
   .kd-mobile-note { display: block; }
   html body #title { padding: 8px 9px; border-radius: var(--radius-sm); }
   html body #title tr { justify-content: center; gap: 6px; }
@@ -2246,23 +2225,14 @@ html body a.kd-mistake-item:hover { background: var(--accent-soft); }
 }
 
 /* Student-path and finish-page refinements */
-.ui-done .kd-done-submit{margin:0 auto;text-align:left;max-width:38rem}
-.ui-done .kd-done-submit h3{font-size:1rem;margin:0 0 10px}
-html body.ui-done a.kd-excel-download{display:inline-flex;align-items:center;min-height:44px;padding:4px 22px;border-radius:var(--radius-pill);background:var(--accent);color:var(--on-accent)!important;font-size:.95rem;font-weight:700;text-decoration:none;box-shadow:none}
-html body.ui-done a.kd-excel-download:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.ui-done .kd-done-submit-note{margin-top:10px;padding:10px 14px;border:1px dashed var(--line-strong);border-radius: var(--radius-sm);background:var(--surface-tint);color:var(--ink-2);font-size:.875rem;line-height:1.6}
-.ui-done .kd-done-submit-note p{margin:0}
 .ui-done .kd-done-sub b{color:var(--ink)}
 .ui-done .kd-done-left{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:-6px auto 18px;max-width:38rem}
 .ui-done .kd-done-left a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:var(--radius-pill);background:var(--ng-soft);color:var(--ng);border:1px solid var(--ng-line);font-weight:700;font-size:.9rem;text-decoration:none}
 .ui-done .kd-done-left a:hover{background:var(--card)}
 .ui-done .kd-done-back{display:flex;justify-content:center;margin:2px 0 6px}
-.ui-done .kd-submit-steps{margin:0 0 12px;padding-left:1.4em;font-size:.92rem;line-height:1.6;color:var(--ink-2)}
-.ui-done .kd-submit-steps li+li{margin-top:4px}
 .kd-input-hint{display:block;margin:0 0 6px;font-size:.82rem;line-height:1.5;color:var(--muted);text-align:left}
 .kd-input-hint b{color:var(--ink)}
 html body .ui-btn--disabled{opacity:.55;pointer-events:none;cursor:default}
-.ui-done .kd-done-submit-note p+p{margin-top:4px}
 
 /* ==========================================================================
    10. 2026-12 改修（第2段階）：スマホの上部を 100px 以内に・トップの使い方・課一覧 2 列

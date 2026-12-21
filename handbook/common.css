@@ -32,7 +32,7 @@ html body .hb-rail:not(.is-open) .kd-rail-tools,
 html body.ui-hub .hb-rail:not(.is-open) .kd-rail-mods,
 html body.rp-active .hb-rail:not(.is-open) .kd-rail-mods { display:none !important; }
 html body .hb-rail .kd-rail-mods {
-  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); grid-row:2; grid-column:1/-1; margin:4px 0 0; gap:6px; max-width:620px;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-row:2; grid-column:1/-1; margin:4px 0 0; gap:6px; max-width:620px;
 }
 html body .hb-rail .kd-rail-mods a {
   --t:var(--surface-subtle); --x:var(--muted); --s:var(--banner); --o:var(--banner-on);
@@ -219,9 +219,6 @@ html body .hb-entry-words>svg:first-child { color:#7a5000; }
 .hb-entry .hb-track i { background:#fff; }
 html body .hb-entry:is(.hb-entry-chat,.hb-entry-read) { grid-column:1/-1; }
 .hb-chapter-tasks { display:grid; gap:12px; margin-top:12px; }
-html body .hb-chapter-tasks a.hb-entry-excel { --d:var(--line); background:var(--surface-subtle); color:var(--ink) !important; min-height:58px; border-bottom-width:4px; padding-block:9px; border-radius:var(--radius); }
-html body .hb-entry-excel>svg:first-child { width:24px; height:24px; padding:0; background:none; color:inherit; }
-.hb-entry-excel b { font-size:1rem; font-weight:700; }
 @media(max-width:719px) {
   html body .hb-entry:is(.hb-entry-words,.hb-entry-grammar) { flex-wrap:wrap; gap:8px; align-content:flex-start; }
   .hb-entry:is(.hb-entry-words,.hb-entry-grammar) > span { flex:1 1 100%; }
@@ -231,8 +228,7 @@ html body .hb-entry-excel>svg:first-child { width:24px; height:24px; padding:0; 
   .hb-chapter { grid-template-columns:1.2fr 1fr 1fr; gap:16px; }
   html body .hb-entry:is(.hb-entry-chat,.hb-entry-read) { grid-column:auto; }
   html body a.hb-entry { padding:20px 18px 18px; min-height:124px; }
-  .hb-chapter-tasks { grid-template-columns:2.1fr 1fr; gap:16px; margin-top:16px; }
-  html body .hb-chapter-tasks a.hb-entry-excel { min-height:0; border-radius:var(--radius-lg); border-bottom-width:5px; }
+  .hb-chapter-tasks { margin-top:16px; }
 }
 html body :is(a.hb-volume,a.hb-entry,a.hb-review,a.hb-resume):active { transform:translateY(2px); }
 @media(hover:hover) {

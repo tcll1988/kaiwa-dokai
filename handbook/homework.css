@@ -1,4 +1,4 @@
-/* 宿題（ピンク）。問題一覧・問題・提出の手順。緑は正解だけ、赤は間違いだけ。 */
+/* 宿題（ピンク）。問題一覧・問題・練習の結果。緑は正解だけ、赤は間違いだけ。 */
 html body .hw-book { max-width: 1024px; margin: 0 auto; padding-top: clamp(12px, 3vw, 32px); text-align: left; }
 .hw-book :is(p,h1,h2) { margin: 0; }
 .hw-book :is(h1,h2) { text-align: left; line-height: 1.45; color: var(--ink); }
@@ -6,7 +6,7 @@ html body .hw-book { max-width: 1024px; margin: 0 auto; padding-top: clamp(12px,
 .hw-book .hw-context { font: 700 .86rem/1.55 var(--font-ja); color: var(--accent-ink); }
 .hw-book .hw-heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
 .hw-book .hw-heading h1 { font: 800 clamp(1.7rem, 5vw, 2.2rem)/1.3 var(--font-ja) !important; margin: 0; }
-.hw-menu-grid,.hw-download-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; align-items: start; }
+.hw-menu-grid,.hw-finish-grid { display: grid; grid-template-columns: minmax(0,1fr); gap: 24px; align-items: start; }
 .hw-book .hw-list { display: grid; gap: 8px; margin: 0; }
 .hw-book .hw-score { padding: 0 0 6px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .hw-book .kd-hero-meter { flex: 1; justify-content: flex-end; max-width: none; margin: 0; min-width: 130px; }
@@ -24,8 +24,7 @@ html body .hw-book .hw-list .kd-hw-link {
   color: var(--ink) !important; text-decoration: none; padding: 9px 16px 9px 10px; min-height: 64px;
 }
 html body .hw-book .hw-list .kd-hw-link:hover { transform: none; background: var(--accent-soft); }
-html body .hw-book .hw-list .kd-hw-link::before,
-html body .hw-book .hw-heading .kd-hw-submit::before { content: none; }
+html body .hw-book .hw-list .kd-hw-link::before { content: none; }
 html body .hw-book .hw-list .kd-hw-link::after { content: '›'; font: 700 1.5rem/1 var(--font-ja); color: var(--accent-ink); }
 html body .hw-book .kd-hw-idx {
   display:flex; align-items:center; justify-content:center; flex: none; width: 42px; height: 42px; margin: 0; border: 0; border-radius: 50%;
@@ -44,36 +43,23 @@ html body .hw-book .hw-heading a.hw-link, html body .hw-book .hw-about a.ui-btn 
   color: var(--ink) !important; padding: 0 14px; border: 0; border-bottom: var(--edge) solid var(--line);
   border-radius: var(--radius); box-shadow: none; flex-shrink: 0;
 }
-html body .hw-book .hw-heading a.kd-hw-link.kd-hw-submit::after { content: '›'; color: inherit; }
 .hw-book .hw-about { padding: 16px 18px; border-radius: var(--radius-lg); background: var(--surface-subtle); color: var(--ink-2); font: 500 .92rem/1.75 var(--font-ja); }
 .hw-about > p { margin: 6px 0 12px; }
-.hw-about > p.hw-count { font-variant-numeric: tabular-nums; color: var(--accent-ink); font-size: 1.1rem; font-weight: 800; margin-bottom: 0; }
-html body .hw-book .hw-about a.ui-btn { background: var(--card); }
-.hw-book .hw-about details { margin: 0 0 14px; }
-.hw-book .hw-about summary { min-height: 44px; cursor: pointer; padding: 10px 0; color: var(--accent-ink); font-weight: 700; }
-.hw-book .kd-done-left { display: grid; justify-content: stretch; gap: 6px; margin: 0 0 8px; }
-.hw-book .kd-done-left a { border: 0; justify-content: flex-start; color: var(--ink); background: var(--card); border-radius: var(--radius-sm); font-weight: 700; padding: 0 12px; }
+html body .hw-book .hw-about a.ui-btn { background: var(--card); white-space: normal; text-align: center; padding-block: 8px; }
+.hw-finish { display: grid; gap: 12px; }
+.hw-finish > h2 { margin-top: 10px; }
+.hw-result { padding: 20px 22px 24px; border-radius: var(--radius-xl); background: var(--accent-soft); }
+.hw-result.is-clear { background: var(--ok-soft); }
+.hw-result .hw-count { margin: 4px 0 12px; font: 700 1.1rem/1.4 var(--font-ja); color: var(--ink); font-variant-numeric: tabular-nums; }
+.hw-result .hw-count b { font: 800 2.8rem/1.15 var(--font-py); color: var(--accent-ink); margin: 0 2px 0 4px; }
+.hw-result.is-clear .hw-count b { color: var(--ok); }
+.hw-result .kd-bar { display: block; width: 100%; max-width: none; height: 12px; background: var(--card); }
+.hw-result.is-clear .kd-bar i { background: var(--ok); }
+.hw-book .kd-done-left { display: grid; grid-template-columns: repeat(auto-fill,minmax(210px,1fr)); justify-content: stretch; gap: 8px; margin: 0; max-width: none; }
+.hw-book .kd-done-left a { border: 0; justify-content: flex-start; min-height: 52px; color: var(--ink); background: var(--surface-subtle); border-radius: var(--radius); font-weight: 700; padding: 0 16px; }
 .hw-book .kd-done-left a:hover { background: var(--accent-soft); }
-.hw-book .kd-done-submit { margin: 0; max-width: none; width: 100%; }
-.hw-guide { list-style: none; margin: 0; padding: 0; counter-reset: step; display: grid; gap: 12px; }
-.hw-guide li { position: relative; counter-increment: step; padding: 16px 18px 17px 62px; border-radius: var(--radius-lg); background: var(--surface-subtle); }
-.hw-guide li:first-child { background: var(--accent-soft); }
-.hw-guide li::before {
-  content: counter(step); position: absolute; left: 16px; top: 14px; display:flex; align-items:center; justify-content:center;
-  font: 800 1rem/1 var(--font-py); width: 32px; height: 32px; background: var(--accent); color: var(--on-accent); border-radius: 50%;
-}
-.hw-guide p { margin-top: 4px; font: 500 .93rem/1.72 var(--font-ja); color: var(--ink-2); }
-.hw-guide p.hw-caution { font-weight: 700; color: var(--accent-ink); line-height: 1.6; font-size: .88rem; margin-top: 9px; text-wrap: balance; }
-html body .hw-book .hw-guide .kd-excel-download {
-  display: inline-flex; min-height: 52px; gap: 6px; padding: 9px 20px; text-align: center; justify-content: center;
-  margin-top: 12px; font-size: 1rem; font-weight: 800; border-radius: var(--radius); border-bottom: var(--edge) solid var(--accent-deep);
-}
 @media (min-width: 800px) {
-  .hw-menu-grid,.hw-download-grid { grid-template-columns: minmax(0,1fr) minmax(240px,30%); gap: 28px; }
-}
-@media (max-width: 450px) {
-  .hw-book .hw-guide .kd-excel-download { width: calc(100% + 46px); margin-left: -46px; }
-  .hw-guide p.hw-caution { margin-left: -46px; text-align: center; }
+  .hw-menu-grid,.hw-finish-grid { grid-template-columns: minmax(0,1fr) minmax(240px,30%); gap: 28px; }
 }
 @media (max-width: 350px) {
   .hw-book .hw-heading h1 { font-size: 1.4rem !important; }
