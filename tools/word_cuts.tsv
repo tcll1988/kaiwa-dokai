@@ -40,7 +40,6 @@
 极	jí	dokai/8k/homework/dokai/sound/d1-8k-t-5.mp3	0.160	0.465	ji2
 既	jì	dokai/12k/homework/dokai/sound/d1-12k-t-2.mp3	0.895	1.395	ji4
 家里	jiāli	kaiwa/6k/homework/kaiwa/sound/6k-h-8.mp3	3.185	3.700	jia1li
-家里	jiālǐ	dokai/3k/homework/dokai/sound/d1-3k-h-8.mp3	6.250	6.925	jia1li3
 讲	jiǎng	kaiwa/13k/homework/kaiwa/sound/13k-t-14.mp3	0.430	0.745	jiang3
 交	jiāo	dokai/13k/homework/dokai/sound/d1-13k-t-9.mp3	0.390	0.690	jiao1
 教教	jiāojiao	kaiwa/12k/homework/kaiwa/sound/12k-h-21.mp3	3.710	4.255	jiao1jiao
@@ -80,7 +79,6 @@
 首	shǒu	kaiwa/8k/homework/kaiwa/sound/8k-h-22.mp3	0.780	1.275	shou3
 受	shòu	kaiwa/12k/homework/kaiwa/sound/12k-t-16.mp3	0.340	0.765	shou4
 淑德	shūdé	kaiwa/1k/homework/kaiwa/sound/1k-t-10.mp3	0.910	1.625	shu1de2
-谁	shuí	kaiwa/5k/homework/kaiwa/sound/5k-h-1.mp3	0.220	0.765	shui2
 说定	shuōdìng	kaiwa/7k/homework/kaiwa/sound/7k-t-16.mp3	0.380	1.270	shuo1ding4
 死	sǐ	kaiwa/13k/homework/kaiwa/sound/13k-h-12.mp3	10.750	11.035	si3
 四	sì	dokai/3k/homework/dokai/sound/d1-3k-h-1.mp3	1.820	2.285	si4
@@ -126,3 +124,6 @@
 中山	zhōngshān	dokai/5k/homework/dokai/sound/d1-5k-t-29.mp3	0.490	1.225	zhong1shan1
 中文通	zhōngwéntōng	dokai/12k/homework/dokai/sound/d1-12k-h-9.mp3	14.240	15.375	zhong1wen2tong1
 做不了	zuòbùliǎo	dokai/14k/homework/dokai/sound/d1-14k-h-9.mp3	5.750	6.460	zuo4bu4liao3
+# 次の 2 つは 2026-12-22 のピンイン変更で使わなくなった。前の版のページを開いたままの人が押しても鳴るように残してある
+家里	jiālǐ	dokai/3k/homework/dokai/sound/d1-3k-h-8.mp3	6.250	6.925	jia1li3
+谁	shuí	kaiwa/5k/homework/kaiwa/sound/5k-h-1.mp3	0.220	0.765	shui2

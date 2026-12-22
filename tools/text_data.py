@@ -14,8 +14,8 @@
 import glob, html, json, os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# 本文のピンインの側に乱れがあり、データでは漢字の順に直してある文（docs/content_fixes_for_teacher.md）
-KNOWN = {'1k-h-3', '14k-h-16', 'd1-12k-h-9'}
+# 本文のピンインの側に乱れがあり、データでは漢字の順に直してある文（docs/content_fixes_for_teacher.md）。いまは無い
+KNOWN = set()
 LABEL = re.compile(r'<lable\b[^>]*\bid="([\w-]+)_(ch|py)"[^>]*>(.*?)</lable>', re.S | re.I)
 
 

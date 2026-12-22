@@ -191,7 +191,7 @@
   }
 
   /* ---- 実録音 MP3 プレーヤー + WebAudio 効果音 ---- */
-  var SOUND_VER = '?v=20261222';   // mp3 を同じ名前で差し替えたら player.js と同じ値に
+  var SOUND_VER = '?v=20261222b';   // mp3 を同じ名前で差し替えたら player.js と同じ値に
   var audioEl = null;
   function getAudio() {
     if (!audioEl) {

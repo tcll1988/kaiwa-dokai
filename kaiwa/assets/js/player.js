@@ -31,7 +31,7 @@
   'use strict';
 
   var SOUND_DIR = 'sound/';
-  var SOUND_VER = '?v=20261222';           // mp3 を同じ名前で差し替えたら新しい値に（端末に残った古い音声を使わせない）
+  var SOUND_VER = '?v=20261222b';           // mp3 を同じ名前で差し替えたら新しい値に（端末に残った古い音声を使わせない）
   var PREF_KEY = 'kd-view-mode';          // 表示切替をページ間で覚える（本文）
   var PREF_KEY_VOCAB = 'kd-view-mode-vocab';  // 単語ページは別に覚える（初めては「全部」）
   function prefKey() { return d.getElementById('td_ch') ? PREF_KEY_VOCAB : PREF_KEY; }

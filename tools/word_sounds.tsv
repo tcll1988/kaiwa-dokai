@@ -13,7 +13,7 @@
 淑德	shū dé	~shu1de2	
 大学	dà xué	~da4xue2	
 的	de	d1-1k-t-9	0.51
-学生	xué shēng	1k-t-12	0.25
+学生	xué sheng	1k-t-12	0.25
 学习	xué xí	d1-1k-t-11	0.39
 中文	zhōng wén	d1-1k-t-12	0.34
 欢迎	huān yíng	1k-t-15	0.36
@@ -93,7 +93,6 @@
 下午	xià wǔ	d1-11k-t-17	0.50
 啊	ā	4k-t-24	0.44
 再见	zài jiàn	4k-t-26	0.37
-谁	shuí	~shui2	
 进	jìn	5k-t-1	0.43
 忙	máng	5k-t-2	0.49
 突然	tū rán	5k-t-3	0.62
@@ -125,13 +124,11 @@
 里	li	d1-4k-t-6	0.52
 有	yǒu	5k-t-29	0.42
 空调	kōng tiáo	5k-t-30	0.39
-凉快	liáng kuài	5k-t-31	0.61
+凉快	liáng kuai	5k-t-31	0.61
 中国	zhōng guó	5k-t-32	0.37
-早上	zǎo shàng	6k-t-1	0.43
 干	gàn	6k-t-2	0.54
 看	kàn	6k-t-3	0.22
 电影	diàn yǐng	6k-t-4	0.45
-个	gè	6k-t-5	0.50
 名字	míng zi	6k-t-6	0.37
 同桌	tóng zhuō	6k-t-7	0.50
 挺	tǐng	~ting3	
@@ -267,9 +264,7 @@
 往	wǎng	11k-t-15	0.32
 前	qián	d1-6k-t-24	0.44
 走	zǒu	11k-t-17	0.49
-不客气	bú kè qì	1k-t-21	0.43
 加藤	jiā téng	11k-t-18	0.66
-时候	shí hòu	d1-9k-t-22	0.24
 开始	kāi shǐ	11k-t-19	0.93
 被	bèi	11k-t-20	0.90
 雨	yǔ	11k-t-21	0.68
@@ -330,7 +325,6 @@
 敢	gǎn	~gan3	
 当	dāng	~dang1	
 开门	kāi mén	13k-t-1	0.63
-还是	hái shì	3k-t-11	0.08
 咖啡	kā fēi	13k-t-2	0.77
 杯	bēi	13k-t-3	1.08
 最近	zuì jìn	13k-t-4	0.58
@@ -367,7 +361,7 @@
 找	zhǎo	14k-t-4	0.75
 208	èr líng bā	~er4ling2ba1	
 杉山	shān shān	14k-t-5	0.39
-麻烦	má fán	14k-t-6	0.53
+麻烦	má fan	14k-t-6	0.53
 接	jiē	14k-t-8	0.60
 一下儿	yí xià r	9k-t2-16	0.40
 电话	diàn huà	14k-t-9	0.64
@@ -409,12 +403,10 @@
 人	rén	d1-3k-t-4	0.17
 哥哥	gē ge	d1-3k-t-6	0.31
 姐姐	jiě jie	d1-3k-t-7	0.21
-妈妈	mā mā	1k-t2-1	0.07
 名古屋	míng gǔ wū	d1-3k-t-13	0.46
 二	èr	~er4	
 一	yī	~yi1	
 本	běn	7k-t2-2	0.42
-家里	jiā lǐ	~jia1li3	
 七	qī	~qi1	
 起床	qǐ chuáng	d1-4k-t-4	0.16
 早饭	zǎo fàn	d1-4k-t-8	0.28
@@ -483,7 +475,7 @@
 奶奶	nǎi nai	d1-7k-t-10	0.39
 生活	shēng huó	d1-7k-t-12	0.77
 好玩儿	hǎo wán r	d1-7k-t-15	0.39
-地方	dì fāng	d1-7k-t-16	0.50
+地方	dì fang	d1-7k-t-16	0.50
 高中	gāo zhōng	d1-7k-t-17	0.63
 游泳	yóu yǒng	d1-7k-t-18	0.34
 所以	suǒ yǐ	d1-7k-t-20	0.16
@@ -494,12 +486,11 @@
 看到	kàn dào	d1-8k-t-4	0.48
 极	jí	~ji2	
 好多	hǎo duō	d1-8k-t-7	0.24
-点心	diǎn xīn	d1-8k-t-9	0.31
+点心	diǎn xin	d1-8k-t-9	0.31
 不	bu	~bu	
 拉着	lā zhe	d1-8k-t-10	0.22
 手	shǒu	d1-8k-t-11	0.20
 习惯	xí guàn	d1-8k-t-14	0.21
-妹妹	mèi mèi	d1-2k-t-24	0.27
 围	wéi	~wei2	
 着	zhe	~zhe	
 一家人	yì jiā rén	d1-8k-t-16	0.43
@@ -547,7 +538,7 @@
 病	bìng	d1-11k-t-3	0.11
 头疼	tóu téng	~tou2teng2	
 咳嗽	ké sou	d1-11k-t-7	0.33
-厉害	lì hài	d1-11k-t-9	0.24
+厉害	lì hai	d1-11k-t-9	0.24
 起	qǐ	~qi3	
 晚	wǎn	d1-11k-t-12	0.30
 应该	yīng gāi	d1-11k-t-13	0.27
@@ -561,7 +552,6 @@
 检查	jiǎn chá	d1-11k-t-24	0.44
 药方	yào fāng	d1-11k-t-26	0.34
 肿	zhǒng	d1-11k-t-27	0.41
-好好儿	hǎo hǎo r	d1-10k-t-16	0.34
 晚饭	wǎn fàn	d1-11k-t-29	0.30
 性格	xìng gé	d1-12k-t-4	0.21
 完全	wán quán	d1-12k-t-5	0.44
@@ -584,7 +574,6 @@
 愿意	yuàn yì	d1-13k-t-7	0.72
 帮助	bāng zhù	d1-13k-t-8	0.36
 交	jiāo	~jiao1	
-朋友	péng yǒu	d1-6k-t-12	0.45
 就是	jiù shì	d1-13k-t-10	0.58
 屋子	wū zi	d1-13k-t-2	0.58
 脏	zāng	d1-13k-t-11	0.44
@@ -627,5 +616,4 @@
 虽然	suī rán	~sui1ran2	
 做不了	zuò bù liǎo	~zuo4bu4liao3	
 帮	bāng	~bang1	
-东西	dōng xī	10k-t-2	0.55
 点菜	diǎn cài	d1-14k-t-23	0.59

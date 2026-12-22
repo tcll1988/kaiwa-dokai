@@ -49,7 +49,7 @@ window.KD_TAP = {
 "一起 yì qǐ": "d1-5k-t-14@0.49",
 "她们 tā men": "~ta1men",
 "一 yí": "~yi2",
-"个 gè": "6k-t-5@0.4",
+"个 ge": "6k-t-5@0.4",
 "小时 xiǎo shí": "d1-5k-t-16",
 "上 shàng": "d1-5k-t-17@0.38",
 "名山 míng shān": "~ming2shan1",

@@ -36,7 +36,7 @@
 
 | ☐ | 页面网址 | 位置 | 现在的文字 | 建议修改 | 严重度 |
 |---|---|---|---|---|---|
-| ☐ | [1k-h-1.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/1k/homework/kaiwa/1k-h-1.html) | `1k-h-3_py` | Wǒ shì Àizhī Shūdé Ｄàxué de xuéshēng.　Wǒ xuéxí Zhōngwén. | 全角「Ｄ」→ 半角 Dàxué | 🟡 低 |
+| ☐ | [1k-h-1.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/1k/homework/kaiwa/1k-h-1.html) | `1k-h-3_py` | Wǒ shì Àizhī Shūdé Ｄàxué de xuéshēng.　Wǒ xuéxí Zhōngwén. | ✅ 已改（2026-12-22）：全角「Ｄ」→ 半角 Dàxué | 🟡 低 |
 | ☐ | [1k-t2-1.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/1k/homework/kaiwa/1k-t2-1.html) | `1k-t2-3_py` | bàbai | 爸爸 → bàba | 🟡 低 |
 
 ### 第2课
@@ -148,7 +148,7 @@
 | ☐ | 页面网址 | 位置 | 现在的文字 | 建议修改 | 严重度 |
 |---|---|---|---|---|---|
 | ☐ | [14k-h-1.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/14k/homework/kaiwa/14k-h-1.html) | `14k-h-3_jp` | ２０８号室の杉山さんにお願いします。 | 日文漏译一个分句，补全 | 🟠 中 |
-| ☐ | [14k-h-4.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/14k/homework/kaiwa/14k-h-4.html) | `14k-h-16_py` | Èrshí suì de shēngrì shì jiàn dàshì, Rúguǒ nǐ xiànzài yǒu kòngr, Wǒ zhè jiù qù zhǎo nǐ, zěnmeyàng? Háishì jiànmiàn  shāngliang shāngliang ba. | 拼音语序与中文对齐 | 🟠 中 |
+| ☐ | [14k-h-4.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/14k/homework/kaiwa/14k-h-4.html) | `14k-h-16_py` | Èrshí suì de shēngrì shì jiàn dàshì, Rúguǒ nǐ xiànzài yǒu kòngr, Wǒ zhè jiù qù zhǎo nǐ, zěnmeyàng? Háishì jiànmiàn  shāngliang shāngliang ba. | ✅ 已改（2026-12-22）：拼音语序与中文对齐 | 🟠 中 |
 | ☐ | [14k-h-4.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/14k/homework/kaiwa/14k-h-4.html) | `14k-h-17_ch` | B:好啊，我在宿舍等你。 | 说话人「B:」应为「A:」 | 🟠 中 |
 | ☐ | [14k-h-2.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/14k/homework/kaiwa/14k-h-2.html) | `14k-h-6_jp` | 彼女おが帰ってから、私に電話するようにお伝えください。私は伊藤好美です。 | 「彼女おが」→「彼女が」 | 🟡 低 |
 | ☐ | [14k-h-3.html](https://tcll1988.github.io/kaiwa-dokai/kaiwa/14k/homework/kaiwa/14k-h-3.html) | `14k-h-10_jp` | はい、そうです。清華大学の留学生楼です。どなたをお探ですか。 | 「お探です」→「お探しです」 | 🟡 低 |
@@ -265,7 +265,7 @@
 | ☐ | 页面网址 | 位置 | 现在的文字 | 建议修改 | 严重度 |
 |---|---|---|---|---|---|
 | ☐ | [12k-h-1.html](https://tcll1988.github.io/kaiwa-dokai/dokai/12k/homework/dokai/12k-h-1.html) | `d1-12k-h-4_py`（拼音是另一句的） | Shàng kè shí, tā sǎngzi téng de lìhài,Kèwén niàn de bú tài hǎo. | 按本句中文重写，参考：Xiūxi de shíhou Tiánzhōng xǐhuan chūqu dǎ qiú, ér Língmù xǐhuan zài jiā li kàn shū.（请老师确认） | 🔴 高 |
-| ☐ | [12k-h-1.html](https://tcll1988.github.io/kaiwa-dokai/dokai/12k/homework/dokai/12k-h-1.html) | `d1-12k-h-9_py`（混入第8句） | Shàng Zhōngwén kè shí,Zhǐyào yǒu nán huídá de wèntí,lǎoshī jiù rang tāmen liǎng ge rén huídá.Zuò Zhōngwén zuòyè shí,tóngxué men zhǐyào yǒu wèntí jiù wèn tāmen.Tāmen liǎng ge rén bèi tóngxué men chēngwéi   Zhōngwéntōng. | 删掉混入的第8句拼音（Shàng Zhōngwén kè shí … huídá.），并 rang→ràng | 🟠 中 |
+| ☐ | [12k-h-1.html](https://tcll1988.github.io/kaiwa-dokai/dokai/12k/homework/dokai/12k-h-1.html) | `d1-12k-h-9_py`（混入第8句） | Shàng Zhōngwén kè shí,Zhǐyào yǒu nán huídá de wèntí,lǎoshī jiù rang tāmen liǎng ge rén huídá.Zuò Zhōngwén zuòyè shí,tóngxué men zhǐyào yǒu wèntí jiù wèn tāmen.Tāmen liǎng ge rén bèi tóngxué men chēngwéi   Zhōngwéntōng. | 删掉混入的第8句拼音（Shàng Zhōngwén kè shí … huídá.），并 rang→ràng | 🟠 中（✅ 2026-12-22 已改，删掉了混入的第8句） |
 | ☐ | [12k-h-1.html](https://tcll1988.github.io/kaiwa-dokai/dokai/12k/homework/dokai/12k-h-1.html) | `d1-12k-h-8_py` | Shàng Zhōngwén kè shí,Zhǐyào yǒu nán huídá de wèntí,lǎoshī jiù rang tāmen liǎng ge rén huídá. | 让 rang → ràng | 🟠 中 |
 | ☐ | [12k-l4-4.html](https://tcll1988.github.io/kaiwa-dokai/dokai/12k/homework/dokai/12k-l4-4.html) | 改错题 | 答案「大家都来了，而他还没来」不自然 | 建议「可他还没来」 | 🟡 低 |
 | ☐ | [12k-l4-5.html](https://tcll1988.github.io/kaiwa-dokai/dokai/12k/homework/dokai/12k-l4-5.html) | 改错题 | 题干「比以前还好了」不算病句；答案「更好了」 | 换题 | 🟡 低 |
@@ -335,11 +335,13 @@
 > 377 句本文的拼音逐个音节和汉字对过一遍，下面是上面几节里还没有写到的。
 >
 > **2026-12-22 老师同意，漏标、标错的声调已改好 35 处（31 句，只改本文页的拼音声调）**：我们 6、放 6、让 4、刚 3、名古屋港、帮、远、爱知、包子 2、上午 2、等等、好吃 6、量。上面几节里同一句的其他问题（空格、大小写、标点等）还没有动。
+>
+> **2026-12-22 老师同意，下面三项和第 1 课、第 14 课、读解第 12 课对不上的三句拼音都已改好**。
 
 - [x] **声调漏标**：上午 shàngwu → shàngwǔ（`d1-10k-h-2`、`d1-11k-h-3`）
-- [ ] **一般读轻声、现在标了声调**（同一个词在别的句子里已经写成轻声的居多）：妹妹 mèimèi → mèimei（`d1-8k-h-7`、`d1-13k-h-1`、`d1-13k-h-6`）；学生 xuéshēng → xuésheng（`d1-1k-h-2/4/5`、`1k-h-3`）；地方 dìfāng → dìfang（`d1-7k-h-5`）；还是 háishì → háishi（`13k-h-7`、`14k-h-16`）；早上 zǎoshàng → zǎoshang（`6k-h-1/2`）；时候 shíhòu → shíhou（`11k-h-15`）；家里 jiālǐ → jiāli（`d1-3k-h-8`）；厉害 lìhài → lìhai（`d1-11k-h-1/4/7/9`）；凉快 liángkuài → liángkuai（`5k-h-11`）；麻烦 máfán → máfan（`14k-h-3`）
-- [ ] **两种写法都有，统一成哪一种**：谁 shéi（`3k-h-7`）/ shuí（`5k-h-1`、`13k-h-1`、`14k-h-2`、`14k-h-10`）；不客气 qi（`1k-h-8`）/ qì（`11k-h-12`）；个 gè 14 处 / ge 6 处
-- [ ] **两句录音切错了位置**：dokai 第9课，「他会游泳」录在 `d1-9k-h-1.mp3` 的末尾，`d1-9k-h-2.mp3` 从「会滑雪」开始。点第 2 句听不到「他会游泳」。按声谱图判断，请听一下确认；确认后可以把两个 mp3 重新切开。
+- [x] **一般读轻声、原来标了声调，已改 35 处**：妈妈 māma 9 处、朋友 péngyou 2 处、东西 dōngxi（`d1-14k-h-9`）、点心 diǎnxin（`d1-8k-h-4`；単語页 `d1-8k-t-9` 仍写 diǎnxīn，没有动）、啊 a（`13k-h-1`、`14k-h-17`；`4k-h-11` 的「啊，」是感叹词，仍读第一声）；妹妹 mèimèi → mèimei（`d1-8k-h-7`、`d1-13k-h-1`、`d1-13k-h-6`）；学生 xuéshēng → xuésheng（`d1-1k-h-2/4/5`、`1k-h-3`）；地方 dìfāng → dìfang（`d1-7k-h-5`）；还是 háishì → háishi（`13k-h-7`、`14k-h-16`）；早上 zǎoshàng → zǎoshang（`6k-h-1/2`）；时候 shíhòu → shíhou（`11k-h-15`）；家里 jiālǐ → jiāli（`d1-3k-h-8`）；厉害 lìhài → lìhai（`d1-11k-h-1/4/7/9`）；凉快 liángkuài → liángkuai（`5k-h-11`）；麻烦 máfán → máfan（`14k-h-3`）
+- [x] **两种写法都有，已统一（改 20 处）**：谁 shéi（改 `5k-h-1`、`13k-h-1`、`14k-h-2`、`14k-h-10`；从声谱图看，这几句的录音读的也是 shéi）；好好儿 hǎohāor（改 `d1-11k-h-8`）；不客气 bú kèqi（改 `11k-h-12`）；个 ge（改 14 处）
+- [x] **两句录音切错了位置，已重新切开**：dokai 第9课，「他会游泳」原来录在 `d1-9k-h-1.mp3` 的末尾，现在移到 `d1-9k-h-2.mp3` 的开头（中间补了 0.5 秒停顿）。这是按声谱图和语音对齐判断的，还没有人听过，请听一下。原来的两个文件在 git 记录 `422a41b` 里。
 
 ## 附：这次已在代码层面修好、不需要老师处理的（仅供参考）
 
