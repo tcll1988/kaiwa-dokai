@@ -248,8 +248,8 @@ html body.ui-grammar-list .kd-kicker { letter-spacing:0; color:var(--accent-ink)
 html body.ui-grammar-list .kd-section-head h2 { font:800 1.8rem/1.35 var(--font-ja) !important; text-align:left !important; }
 html body.ui-vocab .kd-stage h1 { text-align:left !important; font-size:clamp(1.37rem,4.3vw,1.8rem) !important; max-width:var(--maxw); margin:0 auto 10px; }
 html body.ui-vocab .kd-pager { justify-content:flex-start; }
-html body.ui-vocab #title button,html body.ui-vocab .kd-pager a { min-height:44px !important; min-width:44px; }
-html body.ui-vocab #title :is(tbody,tr) { justify-content:flex-start; }
+html body.ui-vocab #title button,html body.ui-vocab #title input[type=button],html body.ui-vocab .kd-pager a { min-height:44px !important; min-width:44px; }
+html body.ui-vocab #title :is(tbody,tr,.kd-console-main,.kd-console-sub-td) { justify-content:flex-start !important; }
 @media(max-width:719px) {
   html body.ui-vocab #title td:is(.selecter,.kd-console-main,.kd-console-sub-td) { flex:1 1 100%; }
   html body.ui-vocab #title :is(.kd-seg,.kd-console-main,.kd-console-sub-td) { width:100%; flex-wrap:nowrap; }

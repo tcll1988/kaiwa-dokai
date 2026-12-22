@@ -45,7 +45,8 @@ html body .hw-book .hw-heading a.hw-link, html body .hw-book .hw-about a.ui-btn 
 }
 .hw-book .hw-about { padding: 16px 18px; border-radius: var(--radius-lg); background: var(--surface-subtle); color: var(--ink-2); font: 500 .92rem/1.75 var(--font-ja); }
 .hw-about > p { margin: 6px 0 12px; }
-html body .hw-book .hw-about a.ui-btn { background: var(--card); white-space: normal; text-align: center; padding-block: 8px; }
+html body .hw-book .hw-about a.ui-btn { background: var(--card); white-space: normal; text-align: center; padding-block: 8px; flex-wrap: wrap; gap: 0; }
+.hw-about a.ui-btn span { white-space: nowrap; }
 .hw-finish { display: grid; gap: 12px; }
 .hw-finish > h2 { margin-top: 10px; }
 .hw-result { padding: 20px 22px 24px; border-radius: var(--radius-xl); background: var(--accent-soft); }

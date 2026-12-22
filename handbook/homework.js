@@ -128,6 +128,8 @@
     const aside = create('aside', 'hw-about');
     aside.append(create('h2', '', '学習記録'),
       create('p', '', '正解数は、このブラウザーに保存されます。先生には送信されません。'), review);
+    // 「（12 コイン）」の途中で行が変わらないようにする。
+    review.replaceChildren(...review.textContent.split(/(?=（)/).map(part => create('span', '', part)));
     back.classList.add('hw-link');
     const grid = create('div', 'hw-finish-grid');
     grid.append(main, aside);

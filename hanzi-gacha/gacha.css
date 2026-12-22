@@ -1118,16 +1118,17 @@ button.ga-tile:hover {
   animation: gaFade 0.18s ease-out;
 }
 
-.ga-rays {
-  position: fixed;
+/* 光は回転して画面からはみ出すので、外側の枠で切り取る（スクロールバーを出さない） */
+.ga-rays { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+.ga-rays::before {
+  content: '';
+  position: absolute;
   top: 50%;
   left: 50%;
   width: 960px;
   height: 960px;
   margin: -480px 0 0 -480px;
   border-radius: 50%;
-  pointer-events: none;
-  z-index: 1;
   background: repeating-conic-gradient(rgba(255, 226, 140, 0.22) 0 10deg, transparent 10deg 20deg);
   animation: gaSpin 16s linear infinite;
   -webkit-mask: radial-gradient(circle, #000 12%, transparent 62%);
