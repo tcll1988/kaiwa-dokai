@@ -222,7 +222,8 @@
   // 語は必ず発音、札は必ず移動、と役目を分ける。データは handbook/tap/<コース>-<課>.js（tools/tap_data.py が作る）。
   function addTap(plan) {
     const tap = window.KD_TAP;
-    if (!tap) return;
+    // 更新の直後は、端末に残った古い player.js・dialogue.js と組み合わさることがある。そのときは一文ずつの表示のまま使う。
+    if (!tap || !player.playWord || lines[0].tagName === 'BUTTON') return;
     const page = location.pathname.match(/([^/]+)\.html$/)[1];
     const audioOf = name => {
       const [id, from] = name.split('@');
@@ -382,7 +383,7 @@
   if (isTalk) {
     for (const [n, line] of lines.entries()) {
       const bubble = line.querySelector('.dlg-bubble');
-      if (!bubble.querySelector('.dlg-say')) {
+      if (!bubble.querySelector('.dlg-sound')) {
         bubble.insertAdjacentHTML('afterbegin', '<button type="button" class="dlg-say" aria-label="' + (n + 1) +
           ' 文目を聞く"><svg class="dlg-sound" aria-hidden="true" viewBox="0 0 24 24"></svg></button>');
       }

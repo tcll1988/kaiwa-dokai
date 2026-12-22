@@ -99,6 +99,7 @@ html body.hb-reader :is(button.dlg-say,button.rd-say) {
 }
 .hb-reader .dlg-sound { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--card); }
 html body.hb-talk [data-role=B] button.dlg-say { color: var(--c-talk-ink); }
+.hb-talk .dlg-bubble > .dlg-sound { position: absolute; top: 6px; right: 6px; }
 .hb-reader .dlg-wave, .hb-reader .kd-playing .dlg-speaker { display: none; }
 .hb-reader .kd-playing .dlg-wave { display: block; stroke: currentColor; stroke-width: 2.4; }
 .hb-reader .kd-playing .dlg-sound { background: var(--hl); color: var(--hl-on); }
