@@ -118,7 +118,7 @@
       next.textContent = '相手の番です';
     }
     audio.onerror = failed;
-    audio.src = 'sound/' + line.file;
+    audio.src = window.KDPlayer.soundUrl(line.file);
     audio.defaultPlaybackRate = audio.playbackRate = window.KDPlayer.opts().rate;
     const playing = audio.play();
     if (playing) playing.catch(failed);

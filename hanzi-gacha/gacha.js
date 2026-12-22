@@ -191,16 +191,24 @@
   }
 
   /* ---- 実録音 MP3 プレーヤー + WebAudio 効果音 ---- */
+  var SOUND_VER = '?v=20261222';   // mp3 を同じ名前で差し替えたら player.js と同じ値に
   var audioEl = null;
-  function playMp3(src, fallbackZh) {
-    if (!src) return;
+  function getAudio() {
     if (!audioEl) {
       audioEl = document.getElementById('gaAudio') || document.createElement('audio');
       audioEl.id = 'gaAudio';
       if (!audioEl.parentNode) document.body.appendChild(audioEl);
     }
+    return audioEl;
+  }
+  // iPhone・iPad の Safari は、タップした瞬間に触れた audio だけ後から鳴らせる。
+  // カプセルは演出のあと（タップから約 0.8 秒後）に発音するので、最初のタップで準備しておく
+  document.addEventListener('click', function () { try { getAudio().load(); } catch (_) { } }, { capture: true, once: true });
+  function playMp3(src, fallbackZh) {
+    if (!src) return;
+    getAudio();
     try { audioEl.pause(); } catch (_) { }
-    audioEl.src = src;
+    audioEl.src = src + SOUND_VER;
     var p = audioEl.play();
     if (p && p.catch) {
       p.catch(function (err) {
@@ -223,6 +231,8 @@
     if (S.muted) return;
     try {
       AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+      // 電話やタブ切り替えのあと（特に iPhone・iPad）は止まったままなので起こす
+      if (AC.state !== 'running' && AC.resume) { var r = AC.resume(); if (r && r.catch) r.catch(function () { }); }
       var t = AC.currentTime + (delay || 0);
       var o = AC.createOscillator();
       var g = AC.createGain();

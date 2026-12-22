@@ -58,7 +58,7 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。
 一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261222a ui.css=20261222a`（只写要改的文件）。
 `handbook/` 里的文件自动使用 `ui.js` 的 `?v=`，所以改了 `handbook/` 也要把 `ui.js` 的值换新。
-现在 `ui.js` 为 `20261222e`，`ui.css`、`dialogue.css`、`role-play.css` 为 `20261222d`，`lessons.js`、`player.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css`、`gacha.js` 为 `20261222a`，`vocab-data.js` 为 `20261210`。
+现在 `ui.js` 为 `20261222e`，`ui.css`、`dialogue.css`、`role-play.css` 为 `20261222d`，`player.js`、`role-play.js` 为 `20261222a`，`lessons.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css`、`gacha.js` 为 `20261222e`，`vocab-data.js` 为 `20261210`。
 
 所有页面的 `<head>` 开头都有两行（`tools/head_meta.py` 写入，新页面也请运行一次）：
 `<meta name="robots" content="noindex">`（不让搜索引擎收录）和 favicon
@@ -75,7 +75,13 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 
 - 改了本文页的拼音（声调、大小写）：运行 `python3 tools/text_data.py`，数据会跟着更新。
 - 改了本文页的汉字：`python3 tools/text_data.py --check` 会报出是哪一句，把数据里那一句改成一样。汉字对不上的页面会自动退回「拼音另起一行」的旧显示，不会出错字。
-- 换了某一句的 mp3：那一句的秒数要重新量（数据里每个词的第一个数）。现在的秒数是 2026-12-22 用全部 377 句本文和 839 条单词录音做语音对齐算出来的，抽 11 句、67 个词对着声谱图核对过，相差多在 0.05 秒以内（没有人听过）。
+- 换了某一句的 mp3（重新录或重新剪）：那一句的秒数要重新量（数据里每个词的第一个数）。现在的秒数是 2026-12-22 用全部 377 句本文和 839 条单词录音做语音对齐算出来的，抽 11 句、67 个词对着声谱图核对过，相差多在 0.05 秒以内（没有人听过）。
+
+### 录音（mp3）
+
+- 2026-12-22 起，全部 1468 个录音左右两边的声音完全一样。教材原来的录音是两支分开的话筒录的，左右音量差很多；直接相加会发闷，所以取清楚的一边放到两边，长度和开头位置没有变。原来的文件在 git 记录里（`d3a9344`）。
+- 新加或换了录音：先运行 `python3 tools/both_ears.py 文件…`（需要 ffmpeg 和 numpy），用 `python3 tools/both_ears.py --check` 可以检查全站。
+- 用同样的文件名换了录音，要把 `player.js` 和 `hanzi-gacha/gacha.js` 里的 `SOUND_VER` 换成新的值，再换这两个文件的 `?v=`，不然手机可能还放旧的录音。
 
 ## 2. HTML 的写法约定
 

@@ -29,6 +29,7 @@
   'use strict';
 
   var SOUND_DIR = 'sound/';
+  var SOUND_VER = '?v=20261222';           // mp3 を同じ名前で差し替えたら新しい値に（端末に残った古い音声を使わせない）
   var PREF_KEY = 'kd-view-mode';          // 表示切替をページ間で覚える（本文）
   var PREF_KEY_VOCAB = 'kd-view-mode-vocab';  // 単語ページは別に覚える（初めては「全部」）
   function prefKey() { return d.getElementById('td_ch') ? PREF_KEY_VOCAB : PREF_KEY; }
@@ -131,6 +132,8 @@
     });
   }
 
+  function soundUrl(file) { return SOUND_DIR + file + SOUND_VER; }
+
   function load(prefix, file) {
     var a = getAudio();
     clearGap();
@@ -139,7 +142,7 @@
     mark(current, true);
     token += 1; srcToken = token; loading = true;
     lastFile = file;
-    a.src = SOUND_DIR + file;
+    a.src = soundUrl(file);
     applyRate(a);
     var my = token, p = a.play();
     if (p && p.catch) p.catch(function (e) {
@@ -324,9 +327,12 @@
     return getOpts();
   }
 
-  // テスト・デバッグ用
+  // ページを離れたら止める。「戻る」で同じ画面が復元されたとき（Safari・Firefox・Chrome）に再生中の表示が残らない
+  w.addEventListener('pagehide', function () { if (audio) w.myrefresh(); });
+
+  // ほかの部品（役割練習など）とテスト用
   w.KDPlayer = {
-    collect: collect, toast: toast, opts: getOpts, setOpts: setOpts,
+    collect: collect, toast: toast, opts: getOpts, setOpts: setOpts, soundUrl: soundUrl,
     state: function () { return { queue: queue.slice(), pos: pos, current: current, token: token }; }
   };
 })(window, document);
