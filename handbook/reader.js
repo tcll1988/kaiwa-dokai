@@ -126,6 +126,91 @@
   const aids = stage.querySelector('.dlg-aids') || addAids();
   aids.setAttribute('role', 'group');
   aids.setAttribute('aria-label', '表示の切り替え');
+  // 一字ごとのピンインと、読んでいる語の表示。データは handbook/text/<コース>-<課>.js。
+  // 本文の字とデータの字が一つでも違えばその課のデータは使わず、文の下に一行で出す従来の表示に戻す。
+  function addRuby() {
+    const text = window.KD_TEXT || {};
+    const squeeze = t => t.replace(/\s+/g, '');
+    const plan = lines.map(line => {
+      const item = text[line.id.slice(0, -3)];
+      const box = line.querySelector('.dlg-zh') || line;
+      const chars = item?.map(p => Array.isArray(p) ? p[1] : typeof p === 'string' ? p : '').join('');
+      return chars && chars === squeeze(box.textContent) ? { line, box, item } : null;
+    });
+    if (plan.includes(null)) return;
+
+    for (const row of plan) {
+      const parts = [];
+      row.words = [];
+      row.end = row.item[row.item.length - 1];
+      let group = null;
+      let opening = '';
+      for (const p of row.item) {
+        if (typeof p === 'number') break;
+        if (typeof p === 'string') {
+          // 句読点は前の語に、開きの括弧と引用符は次の語に付け、行の頭や終わりに取り残さない
+          const [, close, open] = p.match(/^(.*?)([“‘（《]*)$/);
+          if (group) group.append(close); else opening += close;
+          opening += open;
+          if (close) group = null;
+          continue;
+        }
+        const [at, zh, py] = p;
+        group = make('span', 'rd-g', opening);
+        opening = '';
+        const word = make('span', 'rd-w');
+        const chars = /^[0-9０-９]+$/.test(zh) ? [zh] : Array.from(zh);
+        const reads = chars.length === 1 ? [py] : py.split(' ');
+        chars.forEach((c, i) => {
+          const cell = make('span', 'rd-c');
+          const read = make('span', 'rd-r', reads[i]);
+          read.lang = 'zh-Latn';
+          cell.append(read, c);
+          word.append(cell);
+        });
+        group.append(word);
+        parts.push(group);
+        if (at !== null) row.words.push({ at, word });
+      }
+      row.box.replaceChildren(...parts);
+    }
+    bodyText.classList.add('rd-ruby');
+    const view = mode => bodyText.classList.toggle('rd-nopy', mode !== 'pinyin' && mode !== 'everything');
+    document.addEventListener('kd:viewchange', e => view(e.detail));
+    view(select.value);
+
+    // 音声の現在位置から語を選ぶ。速度を変えても、くり返しても、位置だけを見るのでずれない。
+    let lit = null;
+    let frame = 0;
+    const seen = el => {
+      const a = el.getBoundingClientRect();
+      const b = stage.getBoundingClientRect();
+      return a.top >= b.top && a.bottom <= b.bottom;
+    };
+    const light = word => {
+      if (word === lit) return;
+      const followed = !lit || seen(lit);
+      lit?.classList.remove('is-now');
+      word?.classList.add('is-now');
+      if (word && followed && !seen(word)) word.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      lit = word;
+    };
+    const follow = audio => {
+      cancelAnimationFrame(frame);
+      const step = () => {
+        const now = player.state().current;
+        const row = now && plan.find(r => r.line.id === now + '_ch');
+        const on = row && !audio.paused && !audio.ended && audio.currentTime < row.end;
+        light(on ? row.words.filter(w => w.at <= audio.currentTime + .02).pop()?.word || null : null);
+        if (!audio.paused && !audio.ended) frame = requestAnimationFrame(step);
+      };
+      step();
+    };
+    for (const type of ['play', 'playing', 'seeked', 'pause', 'ended']) {
+      document.addEventListener(type, e => { if (e.target.id === 'audiolocal') follow(e.target); }, true);
+    }
+  }
+  addRuby();
   const heading = make('header', 'rd-heading');
   const title = make(document.querySelector('.kd-rail h1') ? 'h2' : 'h1', 'rd-title', subject);
   title.lang = 'zh-CN';

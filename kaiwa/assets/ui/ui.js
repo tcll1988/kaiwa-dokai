@@ -269,11 +269,14 @@
     function attach() {
       window.KDHandbook = { site: SITE, type: type, lesson: lessonNum, title: lessonZhTitle,
         pages: PAGES, label: pageLabel, progress: calcSiteProgress, gacha: gachaSummary };
-      modules.forEach(function (name, index) {
+      var scripts = modules.slice();
+      /* 本文の一字ごとのピンインと語の開始時刻。reader.js より先に読み、無ければ従来の表示になる */
+      if (modules.indexOf('reader') > 0) scripts.splice(1, 0, 'text/' + SITE + '-' + ('0' + lessonNum).slice(-2));
+      scripts.forEach(function (name, index) {
         var script = d.createElement('script');
         script.async = false;
         script.src = base + name + '.js' + ver;
-        if (index === modules.length - 1) script.onload = function () {
+        if (index === scripts.length - 1) script.onload = function () {
           d.documentElement.classList.add('hb-ready');
         };
         d.body.appendChild(script);

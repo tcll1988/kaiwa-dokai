@@ -125,6 +125,39 @@ html body.hb-prose .rd-paragraph lable.kd-playing {
   color: var(--hl-on) !important; background: var(--hl) !important; box-shadow: none !important;
 }
 html body.hb-prose .rd-paragraph lable.kd-playing font { background: none !important; box-shadow: none; color: inherit !important; }
+/* 一字ごとのピンイン。字の真上に読みを置き、語と語の間を少しあける。ピンインを隠すと普通の文に戻る。 */
+.hb-reader .rd-ruby { --rd-soft: #fff1c4; --rd-soft-on: var(--ink); }
+[data-theme=dark] .hb-reader .rd-ruby { --rd-soft: #4b3c12; }
+.rd-ruby [id^="td_py"] { display: none !important; }
+.rd-ruby .rd-w { border-radius: 6px; }
+.rd-ruby:not(.rd-nopy) :is(.rd-g,.rd-w,.rd-c) { display: inline-block; white-space: nowrap; }
+.rd-ruby:not(.rd-nopy) .rd-g { padding-right: .22em; }
+.rd-ruby:not(.rd-nopy) .rd-w { padding: 0 .08em .08em; }
+.rd-ruby:not(.rd-nopy) .rd-c { min-width: 1em; text-align: center; }
+.rd-ruby .rd-r {
+  display: block; padding: 0 .12em; color: var(--accent-ink);
+  font: 500 .56em/1.25 var(--font-py); letter-spacing: 0;
+}
+.rd-ruby.rd-nopy .rd-r { display: none; }
+.hb-talk [data-role=B] .rd-r { color: var(--c-talk-ink); }
+html body.hb-talk .rd-ruby:not(.rd-nopy) .dlg-zh { font-size: 1.42rem !important; line-height: 1.3 !important; }
+html body.hb-talk .rd-ruby:not(.rd-nopy) .rd-g { padding-block: 1px 3px; }
+.hb-talk .rd-ruby:not(.rd-nopy) .dlg-sound { top: 24px; }
+html body.hb-prose .rd-ruby:not(.rd-nopy) .rd-paragraph lable[id$="_ch"] { font-size: 1.42rem !important; line-height: 1.3 !important; letter-spacing: 0; }
+html body.hb-prose .rd-ruby:not(.rd-nopy) .rd-g { padding-block: 3px; margin-block: 3px; }
+.hb-prose .rd-ruby:not(.rd-nopy) .rd-number { top: 1.55rem; }
+
+/* 再生中は文を薄い黄、読んでいる語を濃い黄にして、いまどこかを二段で示す。 */
+.hb-talk .rd-ruby .dlg-line.kd-playing .dlg-bubble { background: var(--rd-soft); }
+html body.hb-talk .rd-ruby .dlg-line.kd-playing :is(.dlg-zh,.dlg-sound,[id^="td_jp"]) { color: var(--rd-soft-on) !important; }
+html body.hb-prose .rd-ruby .rd-paragraph lable.kd-playing { background: var(--rd-soft) !important; color: var(--rd-soft-on) !important; }
+html body.hb-prose .rd-ruby:not(.rd-nopy) .rd-paragraph lable.kd-playing { background: none !important; }
+.hb-prose .rd-ruby:not(.rd-nopy) .kd-playing .rd-g { background: var(--rd-soft); }
+.hb-prose .rd-ruby:not(.rd-nopy) .kd-playing .rd-g:first-child { border-radius: 8px 0 0 8px; }
+.hb-prose .rd-ruby:not(.rd-nopy) .kd-playing .rd-g:last-child { border-radius: 0 8px 8px 0; }
+.rd-ruby .kd-playing .rd-r { color: inherit; }
+html body.hb-reader .rd-ruby .rd-w.is-now, html body.hb-reader .rd-ruby .rd-w.is-now .rd-r { color: var(--hl-on); }
+html body.hb-reader .rd-ruby .rd-w.is-now { background: var(--hl); box-shadow: 0 0 0 1px var(--hl); }
 .hb-reader .rd-next { margin-top: 24px; }
 .hb-reader .rd-next .ui-btn--next { margin-left: auto; }
 .hb-reader .kd-next-step { margin-top: 22px; }
@@ -178,6 +211,9 @@ html body.hb-reader .dlg-audio button[aria-expanded=true] {
   .hb-talk .dlg-bubble { min-inline-size: 20rem; padding: 12px 19px 14px; }
   .hb-talk .dlg-sound { top: 19px; right: 18px; }
   html body.hb-talk .dlg-zh { font-size: 1.48rem !important; }
+  html body.hb-talk .rd-ruby:not(.rd-nopy) .dlg-zh { font-size: 1.7rem !important; }
+  html body.hb-prose .rd-ruby:not(.rd-nopy) .rd-paragraph lable[id$="_ch"] { font-size: 1.7rem !important; }
+  .hb-talk .rd-ruby:not(.rd-nopy) .dlg-sound { top: 29px; }
   .hb-reader .dlg-state { text-align: center; }
   .hb-prose .rd-paragraph { padding-left: 45px; }
   html body.hb-prose .rd-paragraph lable[id$="_ch"],

@@ -38,6 +38,7 @@ kaiwa/  dokai/             两个站点，结构完全相同
 handbook/                  两门课共用的页面布局（由 ui.js 在每页载入，会話・読解各页都用这一份，不用同步）
   common.css, common.js    上方的栏和 4 个标签、入口、课一览、课首页、文法
   reader.css, reader.js    本文（会話的气泡、読解的段落、下方播放栏）
+  text/kaiwa-NN.js, dokai-NN.js  本文每个字的拼音，和每个词在音频里开始的秒数（一字ごとのピンイン、読んでいる語の表示）
   homework.css, homework.js  宿題菜单、练习题、練習の結果
   fonts/*.woff2            只含拼音声调元音（ā á ǎ à …）的小字体，保证第一声符号的位置正确（tools/make_pinyin_font.py 生成，SIL OFL 1.1）
 tools/                     检查・维护脚本（Python 3，无需额外安装）
@@ -57,7 +58,7 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。
 一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261222a ui.css=20261222a`（只写要改的文件）。
 `handbook/` 里的文件自动使用 `ui.js` 的 `?v=`，所以改了 `handbook/` 也要把 `ui.js` 的值换新。
-现在 `ui.css`、`ui.js`、`dialogue.css`、`role-play.css` 为 `20261222a`，`lessons.js`、`player.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css`、`gacha.js` 为 `20261222a`，`vocab-data.js` 为 `20261210`。
+现在 `ui.js` 为 `20261222e`，`ui.css`、`dialogue.css`、`role-play.css` 为 `20261222d`，`lessons.js`、`player.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css`、`gacha.js` 为 `20261222a`，`vocab-data.js` 为 `20261210`。
 
 所有页面的 `<head>` 开头都有两行（`tools/head_meta.py` 写入，新页面也请运行一次）：
 `<meta name="robots" content="noindex">`（不让搜索引擎收录）和 favicon
@@ -68,6 +69,13 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 以及 Google Fonts（日文 M PLUS Rounded 1c，中文 Noto Sans SC）的 3 行。换字体时改 `tools/head_meta.py` 的 `FONTS` 再运行一次，全部页面会一起换。
 
 ---
+
+**本文的逐字拼音和「读到哪个词」**：`handbook/text/` 里一课一个文件，一句一行，格式见 `tools/text_data.py` 开头。
+`reader.js` 用它把拼音放到每个字上面，并按音频的播放位置标出正在读的词。本文页的 HTML 没有改，仍是原本。
+
+- 改了本文页的拼音（声调、大小写）：运行 `python3 tools/text_data.py`，数据会跟着更新。
+- 改了本文页的汉字：`python3 tools/text_data.py --check` 会报出是哪一句，把数据里那一句改成一样。汉字对不上的页面会自动退回「拼音另起一行」的旧显示，不会出错字。
+- 换了某一句的 mp3：那一句的秒数要重新量（数据里每个词的第一个数）。现在的秒数是 2026-12-22 用全部 377 句本文和 839 条单词录音做语音对齐算出来的，和人工读声谱图的结果相差多在 0.05 秒以内。
 
 ## 2. HTML 的写法约定
 
