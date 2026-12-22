@@ -58,7 +58,7 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。
 一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261222a ui.css=20261222a`（只写要改的文件）。
 `handbook/` 里的文件自动使用 `ui.js` 的 `?v=`，所以改了 `handbook/` 也要把 `ui.js` 的值换新。
-现在 `ui.js` 为 `20261222e`，`ui.css`、`dialogue.css`、`role-play.css` 为 `20261222d`，`player.js`、`role-play.js` 为 `20261222a`，`lessons.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css`、`gacha.js` 为 `20261222e`，`vocab-data.js` 为 `20261210`。
+现在 `ui.js`、`dialogue.css`、`dialogue.js`、`player.js` 为 `20261222f`，`ui.css`、`role-play.css` 为 `20261222d`，`role-play.js` 为 `20261222a`，`lessons.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.css`、`gacha.js` 为 `20261222e`，`vocab-data.js` 为 `20261210`。
 
 所有页面的 `<head>` 开头都有两行（`tools/head_meta.py` 写入，新页面也请运行一次）：
 `<meta name="robots" content="noindex">`（不让搜索引擎收录）和 favicon
@@ -76,6 +76,17 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 - 改了本文页的拼音（声调、大小写）：运行 `python3 tools/text_data.py`，数据会跟着更新。
 - 改了本文页的汉字：`python3 tools/text_data.py --check` 会报出是哪一句，把数据里那一句改成一样。汉字对不上的页面会自动退回「拼音另起一行」的旧显示，不会出错字。
 - 换了某一句的 mp3（重新录或重新剪）：那一句的秒数要重新量（数据里每个词的第一个数）。现在的秒数是 2026-12-22 用全部 377 句本文和 839 条单词录音做语音对齐算出来的，抽 11 句、67 个词对着声谱图核对过，相差多在 0.05 秒以内（没有人听过）。
+
+### 点词发音和文法跳转
+
+本文页里点一个词就读这个词，点句子下面紫色的「文法」标签就跳到那条文法页，文法页上有「本文の続きへ戻る」回到原来那一句。
+页面读的是 `handbook/tap/` 里一课一个的文件，由 `python3 tools/tap_data.py` 根据下面两张表生成，不要直接改。没有这个文件的课，退回只能点整句的旧显示。
+
+- `tools/grammar_marks.tsv`：哪一句、哪几个词、对应哪条文法。**要增加、删除、改正文法标记，改这张表**，写法见 `tools/tap_data.py` 开头。`python3 tools/tap_data.py --list` 会按课列出全部标记，方便对照。
+- `tools/word_sounds.tsv`：每个词用哪个录音。大多数用単語页的录音；単語页没有的 126 个词，用从句子里剪出来的 `handbook/words/*.mp3`（名字前有 `~`）。
+- `tools/word_cuts.tsv`：那些剪出来的词从哪个录音的第几秒剪到第几秒。改了秒数，运行 `python3 tools/cut_words.py`（需要 ffmpeg 和 numpy）重新剪。想换成自己录的，把 mp3 放成同样的名字，「もとの録音」一栏写 `-`。
+- 改了表以后运行 `python3 tools/tap_data.py`，再把 `ui.js` 的 `?v=` 换新。改了本文的汉字或拼音，`--check` 会报出缺哪个词的录音、哪条标记对不上。
+- 标记是对照每课文法页的说明逐句标的；剪出来的词对着声谱图看过切口，还没有人逐个听过。
 
 ### 录音（mp3）
 

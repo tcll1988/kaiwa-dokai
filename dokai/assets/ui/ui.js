@@ -270,8 +270,9 @@
       window.KDHandbook = { site: SITE, type: type, lesson: lessonNum, title: lessonZhTitle,
         pages: PAGES, label: pageLabel, progress: calcSiteProgress, gacha: gachaSummary };
       var scripts = modules.slice();
-      /* 本文の一字ごとのピンインと語の開始時刻。reader.js より先に読み、無ければ従来の表示になる */
-      if (modules.indexOf('reader') > 0) scripts.splice(1, 0, 'text/' + SITE + '-' + ('0' + lessonNum).slice(-2));
+      /* 本文の一字ごとのピンインと語の開始時刻（text）、単語の録音と文法の印（tap）。reader.js より先に読み、無ければ従来の表示になる */
+      var part = '/' + SITE + '-' + ('0' + lessonNum).slice(-2);
+      if (modules.indexOf('reader') > 0) scripts.splice(1, 0, 'text' + part, 'tap' + part);
       scripts.forEach(function (name, index) {
         var script = d.createElement('script');
         script.async = false;

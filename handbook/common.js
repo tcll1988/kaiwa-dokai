@@ -226,6 +226,16 @@
     body.classList.add('hb-chapter-page');
   }
 
+  // 本文の札から来たときだけ、元の文に戻る道を上と下に出す（#from=本文のページ/文の番号）
+  function backToText() {
+    const from = location.hash.match(/^#from=(\d+)(k-h-\d+)\/((?:d1-)?(\d+)k-h-\d+)$/);
+    if (!from || from[1] !== String(lesson) || from[4] !== from[1]) return;
+    const sheet = q('.kd-grammar-sheet');
+    const back = () => link(from[1] + from[2] + '.html#' + from[3] + '_ch', 'hb-return', icon('back') + '<span>本文の続きへ戻る</span>');
+    sheet.before(back());
+    sheet.after(back());
+  }
+
   if (type==='portal') portal();
   else {
     rail();
@@ -236,6 +246,7 @@
       markTitle(q('.kd-grammar-banner'), state.title);
       q('.kd-grammar-sheet > div[align="center"] > p')?.classList.add('hb-point');
       quoteZh(q('.kd-grammar-sheet'));
+      backToText();
     }
     if (type==='grammar-list' && q('.kd-section-head h2')) {
       markTitle(text(q('.kd-section-head .kd-kicker'), name+'　第'+lesson+'課 '+(state.title || '')), state.title);

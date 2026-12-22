@@ -27,9 +27,10 @@ html body.hb-reader .rd-heading button.rp-open {
   background: var(--c-word); color: var(--c-word-on); border-color: var(--c-word-deep);
 }
 .rd-heading .rp-open svg, .hb-reader .dlg-sound {
-  width: 19px; height: 19px; fill: none; stroke: currentColor;
+  fill: none; stroke: currentColor;
   stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
 }
+.rd-heading .rp-open svg { width: 19px; height: 19px; }
 .hb-reader .rd-tools {
   margin: 8px 0 16px; flex-wrap: wrap;
 }
@@ -58,14 +59,14 @@ html body.hb-reader .dlg-aids button[aria-pressed=true]::before {
 
 /* 会話。A は左で青、B は右で橙。再生中は黄。 */
 .hb-talk .dlg-script { display: grid; gap: 14px; padding-top: 2px; margin: 0; }
-html body.hb-talk button.dlg-line {
+html body.hb-talk .dlg-line {
   display: flex; justify-self: start; align-items: flex-start; gap: 6px;
   max-width: 100%; width: fit-content !important; min-width: 0; min-height: 44px !important;
   padding: 0 !important; margin: 0; text-align: left; white-space: normal;
   color: var(--ink); background: transparent !important; border-radius: var(--radius);
-  letter-spacing: normal; border: none; box-shadow: none; transform: none;
+  letter-spacing: normal; border: none; cursor: pointer;
 }
-html body.hb-talk button.dlg-line[data-role=B] { flex-direction: row-reverse; justify-self: end; }
+html body.hb-talk .dlg-line[data-role=B] { flex-direction: row-reverse; justify-self: end; }
 .hb-talk .dlg-role {
   display:flex; align-items:center; justify-content:center; flex: none; height: 32px; width: 32px; border-radius: 50%;
   background: var(--accent); color: var(--on-accent); font: 800 .95rem/1 var(--font-py);
@@ -79,7 +80,7 @@ html body.hb-talk button.dlg-line[data-role=B] { flex-direction: row-reverse; ju
 }
 .hb-talk [data-role=B] .dlg-bubble { background: var(--c-talk-soft); border-radius: 20px 6px 20px 20px; }
 html body.hb-talk .dlg-zh {
-  display: block; padding-right: 28px; font: 700 1.28rem/1.44 var(--font-zh) !important;
+  display: block; padding-right: 34px; font: 700 1.28rem/1.44 var(--font-zh) !important;
 }
 .hb-talk .dlg-bubble [id^="td_py"] {
   display: block; margin-top: 3px; color: var(--accent-ink); font: 500 .96rem/1.4 var(--font-py);
@@ -88,12 +89,28 @@ html body.hb-talk .dlg-zh {
 .hb-talk .dlg-bubble [id^="td_jp"] {
   display: block; margin-top: 4px; color: var(--ink-2); font: 500 .89rem/1.45 var(--font-ja);
 }
-.hb-talk .dlg-sound { position: absolute; float: none; margin: 0; top: 16px; right: 13px; color: var(--accent-ink); }
-.hb-talk [data-role=B] .dlg-sound { color: var(--c-talk-ink); }
-.hb-talk .dlg-wave, .hb-talk .kd-playing .dlg-speaker { display: none; }
-.hb-talk .kd-playing .dlg-wave { display: block; stroke: currentColor; stroke-width: 2.4; }
+/* 一文を聞くボタン。会話は吹き出しの右上、読解は文の頭。押せる広さは 44px、見える丸はそれより小さい */
+html body.hb-talk button.dlg-say {
+  position: absolute; top: 1px; right: 1px; width: 44px !important; height: 44px !important; border-radius: 50%;
+}
+html body.hb-reader :is(button.dlg-say,button.rd-say) {
+  display: flex; align-items: center; justify-content: center; margin: 0; padding: 0 !important;
+  border: 0; background: none; box-shadow: none; transform: none; color: var(--accent-ink);
+}
+.hb-reader .dlg-sound { box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--card); }
+html body.hb-talk [data-role=B] button.dlg-say { color: var(--c-talk-ink); }
+.hb-reader .dlg-wave, .hb-reader .kd-playing .dlg-speaker { display: none; }
+.hb-reader .kd-playing .dlg-wave { display: block; stroke: currentColor; stroke-width: 2.4; }
+.hb-reader .kd-playing .dlg-sound { background: var(--hl); color: var(--hl-on); }
+@media (hover: hover) { .hb-reader :is(.dlg-say,.rd-say):hover .dlg-sound { background: var(--hl); color: var(--hl-on); } }
+html body.hb-prose button.rd-say {
+  position: relative; display: inline-block; vertical-align: -.36em; width: auto !important; min-height: 0 !important;
+  margin-right: .22em; border-radius: 50%; font-size: 1em !important; line-height: 1 !important;
+}
+html body.hb-prose button.rd-say::before { content: ""; position: absolute; inset: -7px -5px; }
+.hb-prose .rd-say .dlg-sound { display: block; width: 30px; height: 30px; padding: 6px; background: var(--accent-soft); }
 .hb-talk .dlg-line.kd-playing .dlg-bubble { background: var(--hl); }
-html body.hb-talk .dlg-line.kd-playing :is(.dlg-zh,.dlg-sound,[id^="td_py"],[id^="td_jp"]) { color: var(--hl-on) !important; }
+html body.hb-talk .dlg-line.kd-playing :is(.dlg-zh,[id^="td_py"],[id^="td_jp"]) { color: var(--hl-on) !important; }
 .hb-talk .dlg-line.kd-shadow .dlg-bubble { box-shadow: inset 0 0 0 3px var(--hl-bar); }
 html body.hb-talk .dlg-bubble .kd-playing { background: transparent !important; box-shadow: none !important; }
 
@@ -142,22 +159,51 @@ html body.hb-prose .rd-paragraph lable.kd-playing font { background: none !impor
 .hb-talk [data-role=B] .rd-r { color: var(--c-talk-ink); }
 html body.hb-talk .rd-ruby:not(.rd-nopy) .dlg-zh { font-size: 1.42rem !important; line-height: 1.3 !important; }
 html body.hb-talk .rd-ruby:not(.rd-nopy) .rd-g { padding-block: 1px 3px; }
-.hb-talk .rd-ruby:not(.rd-nopy) .dlg-sound { top: 24px; }
 html body.hb-prose .rd-ruby:not(.rd-nopy) .rd-paragraph lable[id$="_ch"] { font-size: 1.42rem !important; line-height: 1.3 !important; letter-spacing: 0; }
 html body.hb-prose .rd-ruby:not(.rd-nopy) .rd-g { padding-block: 3px; margin-block: 3px; }
 .hb-prose .rd-ruby:not(.rd-nopy) .rd-number { top: 1.55rem; }
 
 /* 再生中は文を薄い黄、読んでいる語を濃い黄にして、いまどこかを二段で示す。 */
 .hb-talk .rd-ruby .dlg-line.kd-playing .dlg-bubble { background: var(--rd-soft); }
-html body.hb-talk .rd-ruby .dlg-line.kd-playing :is(.dlg-zh,.dlg-sound,[id^="td_jp"]) { color: var(--rd-soft-on) !important; }
+html body.hb-talk .rd-ruby .dlg-line.kd-playing :is(.dlg-zh,[id^="td_jp"]) { color: var(--rd-soft-on) !important; }
 html body.hb-prose .rd-ruby .rd-paragraph lable.kd-playing { background: var(--rd-soft) !important; color: var(--rd-soft-on) !important; }
 html body.hb-prose .rd-ruby:not(.rd-nopy) .rd-paragraph lable.kd-playing { background: none !important; }
 .hb-prose .rd-ruby:not(.rd-nopy) .kd-playing .rd-g { background: var(--rd-soft); }
-.hb-prose .rd-ruby:not(.rd-nopy) .kd-playing .rd-g:first-child { border-radius: 8px 0 0 8px; }
-.hb-prose .rd-ruby:not(.rd-nopy) .kd-playing .rd-g:last-child { border-radius: 0 8px 8px 0; }
+.hb-prose .rd-ruby:not(.rd-nopy) .kd-playing .rd-g:first-of-type { border-radius: 8px 0 0 8px; }
+.hb-prose .rd-ruby:not(.rd-nopy) .kd-playing .rd-g:last-of-type { border-radius: 0 8px 8px 0; }
 .rd-ruby .kd-playing .rd-r { color: inherit; }
 html body.hb-reader .rd-ruby .rd-w.is-now, html body.hb-reader .rd-ruby .rd-w.is-now .rd-r { color: var(--hl-on); }
 html body.hb-reader .rd-ruby .rd-w.is-now { background: var(--hl); box-shadow: 0 0 0 1px var(--hl); }
+
+/* 語をタップして発音。文法の出ている語は紫の下線、札を押すと文法ページへ。 */
+.rd-tap .rd-g { cursor: pointer; touch-action: manipulation; }
+.rd-tap .rd-w { -webkit-tap-highlight-color: transparent; }
+.rd-tap .rd-w.is-gram { background: linear-gradient(var(--c-gram-mid),var(--c-gram-mid)) 0 100% / 100% 3px no-repeat; }
+@media (hover: hover) { .rd-tap .rd-g:hover .rd-w:not(.is-now) { background-color: var(--rd-soft); color: var(--rd-soft-on); } }
+.rd-tap .rd-w.is-ref { background-color: var(--c-gram-soft); color: var(--c-gram-ink); }
+html body.hb-reader .rd-tap .rd-w:focus-visible { outline-offset: 0 !important; }
+html body.hb-talk .rd-tap.rd-nopy .dlg-zh { line-height: 1.9 !important; }
+.rd-tap.rd-nopy .rd-w { padding: .34em .09em; }
+.rd-tap.rd-nopy .rd-w.is-gram { background-position: 0 88%; }
+.rd-grams { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 7px; margin-top: 9px; }
+.rd-gram-label { color: var(--c-gram-ink); font: 700 .78rem/1.4 var(--font-ja); }
+html body.hb-reader a.rd-gram {
+  position: relative; display: inline-flex; align-items: center; min-height: 36px; padding: 2px 11px 2px 13px;
+  background: var(--c-gram-soft); color: var(--c-gram-ink) !important; border: 1.5px solid var(--c-gram-mid);
+  border-radius: 18px; font: 700 .89rem/1.35 var(--font-ja); text-decoration: none !important;
+}
+html body.hb-reader a.rd-gram [lang] { font-family: var(--font-zh); }
+a.rd-gram::before { content: ""; position: absolute; inset: -5px -3px; }
+a.rd-gram::after {
+  content: ""; flex: none; width: 6px; height: 6px; margin: 1px 2px 0 7px;
+  border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg);
+}
+html body.hb-reader a.rd-gram.is-hit { background: var(--c-gram); border-color: var(--c-gram); color: var(--c-gram-on) !important; }
+@media (hover: hover) { html body.hb-reader a.rd-gram:hover { background: var(--c-gram); border-color: var(--c-gram); color: var(--c-gram-on) !important; } }
+.hb-prose .rd-grams { margin-top: 6px; }
+/* 文法ページから戻ったとき、元の文を少しの間だけ示す */
+.hb-talk .rd-here .dlg-bubble { box-shadow: 0 0 0 3px var(--c-gram); }
+.hb-prose .rd-here .rd-g { background: var(--c-gram-soft); }
 .hb-reader .rd-next { margin-top: 24px; }
 .hb-reader .rd-next .ui-btn--next { margin-left: auto; }
 .hb-reader .kd-next-step { margin-top: 22px; }
@@ -207,13 +253,12 @@ html body.hb-reader .dlg-audio button[aria-expanded=true] {
 @media (min-width: 720px) {
   .hb-reader .rd-tools { margin-block: 12px 24px; }
   .hb-talk .dlg-script { gap: 19px; }
-  html body.hb-talk button.dlg-line { max-width: 89%; gap: 9px; }
+  html body.hb-talk .dlg-line { max-width: 89%; gap: 9px; }
   .hb-talk .dlg-bubble { min-inline-size: 20rem; padding: 12px 19px 14px; }
-  .hb-talk .dlg-sound { top: 19px; right: 18px; }
+  html body.hb-talk button.dlg-say { top: 5px; right: 6px; }
   html body.hb-talk .dlg-zh { font-size: 1.48rem !important; }
   html body.hb-talk .rd-ruby:not(.rd-nopy) .dlg-zh { font-size: 1.7rem !important; }
   html body.hb-prose .rd-ruby:not(.rd-nopy) .rd-paragraph lable[id$="_ch"] { font-size: 1.7rem !important; }
-  .hb-talk .rd-ruby:not(.rd-nopy) .dlg-sound { top: 29px; }
   .hb-reader .dlg-state { text-align: center; }
   .hb-prose .rd-paragraph { padding-left: 45px; }
   html body.hb-prose .rd-paragraph lable[id$="_ch"],
@@ -235,6 +280,6 @@ html body.hb-reader .dlg-audio button[aria-expanded=true] {
 }
 @media print {
   html body.hb-reader .kd-shell, html body.hb-reader .kd-stage { display: block; height: auto; overflow: visible; }
-  .hb-reader :is(.dlg-audio,.rd-tools,.rp-open,.dlg-sound) { display: none !important; }
+  .hb-reader :is(.dlg-audio,.rd-tools,.rp-open,.dlg-say,.rd-say,.rd-grams) { display: none !important; }
   .hb-reader .dlg-line { break-inside: avoid; }
 }

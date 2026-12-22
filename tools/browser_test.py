@@ -82,7 +82,7 @@ window.alert = function (m) { window.__alerts = (window.__alerts || []).concat([
 """
 
 DIALOGUE_JS = """() => {
-  const lines = [...document.querySelectorAll('button.dlg-line')];
+  const lines = [...document.querySelectorAll('.dlg-line')];
   if (lines.length !== 6) return 'expected six turns';
   const [a, b] = lines.map(line => line.getBoundingClientRect());
   const view = document.querySelector('.kd-stage');

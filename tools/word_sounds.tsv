@@ -1,0 +1,631 @@
+# 本文の単語をタップしたときに鳴らす録音。単語 / ピンイン（本文どおり、小文字）/ 録音 / 声が始まる秒
+# 録音は単語ページの番号（例 6k-t-3、d1-5k-t-2）か、切り出した音声の名前（~ 付き。handbook/words/、作り方は tools/cut_words.py）
+老师	lǎo shī	d1-12k-t-23	0.46
+您好	nín hǎo	~nin2hao3	
+我	wǒ	1k-t-5	0.39
+姓	xìng	d1-1k-t-2	0.48
+山田	shān tián	d1-1k-t-3	0.69
+叫	jiào	14k-t-7	0.81
+爱子	ài zǐ	~ai4zi3	
+你好	nǐ hǎo	~ni3hao3	
+是	shì	1k-t-9	0.37
+爱知	ài zhī	~ai4zhi1	
+淑德	shū dé	~shu1de2	
+大学	dà xué	~da4xue2	
+的	de	d1-1k-t-9	0.51
+学生	xué shēng	1k-t-12	0.25
+学习	xué xí	d1-1k-t-11	0.39
+中文	zhōng wén	d1-1k-t-12	0.34
+欢迎	huān yíng	1k-t-15	0.36
+您	nín	1k-t-4	0.16
+贵	guì	10k-t-8	0.49
+张	zhāng	~zhang1	
+华	huá	~hua2	
+请	qǐng	1k-t-18	0.37
+坐	zuò	1k-t-19	0.41
+谢谢	xiè xie	1k-t-20	0.27
+不客气	bú kè qi	1k-t-21	0.43
+今天	jīn tiān	2k-t-1	0.47
+几	jǐ	2k-t-2	0.42
+月	yuè	2k-t-3	0.39
+号	hào	2k-t-4	0.33
+五	wǔ	~wu3	
+四	sì	~si4	
+明天	míng tiān	d1-10k-t-12	0.30
+日本	rì běn	2k-t-6	0.11
+儿童节	ér tóng jié	2k-t-7	0.20
+吗	ma	2k-t-8	0.19
+昨天	zuó tiān	d1-9k-t-11	0.42
+三	sān	~san1	
+生日	shēng rì	2k-t-10	0.24
+你	nǐ	1k-t-1	0.61
+今年	jīn nián	2k-t-11	0.15
+多大	duō dà	~duo1da4	
+了	le	4k-t-25	0.30
+十八	shí bā	~shi2ba1	
+岁	suì	2k-t-13	0.00
+祝贺	zhù hè	2k-t-14	0.18
+这	zhè	3k-t-1	0.35
+什么	shén me	3k-t-2	0.22
+书	shū	3k-t-3	0.24
+那	nà	3k-t-4	0.33
+也	yě	3k-t-5	0.37
+不	bú	~bu2	
+英文	yīng wén	3k-t-6	0.42
+高桥	gāo qiáo	d1-11k-t-1	0.35
+谁	shéi	3k-t-8	0.26
+同学	tóng xué	3k-t-9	0.18
+铅笔	qiān bǐ	3k-t-10	0.46
+还是	hái shi	3k-t-11	0.08
+圆珠笔	yuán zhū bǐ	3k-t-12	0.30
+这些	zhè xiē	3k-t-13	0.21
+都	dōu	3k-t-14	0.29
+词典	cí diǎn	3k-t-15	0.26
+吧	ba	d1-6k-t-27	0.37
+那些	nà xiē	3k-t-17	0.23
+现在	xiàn zài	4k-t-1	0.30
+回家	huí jiā	4k-t-2	0.51
+是的	shì de	4k-t-10	0.27
+每天	měi tiān	4k-t-3	0.13
+六	liù	~liu4	
+点	diǎn	4k-t-4	0.39
+半	bàn	4k-t-5	0.47
+在	zài	4k-t-6	0.42
+这儿	zhè r	4k-t-7	0.39
+等	děng	4k-t-8	0.45
+公共汽车	gōng gòng qì chē	4k-t-9	0.37
+来	lái	4k-t-11	0.34
+二十	èr shí	~er4shi2	
+分	fēn	4k-t-12	0.69
+一	yí	~yi2	
+刻	kè	~ke4	
+星期六	xīng qī liù	4k-t-14	0.33
+做	zuò	4k-t-15	0.23
+学校	xué xiào	4k-t-16	0.43
+研究室	yán jiū shì	4k-t-17	0.20
+呢	ne	4k-t-18	0.28
+打工	dǎ gōng	4k-t-19	0.54
+不	bù	~bu4	
+从	cóng	4k-t-20	0.71
+到	dào	4k-t-21	0.13
+上午	shàng wǔ	4k-t-22	0.41
+十	shí	~shi2	
+下午	xià wǔ	d1-11k-t-17	0.50
+啊	ā	4k-t-24	0.44
+再见	zài jiàn	4k-t-26	0.37
+谁	shuí	~shui2	
+进	jìn	5k-t-1	0.43
+忙	máng	5k-t-2	0.49
+突然	tū rán	5k-t-3	0.62
+对不起	duì bu qǐ	5k-t-4	0.58
+没关系	méi guān xi	5k-t-5	0.42
+不太	bú tài	5k-t-6	0.64
+喝	hē	5k-t-7	0.20
+茶	chá	5k-t-8	0.58
+怎么样	zěn me yàng	5k-t-9	0.44
+难	nán	5k-t-10	0.69
+很	hěn	5k-t-11	0.18
+不过	bú guò	5k-t-12	0.35
+有意思	yǒu yì si	5k-t-13	0.50
+想	xiǎng	5k-t-14	0.32
+暑假	shǔ jià	5k-t-15	0.29
+去	qù	5k-t-16	0.31
+哪儿	nǎ r	5k-t-17	0.36
+南京	nán jīng	5k-t-18	0.58
+太	tài	~tai4	
+好	hǎo	1k-t-2	0.14
+一定	yí dìng	5k-t-20	0.63
+进步	jìn bù	5k-t-21	0.50
+快	kuài	5k-t-22	0.55
+问	wèn	9k-t-18	0.36
+天气	tiān qì	5k-t-24	0.57
+夏天	xià tiān	5k-t-25	0.40
+热	rè	5k-t-26	0.16
+房间	fáng jiān	5k-t-27	0.68
+里	li	d1-4k-t-6	0.52
+有	yǒu	5k-t-29	0.42
+空调	kōng tiáo	5k-t-30	0.39
+凉快	liáng kuài	5k-t-31	0.61
+中国	zhōng guó	5k-t-32	0.37
+早上	zǎo shàng	6k-t-1	0.43
+干	gàn	6k-t-2	0.54
+看	kàn	6k-t-3	0.22
+电影	diàn yǐng	6k-t-4	0.45
+个	gè	6k-t-5	0.50
+名字	míng zi	6k-t-6	0.37
+同桌	tóng zhuō	6k-t-7	0.50
+挺	tǐng	~ting3	
+看看	kàn kan	~kan4kan	
+没有	méi yǒu	d1-3k-t-5	0.44
+出去	chū qù	6k-t-10	0.29
+一直	yì zhí	6k-t-11	0.39
+家里	jiā li	~jia1li	
+和	hé	d1-2k-t-23	0.53
+妈妈	mā ma	1k-t2-1	0.07
+一起	yì qǐ	d1-5k-t-14	0.59
+包	bāo	6k-t-16	0.50
+饺子	jiǎo zi	6k-t-17	0.43
+味道	wèi dào	6k-t-18	0.57
+真	zhēn	6k-t-19	0.33
+好吃	hǎo chī	6k-t-20	0.19
+一共	yí gòng	6k-t-21	0.47
+吃	chī	6k-t-22	0.53
+四十	sì shí	~si4shi2	
+哎呀	āi yā	6k-t-23	0.60
+还	hái	6k-t-24	0.38
+再	zài	d1-6k-t-28	0.12
+两	liǎng	6k-t-26	0.17
+过	guò	8k-t-2	0.43
+饭馆儿	fàn guǎn r	d1-10k-t2-6	0.80
+没	méi	~mei2	
+次	cì	7k-t-3	0.47
+包子	bāo zi	7k-t-4	0.31
+青椒肉丝	qīng jiāo ròu sī	7k-t-6	0.35
+麻婆豆腐	má pó dòu fu	7k-t-7	0.26
+越	yuè	~yue4	
+晚上	wǎn shang	d1-2k-t-19	0.39
+咱们	zán men	7k-t-11	0.17
+火车站	huǒ chē zhàn	7k-t-12	0.44
+附近	fù jìn	7k-t-13	0.13
+一	yì	~yi4	
+家	jiā	7k-t-14	0.30
+那儿	nà r	7k-t-15	0.38
+这次	zhè cì	d1-5k-t-30	0.51
+说定	shuō dìng	~shuo1ding4	
+好久	hǎo jiǔ	~hao3jiu3	
+不见	bú jiàn	~bu2jian4	
+得	de	8k-t-3	0.50
+愉快	yú kuài	8k-t-4	0.57
+铃木	líng mù	8k-t-5	0.64
+听说	tīng shuō	d1-9k-t-5	0.49
+啊	a	4k-t-24	0.44
+短期	duǎn qī	8k-t-7	0.30
+留学	liú xué	8k-t-8	0.23
+学	xué	~xue2	
+会	huì	8k-t-9	0.35
+说	shuō	d1-12k-t2-5	0.37
+一点儿	yì diǎn r	8k-t-11	0.51
+明年	míng nián	8k-t-12	0.22
+电视	diàn shì	8k-t-13	0.46
+节目	jié mù	8k-t-14	0.47
+会话	huì huà	8k-t-15	0.44
+对	duì	9k-t-11	0.25
+但是	dàn shì	8k-t-16	0.40
+唱	chàng	8k-t-17	0.41
+歌	gē	8k-t-18	0.35
+首	shǒu	~shou3	
+好听	hǎo tīng	~hao3ting1	
+能	néng	d1-9k-t-14	0.21
+听听	tīng ting	~ting1ting	
+休息	xiū xi	9k-t-1	0.42
+一块儿	yí kuài r	9k-t-2	0.37
+打	dǎ	9k-t-3	0.55
+网球	wǎng qiú	9k-t-4	0.53
+不行	bù xíng	9k-t-5	0.43
+要	yào	9k-t-6	0.27
+作业	zuò yè	9k-t-7	0.40
+他	tā	d1-1k-t-17	0.20
+刚才	gāng cái	9k-t-8	0.38
+时候	shí hou	d1-9k-t-22	0.24
+猜猜	cāi cai	~cai1cai	
+够	gòu	9k-t-12	0.40
+用功	yòng gōng	9k-t-13	0.30
+可	kě	d1-12k-t-15	0.33
+嘛	ma	~ma	
+完	wán	9k-t-15	0.29
+可以	kě yǐ	9k-t-17	0.39
+问题	wèn tí	9k-t-19	0.59
+当然	dāng rán	9k-t-20	0.43
+她	tā	d1-5k-t-10	0.51
+这里	zhè li	9k-t-21	0.36
+意思	yì si	9k-t-22	0.47
+知道	zhī dào	d1-14k-t-18	0.68
+买	mǎi	10k-t-1	0.36
+乌龙茶	wū lóng chá	10k-t-3	0.26
+多少	duō shǎo	~duo1shao3	
+钱	qián	~qian2	
+盒儿	hé r	10k-t-5	0.48
+五十	wǔ shí	~wu3shi2	
+块	kuài	10k-t-6	0.49
+有点儿	yǒu diǎn r	d1-11k-t-10	0.36
+便宜	pián yi	10k-t-9	0.16
+种	zhǒng	10k-t-10	0.28
+三十五	sān shí wǔ	~san1shi2wu3	
+既	jì	~ji4	
+又	yòu	d1-8k-t-3	0.27
+好喝	hǎo hē	10k-t-13	0.70
+小岛	xiǎo dǎo	10k-t-14	0.72
+前天	qián tiān	10k-t-15	0.57
+已经	yǐ jīng	10k-t-16	0.55
+小	xiǎo	~xiao3	
+商店	shāng diàn	~shang1dian4	
+件	jiàn	10k-t-18	0.51
+衬衣	chèn yī	10k-t-19	0.53
+颜色	yán sè	10k-t-20	0.69
+喜欢	xǐ huan	10k-t-21	0.41
+漂亮	piào liang	10k-t-22	0.38
+把	bǎ	d1-13k-t-24	0.27
+它	tā	10k-t-24	0.37
+起来	qǐ lái	10k-t-25	0.54
+东西	dōng xi	10k-t-2	0.55
+自己	zì jǐ	10k-t-26	0.44
+秋田	qiū tián	10k-t-27	0.39
+舒服	shū fu	11k-t-2	0.58
+怎么	zěn me	14k-t-22	0.52
+嗓子	sǎng zi	11k-t-4	0.73
+疼	téng	11k-t-5	0.30
+要命	yào mìng	~yao4ming4	
+可能	kě néng	11k-t-7	0.48
+感冒	gǎn mào	11k-t-8	0.66
+医院	yī yuàn	11k-t-9	0.43
+睡觉	shuì jiào	11k-t-10	0.65
+要是	yào shi	11k-t-11	0.70
+路上	lù shang	11k-t-12	0.67
+小心	xiǎo xīn	11k-t-13	0.77
+点儿	diǎn r	~dianr3	
+挂号室	guà hào shì	11k-t-14	0.79
+往	wǎng	11k-t-15	0.32
+前	qián	d1-6k-t-24	0.44
+走	zǒu	11k-t-17	0.49
+不客气	bú kè qì	1k-t-21	0.43
+加藤	jiā téng	11k-t-18	0.66
+时候	shí hòu	d1-9k-t-22	0.24
+开始	kāi shǐ	11k-t-19	0.93
+被	bèi	11k-t-20	0.90
+雨	yǔ	11k-t-21	0.68
+淋	lín	11k-t-22	0.70
+发烧	fā shāo	11k-t-23	0.51
+嘴	zuǐ	11k-t-24	0.44
+张开	zhāng kāi	11k-t-25	0.59
+让	ràng	11k-t-26	0.72
+针	zhēn	~zhen1	
+大夫	dài fu	11k-t-28	0.63
+药	yào	11k-t-29	0.43
+行	xíng	~xing2	
+最	zuì	11k-t-30	0.39
+怕	pà	11k-t-31	0.58
+打针	dǎ zhēn	11k-t-27	0.62
+先	xiān	11k-t-32	0.21
+后天	hòu tiān	11k-t-33	0.38
+刚	gāng	11k-t-34	0.87
+量	liáng	11k-t-35	0.25
+体温	tǐ wēn	11k-t-36	0.35
+三十六	sān shí liù	~san1shi2liu4	
+度	dù	~du4	
+八	bā	~ba1	
+红	hóng	11k-t-37	0.54
+这么	zhè me	12k-t-1	0.24
+从来	cóng lái	12k-t-2	0.78
+其实	qí shí	12k-t-3	0.82
+只是	zhǐ shì	12k-t-4	0.17
+时间	shí jiān	12k-t-5	0.52
+跟	gēn	12k-t-6	0.76
+学学	xué xue	~xue2xue	
+哪里	nǎ li	~na3li	
+空儿	kòng r	12k-t-8	0.48
+时	shí	12k-t-9	0.30
+玩儿玩儿	wán r wán r	~wanr2wanr2	
+运动	yùn dòng	12k-t-11	0.53
+棒球	bàng qiú	12k-t-12	0.71
+但	dàn	d1-7k-t-19	0.67
+棒	bàng	12k-t-14	0.34
+一下	yí xià	12k-t-15	0.62
+受	shòu	~shou4	
+相扑	xiàng pū	12k-t-17	0.68
+只要	zhǐ yào	~zhi3yao4	
+比赛	bǐ sài	12k-t-19	0.50
+就	jiù	d1-11k-t-30	0.47
+转播	zhuǎn bō	12k-t-20	0.53
+一样	yí yàng	12k-t-21	0.38
+职业	zhí yè	12k-t-22	0.34
+的确	dí què	12k-t-23	0.62
+如果	rú guǒ	~ru2guo3	
+感兴趣	gǎn xìng qù	12k-t-25	0.15
+话	huà	~hua4	
+我们	wǒ men	d1-2k-t-12	0.45
+下	xià	12k-t-26	0.60
+围棋	wéi qí	12k-t-27	0.51
+拿手	ná shǒu	12k-t-28	0.34
+教教	jiāo jiao	~jiao1jiao	
+敢	gǎn	~gan3	
+当	dāng	~dang1	
+开门	kāi mén	13k-t-1	0.63
+还是	hái shì	3k-t-11	0.08
+咖啡	kā fēi	13k-t-2	0.77
+杯	bēi	13k-t-3	1.08
+最近	zuì jìn	13k-t-4	0.58
+背	bèi	13k-t-5	0.98
+生词	shēng cí	13k-t-6	0.62
+读	dú	13k-t-7	0.70
+课文	kè wén	13k-t-8	0.87
+累	lèi	d1-4k-t-30	0.61
+死	sǐ	~si3	
+注意	zhù yì	13k-t-11	0.72
+身体	shēn tǐ	13k-t-12	0.86
+你们	nǐ men	~ni3men	
+讲	jiǎng	~jiang3	
+课	kè	d1-4k-t-14	0.71
+写	xiě	13k-t-15	0.78
+教材	jiào cái	13k-t-16	0.61
+菜	cài	d1-6k-t-5	0.44
+做饭	zuò fàn	13k-t-18	1.01
+辛苦	xīn kǔ	13k-t-20	0.65
+以前	yǐ qián	13k-t-21	0.50
+差	chà	~cha4	
+远	yuǎn	4k-t2-2	0.47
+别	bié	13k-t-23	0.74
+着急	zháo jí	13k-t-24	0.45
+努力	nǔ lì	13k-t-25	0.77
+学好	xué hǎo	13k-t-26	0.67
+该	gāi	~gai1	
+回去	huí qù	13k-t-28	0.80
+一会儿	yí huì r	13k-t-30	0.42
+喂	wèi	~wei4	
+北大	běi dà	14k-t-2	0.60
+留学生	liú xué shēng	~liu2xue2sheng1	
+楼	lóu	14k-t-3	0.62
+找	zhǎo	14k-t-4	0.75
+208	èr líng bā	~er4ling2ba1	
+杉山	shān shān	14k-t-5	0.39
+麻烦	má fán	14k-t-6	0.53
+接	jiē	14k-t-8	0.60
+一下儿	yí xià r	9k-t2-16	0.40
+电话	diàn huà	14k-t-9	0.64
+事	shì	14k-t-11	0.73
+转告	zhuǎn gào	14k-t-12	0.57
+告诉	gào su	d1-7k-t-11	0.47
+回来	huí lái	~hui2lai2	
+以后	yǐ hòu	14k-t-14	0.58
+给	gěi	14k-t-15	0.58
+个	ge	6k-t-5	0.50
+伊藤	yī téng	~yi1teng2	
+好美	hǎo měi	~hao3mei3	
+放心	fàng xīn	14k-t-17	0.84
+清华	qīng huá	~qing1hua2	
+126	yāo èr liù	~yao1er4liu4	
+分机号	fēn jī hào	14k-t-19	0.69
+382	sān bā èr	~san1ba1er4	
+星期五	xīng qī wǔ	~xing1qi1wu3	
+杉本	shān běn	14k-t-21	0.69
+庆祝	qìng zhù	14k-t-23	0.79
+大事	dà shì	~da4shi4	
+见面	jiàn miàn	14k-t-24	0.61
+商量	shāng liang	14k-t-25	0.61
+宿舍	sù shè	14k-t-26	0.42
+弟弟	dì di	2k-t2-2	0.24
+一郎	yī láng	~yi1lang2	
+春天	chūn tiān	d1-2k-t-1	0.98
+暖和	nuǎn huo	d1-2k-t-3	0.43
+冷	lěng	d1-2k-t-5	0.68
+花儿	huā r	d1-2k-t-8	0.49
+多	duō	d1-2k-t-9	0.38
+樱花	yīng huā	d1-2k-t-15	0.44
+非常	fēi cháng	d1-2k-t-16	0.36
+有名	yǒu míng	d1-2k-t-17	0.53
+白天	bái tiān	d1-2k-t-18	0.72
+爸爸	bà ba	d1-2k-t-21	0.45
+妹妹	mèi mei	d1-2k-t-24	0.27
+口	kǒu	d1-3k-t-3	0.17
+人	rén	d1-3k-t-4	0.17
+哥哥	gē ge	d1-3k-t-6	0.31
+姐姐	jiě jie	d1-3k-t-7	0.21
+妈妈	mā mā	1k-t2-1	0.07
+名古屋	míng gǔ wū	d1-3k-t-13	0.46
+二	èr	~er4	
+一	yī	~yi1	
+本	běn	7k-t2-2	0.42
+家里	jiā lǐ	~jia1li3	
+七	qī	~qi1	
+起床	qǐ chuáng	d1-4k-t-4	0.16
+早饭	zǎo fàn	d1-4k-t-8	0.28
+出门	chū mén	d1-4k-t-9	0.37
+九	jiǔ	~jiu3	
+第一	dì yī	~di4yi1	
+节	jié	d1-4k-t-13	0.52
+十一	shí yī	~shi2yi1	
+结束	jié shù	d1-4k-t-17	0.45
+第二	dì èr	~di4er4	
+十二	shí èr	~shi2er4	
+这时	zhè shí	d1-4k-t-18	0.53
+同学们	tóng xué men	~tong2xue2men	
+饿	è	d1-4k-t-20	0.63
+有的	yǒu de	~you3de	
+教室	jiào shì	d1-4k-t-22	0.34
+午饭	wǔ fàn	d1-4k-t-23	0.60
+食堂	shí táng	d1-4k-t-25	0.40
+第三	dì sān	~di4san1	
+困	kùn	d1-4k-t-26	0.63
+听课	tīng kè	d1-4k-t-27	0.49
+第四	dì sì	~di4si4	
+体育馆	tǐ yù guǎn	d1-5k-t-4	0.26
+每	měi	d1-5k-t-5	0.36
+星期三	xīng qī sān	d1-5k-t-6	0.32
+排球俱乐部	pái qiú jù lè bù	~pai2qiu2ju4le4bu4	
+排球	pái qiú	d1-5k-t-7	0.39
+参加	cān jiā	d1-5k-t-11	0.44
+俱乐部	jù lè bù	d1-5k-t-2	0.35
+她们	tā men	~ta1men	
+小时	xiǎo shí	d1-5k-t-16	0.20
+上	shàng	d1-5k-t-17	0.48
+名山	míng shān	~ming2shan1	
+赢	yíng	d1-5k-t-20	0.43
+高兴	gāo xìng	d1-5k-t-21	0.47
+操场	cāo chǎng	d1-5k-t-23	0.46
+篮球	lán qiú	d1-5k-t-24	0.46
+田中	tián zhōng	d1-5k-t-25	0.31
+他们	tā men	~ta1men	
+输	shū	d1-5k-t-27	0.35
+中山	zhōng shān	~zhong1shan1	
+例如	lì rú	d1-6k-t-6	0.51
+等等	děng děng	d1-6k-t-9	0.33
+天	tiān	~tian1	
+朋友	péng you	d1-6k-t-12	0.45
+那天	nà tiān	d1-6k-t-18	0.38
+特别	tè bié	d1-6k-t-19	0.63
+旅行	lǚ xíng	d1-6k-t-20	0.58
+那时	nà shí	~na4shi2	
+地道	dì dào	d1-6k-t-21	0.48
+请客	qǐng kè	d1-6k-t-23	0.55
+吃饭	chī fàn	~chi1fan4	
+常常	cháng chang	d1-6k-t-25	0.60
+后	hòu	d1-6k-t-30	0.45
+客人	kè ren	d1-6k-t-33	0.45
+一般	yì bān	d1-6k-t-34	0.54
+回答	huí dá	d1-6k-t-35	0.32
+打算	dǎ suàn	d1-6k-t-36	0.44
+星期	xīng qī	~xing1qi1	
+就要	jiù yào	~jiu4yao4	
+放	fàng	d1-13k-t-29	0.47
+想到	xiǎng dào	d1-7k-t-5	0.39
+心里	xīn li	d1-7k-t-6	0.35
+因为	yīn wèi	d1-7k-t-7	0.31
+爷爷	yé ye	d1-7k-t-9	0.37
+奶奶	nǎi nai	d1-7k-t-10	0.39
+生活	shēng huó	d1-7k-t-12	0.77
+好玩儿	hǎo wán r	d1-7k-t-15	0.39
+地方	dì fāng	d1-7k-t-16	0.50
+高中	gāo zhōng	d1-7k-t-17	0.63
+游泳	yóu yǒng	d1-7k-t-18	0.34
+所以	suǒ yǐ	d1-7k-t-20	0.16
+玩儿	wán r	d1-7k-t-22	0.20
+北京	běi jīng	d1-7k-t-24	0.33
+上海	shàng hǎi	d1-7k-t-25	0.42
+回到	huí dào	d1-8k-t-1	0.20
+看到	kàn dào	d1-8k-t-4	0.48
+极	jí	~ji2	
+好多	hǎo duō	d1-8k-t-7	0.24
+点心	diǎn xīn	d1-8k-t-9	0.31
+不	bu	~bu	
+拉着	lā zhe	d1-8k-t-10	0.22
+手	shǒu	d1-8k-t-11	0.20
+习惯	xí guàn	d1-8k-t-14	0.21
+妹妹	mèi mèi	d1-2k-t-24	0.27
+围	wéi	~wei2	
+着	zhe	~zhe	
+一家人	yì jiā rén	d1-8k-t-16	0.43
+桌子	zhuō zi	5k-t2-1	0.23
+一边	yì biān	~yi4bian1	
+聊天儿	liáo tiān r	d1-8k-t-19	0.34
+大家	dà jiā	d1-8k-t-20	0.20
+体育	tǐ yù	d1-5k-t-1	0.40
+滑雪	huá xuě	d1-9k-t-3	0.27
+得	dé	d1-9k-t-7	0.37
+第一名	dì yī míng	d1-9k-t-8	0.20
+坚持	jiān chí	d1-9k-t-10	0.38
+小张	xiǎo zhāng	d1-9k-t-15	0.32
+文艺	wén yì	d1-9k-t-1	0.22
+唱歌儿	chàng gē r	d1-9k-t-17	0.37
+跳舞	tiào wǔ	d1-9k-t-18	0.39
+弹	tán	d1-9k-t-19	0.28
+钢琴	gāng qín	d1-9k-t-20	0.41
+听	tīng	~ting1	
+小王	xiǎo wáng	d1-9k-t-21	0.26
+市	shì	d1-9k-t-24	0.16
+大学生	dà xué shēng	~da4xue2sheng1	
+名古屋港	míng gǔ wū gǎng	d1-10k-t-1	0.59
+需要	xū yào	d1-10k-t-3	0.43
+１	yì	~yi4	
+20	èrshí	~er4shi2	
+分钟	fēn zhōng	d1-10k-t-4	0.65
+９	jiǔ	~jiu3	
+10	shí	~shi2	
+上课	shàng kè	4k-t2-9	0.33
+必须	bì xū	d1-10k-t-7	0.47
+６	liù	~liu4	
+７	qī	~qi1	
+出发	chū fā	d1-10k-t-8	0.35
+地铁	dì tiě	d1-10k-t-10	0.25
+不用	bú yòng	d1-10k-t-13	0.26
+早起	zǎo qǐ	d1-10k-t-14	0.55
+好好儿	hǎo hāo r	d1-10k-t-16	0.34
+佐藤	zuǒ téng	d1-10k-t-18	0.60
+只	zhǐ	d1-10k-t-19	0.42
+钟	zhōng	~zhong1	
+８	bā	~ba1	
+骑	qí	d1-10k-t-22	0.38
+自行车	zì xíng chē	d1-10k-t-23	0.33
+病	bìng	d1-11k-t-3	0.11
+头疼	tóu téng	~tou2teng2	
+咳嗽	ké sou	d1-11k-t-7	0.33
+厉害	lì hài	d1-11k-t-9	0.24
+起	qǐ	~qi3	
+晚	wǎn	d1-11k-t-12	0.30
+应该	yīng gāi	d1-11k-t-13	0.27
+9	jiǔ	~jiu3	
+才	cái	d1-11k-t-14	0.25
+迟到	chí dào	d1-11k-t-2	0.24
+念	niàn	d1-11k-t-16	0.24
+早	zǎo	9k-t2-10	0.24
+看病	kàn bìng	d1-11k-t-20	0.27
+医生	yī shēng	d1-11k-t-21	0.27
+检查	jiǎn chá	d1-11k-t-24	0.44
+药方	yào fāng	d1-11k-t-26	0.34
+肿	zhǒng	d1-11k-t-27	0.41
+好好儿	hǎo hǎo r	d1-10k-t-16	0.34
+晚饭	wǎn fàn	d1-11k-t-29	0.30
+性格	xìng gé	d1-12k-t-4	0.21
+完全	wán quán	d1-12k-t-5	0.44
+爱	ài	d1-12k-t-7	0.62
+而	ér	d1-12k-t-9	0.40
+看书	kàn shū	~kan4shu1	
+动	dòng	d1-12k-t-11	0.45
+静	jìng	d1-12k-t-12	0.51
+球	qiú	~qiu2	
+比	bǐ	d1-12k-t-16	0.20
+更	gèng	d1-12k-t-17	0.37
+成绩	chéng jì	d1-12k-t-18	0.26
+而且	ér qiě	d1-12k-t-19	0.45
+称为	chēng wéi	d1-12k-t-25	0.42
+中文通	zhōng wén tōng	~zhong1wen2tong1	
+开朗	kāi lǎng	d1-13k-t-3	0.47
+活泼	huó pō	d1-13k-t-4	0.49
+笑	xiào	d1-13k-t-5	0.63
+不仅	bù jǐn	~bu4jin3	
+愿意	yuàn yì	d1-13k-t-7	0.72
+帮助	bāng zhù	d1-13k-t-8	0.36
+交	jiāo	~jiao1	
+朋友	péng yǒu	d1-6k-t-12	0.45
+就是	jiù shì	d1-13k-t-10	0.58
+屋子	wū zi	d1-13k-t-2	0.58
+脏	zāng	d1-13k-t-11	0.44
+乱	luàn	d1-13k-t-12	0.41
+擦	cā	d1-13k-t-14	0.00
+地	dì	d1-13k-t-15	0.40
+衣服	yī fu	d1-13k-t-16	0.30
+到处	dào chù	d1-13k-t-17	0.41
+扔	rēng	d1-13k-t-18	0.47
+总之	zǒng zhī	d1-13k-t-19	0.24
+杂志	zá zhì	d1-13k-t-20	0.21
+男	nán	~nan2	
+早上	zǎo shang	6k-t-1	0.43
+打扫	dǎ sǎo	d1-13k-t-1	0.70
+洗	xǐ	d1-13k-t-25	0.29
+干净	gān jìng	d1-13k-t-26	0.25
+然后	rán hòu	d1-13k-t-27	0.18
+书架	shū jià	d1-13k-t-28	0.40
+整整齐齐	zhěng zhěng qí qí	~zheng3zheng3qi2qi2	
+最后	zuì hòu	d1-9k-t2-8	0.40
+干干净净	gān gān jìng jìng	~gan1gan1jing4jing4	
+干到	gàn dào	~gan4dao4	
+4	sì	~si4	
+终于	zhōng yú	d1-13k-t-33	0.17
+收拾	shōu shi	d1-13k-t-34	0.27
+记得	jì de	d1-14k-t-2	0.58
+觉得	jué de	d1-14k-t-4	0.39
+只能	zhǐ néng	~zhi3neng2	
+年	nián	~nian2	
+后来	hòu lái	d1-14k-t-7	0.43
+发现	fā xiàn	d1-14k-t-8	0.29
+越来越	yuè lái yuè	d1-14k-t-11	0.26
+自信	zì xìn	d1-14k-t-12	0.67
+马上	mǎ shàng	d1-14k-t-13	0.40
+春假	chūn jià	d1-14k-t-14	0.47
+中	zhōng	d1-14k-t-15	0.47
+复习	fù xí	d1-14k-t-16	0.39
+翻译	fān yì	d1-14k-t-17	0.23
+能力	néng lì	d1-14k-t-19	0.33
+虽然	suī rán	~sui1ran2	
+做不了	zuò bù liǎo	~zuo4bu4liao3	
+帮	bāng	~bang1	
+东西	dōng xī	10k-t-2	0.55
+点菜	diǎn cài	d1-14k-t-23	0.59

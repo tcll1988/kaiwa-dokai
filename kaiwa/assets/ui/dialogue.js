@@ -7,7 +7,8 @@
   const player = window.KDPlayer;
   if (!stage || !rail || !select || !player || document.documentElement.dataset.site !== 'kaiwa') return;
 
-  // 一文を一つのボタンにまとめる。全文朗読は _ch の順に収集し、ボタン全体をスクロールする。
+  // 一文を一つの行にまとめる。スピーカーが一文のボタンで、行の空いた所を押しても同じ。
+  // 中の語と文法の印は reader.js が押せるようにするので、行そのものは button にしない。
   const source = Array.from(stage.querySelectorAll('.ui-text [id$="_ch"]'));
   const lines = source.map(ch => {
     const prefix = ch.id.slice(0, -3);
@@ -15,19 +16,19 @@
     const jp = document.getElementById(prefix + '_jp');
     const parts = ch.textContent.trim().match(/^([AB])[:：]\s*(.+)$/);
     if (!parts || !py || !jp || !py.closest('tr') || !jp.closest('tr')) return null;
-    const line = document.createElement('button');
-    line.type = 'button';
+    const line = document.createElement('div');
     line.className = 'dlg-line';
     line.dataset.role = parts[1];
     line.id = ch.id;
     line.setAttribute('onclick', 'fileStart(this.id)');
     line.innerHTML =
       '<span class="dlg-role"></span><span class="dlg-bubble">' +
-      '<svg aria-hidden="true" viewBox="0 0 24 24" class="dlg-sound">' +
+      '<button type="button" class="dlg-say"><svg aria-hidden="true" viewBox="0 0 24 24" class="dlg-sound">' +
       '<path class="dlg-speaker" d="M11 4 5 9H2v6h3l6 5zM15 8q4 4 0 8M18 5q7 7 0 14"/>' +
-      '<path class="dlg-wave" d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg>' +
+      '<path class="dlg-wave" d="M2 10v4m5-9v14m5-17v20m5-15v10m5-7v4"/></svg></button>' +
       '<span class="dlg-zh" lang="zh-CN"></span></span>';
     line.querySelector('.dlg-role').textContent = parts[1];
+    line.querySelector('.dlg-say').setAttribute('aria-label', (source.indexOf(ch) + 1) + ' 文目を聞く');
     line.querySelector('.dlg-zh').textContent = parts[2];
     [py, jp].forEach(aux => {
       // td_* は表示選択用、*_py / *_jp はプレーヤーのハイライト用。
@@ -130,7 +131,8 @@
     stop.hidden = !line;
     if (hadFocus) (line ? stop : play).focus({ preventScroll: true });
     if (!line) {
-      status.innerHTML = '全 ' + lines.length + ' 文<small>タップで一文ずつ</small>';
+      status.innerHTML = '全 ' + lines.length + ' 文<small>' +
+        (dialogue.classList.contains('rd-tap') ? '単語をタップで発音' : 'タップで一文ずつ') + '</small>';
       return;
     }
     // 全文のスクロールは player.js が担当。単文も訳まで表示する。

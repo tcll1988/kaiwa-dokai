@@ -28,12 +28,12 @@ html body .dlg-aids button[aria-pressed="true"], html body .dlg-audio button.is-
 .dlg-aids button[aria-pressed="true"]::before { visibility: visible; }
 
 .dlg-script { display: grid; gap: 16px; margin-bottom: 18px; }
-html body button.dlg-line {
+html body .dlg-line {
   display: flex; align-items: flex-start; justify-self: start; gap: 7px;
   min-width: 0; max-width: 92%; margin: 0; padding: 0 !important;
   text-align: left; font-weight: 400; letter-spacing: normal;
   background: transparent !important; color: var(--ink); box-shadow: none;
-  border: 0; border-radius: 12px; transform: none;
+  border: 0; border-radius: 12px; cursor: pointer;
 }
 html body .dlg-line[data-role="B"] { flex-direction: row-reverse; justify-self: end; }
 .dlg-role {
@@ -51,7 +51,7 @@ html body .dlg-line[data-role="B"] { flex-direction: row-reverse; justify-self: 
 }
 [data-role="B"] .dlg-bubble { background: var(--c-talk-soft); border-radius: 20px 6px 20px 20px; }
 html body .dlg-zh {
-  display: block; padding-right: 23px; letter-spacing: 0;
+  display: block; padding-right: 32px; letter-spacing: 0;
   font: 700 1.32rem/1.5 var(--font-zh) !important;
 }
 .dlg-bubble [id^="td_py"] {
@@ -62,10 +62,17 @@ html body .dlg-zh {
   display: block; margin-top: 2px; color: var(--ink-2);
   font: 400 .88rem/1.55 var(--font-ja);
 }
+/* 一文を聞くボタン。押せる広さは 44px、見える丸は 34px */
+html body button.dlg-say {
+  position: absolute; top: 1px; right: 1px; width: 44px !important; height: 44px !important;
+  display: flex; align-items: center; justify-content: center; margin: 0; padding: 0 !important;
+  border: 0; border-radius: 50%; background: none; box-shadow: none; transform: none;
+}
 .dlg-sound {
-  position: absolute; top: 14px; right: 11px; width: 20px; height: 20px;
+  box-sizing: border-box; width: 34px; height: 34px; padding: 7px; border-radius: 50%; background: var(--card);
   fill: none; stroke: var(--accent-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
 }
+.kd-playing .dlg-sound { background: var(--hl); stroke: var(--hl-on); }
 .dlg-wave, .kd-playing .dlg-speaker { display: none; }
 .kd-playing .dlg-wave { display: block; }
 .dlg-line.kd-playing .dlg-bubble {
@@ -104,6 +111,6 @@ html body .dlg-audio input[value="停止"] { background: var(--hl); color: var(-
 }
 @media print {
   .dlg-reader .kd-shell, .dlg-reader .kd-stage { display: block; height: auto; overflow: visible; }
-  .dlg-audio, .dlg-aids, .dlg-sound { display: none; }
+  .dlg-audio, .dlg-aids, html body button.dlg-say { display: none; }
   .dlg-line { break-inside: avoid; }
 }

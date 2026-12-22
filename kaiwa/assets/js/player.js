@@ -24,6 +24,8 @@
  *            リピート中に同じ文（聞き取りの「再生」ボタン）をもう一度押すと停止
  *   shadow … シャドーイング：1文ごとに「音声の長さ＋α」だけ間を空けて、後について読む時間を作る
  *   KDPlayer.opts() / KDPlayer.setOpts({ rate, loop, shadow }) → 'kd:playeropts' イベント
+ *   KDPlayer.playWord(url, from, el) … 本文の単語を 1 回だけ読む（速度は同じ、リピート・シャドーイングはしない）。
+ *            <audio> は文と同じ 1 つなので、続けてタップしても音は重ならない
  */
 (function (w, d) {
   'use strict';
@@ -45,6 +47,7 @@
       opts.shadow = !!savedOpts.shadow;
     }
   } catch (_) { }
+  var single = null, startAt = 0;          // 単語だけ読んでいるときの、その語の要素と、声が始まる秒
   var lastFile = null;                     // いま audio に入れた音声ファイル名（リピート用）
   var gapTimer = 0, gapPrefix = null;      // シャドーイングの間（ま）
 
@@ -75,6 +78,11 @@
       if (w.console) console.warn('[player] 音声を読み込めません:', audio.getAttribute('src'));
       toast('音声を読み込めませんでした');
       next();
+    });
+    // 単語の録音の先頭にある無音を飛ばす（飛ばせない端末では先頭から鳴るだけ）
+    audio.addEventListener('loadedmetadata', function () {
+      if (startAt && srcToken === token) { try { audio.currentTime = startAt; } catch (_) { } }
+      startAt = 0;
     });
     audio.addEventListener('playing', function () { loading = false; btnState('on'); });
     audio.addEventListener('waiting', function () { btnState('wait'); });
@@ -134,15 +142,17 @@
 
   function soundUrl(file) { return SOUND_DIR + file + SOUND_VER; }
 
-  function load(prefix, file) {
+  function load(prefix, file, word) {
     var a = getAudio();
     clearGap();
     mark(current, false);
     current = prefix;
     mark(current, true);
     token += 1; srcToken = token; loading = true;
-    lastFile = file;
-    a.src = soundUrl(file);
+    lastFile = word ? null : file;
+    single = word ? word.el : null;
+    startAt = word ? word.from : 0;
+    a.src = word ? file + SOUND_VER : soundUrl(file);
     applyRate(a);
     var my = token, p = a.play();
     if (p && p.catch) p.catch(function (e) {
@@ -229,7 +239,7 @@
   function finish() {
     clearGap();
     mark(current, false);
-    current = null; pos = -1; queue = [];
+    current = null; pos = -1; queue = []; single = null; startAt = 0;
     btnState(null);
   }
 
@@ -281,6 +291,12 @@
     setActive(b);
     load(null, file);
   };
+  // 本文の単語を 1 回だけ読む
+  function playWord(url, from, el) {
+    queue = []; pos = -1;
+    setActive(null);
+    load(null, url, { from: from || 0, el: el || null });
+  }
   // 旧 wordRadioFile.js 互換
   w.setRadioFile = w.doFilePlay;
 
@@ -332,7 +348,7 @@
 
   // ほかの部品（役割練習など）とテスト用
   w.KDPlayer = {
-    collect: collect, toast: toast, opts: getOpts, setOpts: setOpts, soundUrl: soundUrl,
-    state: function () { return { queue: queue.slice(), pos: pos, current: current, token: token }; }
+    collect: collect, toast: toast, opts: getOpts, setOpts: setOpts, soundUrl: soundUrl, playWord: playWord,
+    state: function () { return { queue: queue.slice(), pos: pos, current: current, token: token, word: single }; }
   };
 })(window, document);

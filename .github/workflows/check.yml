@@ -27,6 +27,8 @@ jobs:
         run: python3 tools/head_meta.py --check
       - name: 本文の一字ごとのピンインが本文と同じか
         run: python3 tools/text_data.py --check
+      - name: 単語の録音と文法の印が本文・文法ページと合っているか
+        run: python3 tools/tap_data.py --check
       - name: リンク・音声のチェック
         run: python3 tools/linkcheck.py --strict
       - name: 前へ／次へのチェック

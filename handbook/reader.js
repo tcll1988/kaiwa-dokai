@@ -1,6 +1,7 @@
 /* 会話・読解の本文だけ。音声、表示設定、役割練習は既存の処理に任せる。 */
 (() => {
   'use strict';
+  const root = new URL('../', document.currentScript.src).href;
   const body = document.body;
   const stage = document.querySelector('.kd-stage');
   const lesson = location.pathname.match(/\/(\d+)k-h-\d+\.html$/);
@@ -19,6 +20,8 @@
   const stop = stage.querySelector('input[onclick^="myrefresh"]');
   const options = stage.querySelectorAll('.kd-console-sub [data-popt]');
   if (!select || !subject || (!existing && (!table || !play || !stop || !options.length))) return;
+  const SPEAKER = '<path class="dlg-speaker" d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 010 8M19 5a10 10 0 010 14"/>' +
+    '<path class="dlg-wave" d="M3 10v4M7.5 5v14M12 8v8M16.5 3v18M21 9v6"/>';
   const make = (tag, cls, text) => {
     const el = document.createElement(tag);
     el.className = cls;
@@ -34,11 +37,10 @@
       const pair = ch.textContent.trim().match(/^([AB])\s*[:：]\s*([\s\S]+)$/);
       const key = ch.id.slice(0, -3);
       if (!pair) return null;
-      const button = make('button', 'dlg-line');
-      button.type = 'button';
-      button.dataset.role = pair[1];
-      button.id = ch.id;
-      button.setAttribute('onclick', ch.getAttribute('onclick'));
+      const line = make('div', 'dlg-line');
+      line.dataset.role = pair[1];
+      line.id = ch.id;
+      line.setAttribute('onclick', ch.getAttribute('onclick'));
       const bubble = make('span', 'dlg-bubble');
       const zh = make('span', 'dlg-zh', pair[2].trim());
       zh.lang = 'zh-CN';
@@ -55,8 +57,8 @@
         aux.append(text);
         bubble.append(aux);
       }
-      button.append(make('span', 'dlg-role', pair[1]), bubble);
-      list.append(button);
+      line.append(make('span', 'dlg-role', pair[1]), bubble);
+      list.append(line);
     }
     return list;
   }
@@ -142,6 +144,7 @@
     for (const row of plan) {
       const parts = [];
       row.words = [];
+      row.all = [];
       row.end = row.item[row.item.length - 1];
       let group = null;
       let opening = '';
@@ -171,6 +174,7 @@
         group.append(word);
         parts.push(group);
         if (at !== null) row.words.push({ at, word });
+        row.all.push({ word, zh, py });
       }
       row.box.replaceChildren(...parts);
     }
@@ -187,9 +191,9 @@
       const b = stage.getBoundingClientRect();
       return a.top >= b.top && a.bottom <= b.bottom;
     };
-    const light = word => {
+    const light = (word, still) => {
       if (word === lit) return;
-      const followed = !lit || seen(lit);
+      const followed = !still && (!lit || seen(lit));
       lit?.classList.remove('is-now');
       word?.classList.add('is-now');
       if (word && followed && !seen(word)) word.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -198,17 +202,163 @@
     const follow = audio => {
       cancelAnimationFrame(frame);
       const step = () => {
-        const now = player.state().current;
+        const { current: now, word: one } = player.state();
         const row = now && plan.find(r => r.line.id === now + '_ch');
-        const on = row && !audio.paused && !audio.ended && audio.currentTime < row.end;
-        light(on ? row.words.filter(w => w.at <= audio.currentTime + .02).pop()?.word || null : null);
-        if (!audio.paused && !audio.ended) frame = requestAnimationFrame(step);
+        const live = !audio.paused && !audio.ended;
+        const on = row && live && audio.currentTime < row.end;
+        if (one) light(live ? one : null, true);
+        else light(on ? row.words.filter(w => w.at <= audio.currentTime + .02).pop()?.word || null : null);
+        if (live) frame = requestAnimationFrame(step);
       };
       step();
     };
     for (const type of ['play', 'playing', 'seeked', 'pause', 'ended']) {
       document.addEventListener(type, e => { if (e.target.id === 'audiolocal') follow(e.target); }, true);
     }
+    addTap(plan);
+  }
+
+  // 語をタップすると、その語だけを読む。文法の出ている語には線を引き、文（読解は段落）の下の札から文法ページへ移る。
+  // 語は必ず発音、札は必ず移動、と役目を分ける。データは handbook/tap/<コース>-<課>.js（tools/tap_data.py が作る）。
+  function addTap(plan) {
+    const tap = window.KD_TAP;
+    if (!tap) return;
+    const page = location.pathname.match(/([^/]+)\.html$/)[1];
+    const audioOf = name => {
+      const [id, from] = name.split('@');
+      if (id[0] === '~') return [root + 'handbook/words/' + id.slice(1) + '.mp3', 0];
+      const [, dokai, n] = id.match(/^(d1-)?(\d+)k-/);
+      const site = dokai ? 'dokai' : 'kaiwa';
+      return [root + site + '/' + n + 'k/homework/' + site + '/sound/' + id + '.mp3', Number(from) || 0];
+    };
+    // 題の中の“ ”は中国語。全体が一つの“ ”なら外して見せる。
+    const fill = (el, name) => {
+      const parts = name.split(/“([^“”]*)”/);
+      const whole = parts.length === 3 && !parts[0] && !parts[2];
+      parts.forEach((part, i) => {
+        if (i % 2 === 0) { el.append(part); return; }
+        const zh = make('span', '', part);
+        zh.lang = 'zh-CN';
+        if (whole) el.append(zh); else el.append('“', zh, '”');
+      });
+      return el;
+    };
+
+    const sounds = new Map();
+    const refs = new Map();       // 語 → その語に関わる札
+    const words = [];
+    for (const [n, row] of plan.entries()) {
+      const id = row.line.id.slice(0, -3);
+      for (const { word, zh, py } of row.all) {
+        const name = tap.sounds[zh + ' ' + py.toLowerCase()];
+        if (!name) continue;
+        sounds.set(word, audioOf(name));
+        words.push(word);
+        word.setAttribute('role', 'button');
+        word.setAttribute('aria-label', zh);
+        word.tabIndex = -1;
+      }
+      const first = row.all.find(w => sounds.has(w.word));
+      if (first) first.word.tabIndex = 0;
+
+      if (!isTalk) {
+        // 読解の文は、語と分けて押せるスピーカーを頭に付ける
+        row.line.removeAttribute('role');
+        row.line.removeAttribute('tabindex');
+        const say = make('button', 'rd-say');
+        say.type = 'button';
+        say.setAttribute('aria-label', (n + 1) + ' 文目を聞く');
+        say.innerHTML = '<svg class="dlg-sound" aria-hidden="true" viewBox="0 0 24 24">' + SPEAKER + '</svg>';
+        row.line.prepend(say);
+      }
+
+      for (const [key, at] of tap.marks[id] || []) {
+        if (!tap.points[key]) continue;
+        const home = isTalk ? row.line.querySelector('.dlg-bubble') : row.line.closest('.rd-paragraph');
+        let shelf = home.querySelector('.rd-grams');
+        if (!shelf) {
+          shelf = make('div', 'rd-grams');
+          shelf.append(make('span', 'rd-gram-label', '文法'));
+          if (isTalk) home.append(shelf); else row.line.parentElement.after(shelf);
+        }
+        let card = shelf.querySelector('[data-point="' + key + '"]');
+        if (!card) {
+          card = fill(make('a', 'rd-gram'), tap.points[key]);
+          card.dataset.point = key;
+          card.dataset.at = id;
+          shelf.append(card);
+        }
+        for (const i of at) {
+          const word = row.all[i]?.word;
+          if (!word) continue;
+          word.classList.add('is-gram');
+          word.dataset.at = id;
+          refs.set(word, [...(refs.get(word) || []), card]);
+        }
+      }
+    }
+    if (!words.length) return;
+    bodyText.classList.add('rd-tap');
+    const go = card => { card.href = card.dataset.point + '.html#from=' + page + '/' + card.dataset.at; };
+    const cards = Array.from(bodyText.querySelectorAll('.rd-gram'));
+    cards.forEach(go);
+
+    // Tab キーで止まるのは一文に一語。文の中は ← → で動く。
+    const stopAt = word => {
+      word.closest('[id$="_ch"]').querySelectorAll('.rd-w[tabindex="0"]').forEach(w => { w.tabIndex = -1; });
+      word.tabIndex = 0;
+    };
+    const read = word => {
+      player.playWord(...sounds.get(word), word);
+      cards.forEach(card => card.classList.remove('is-hit'));
+      for (const card of refs.get(word) || []) {
+        // 段落に同じ文法が何度も出るときは、いま押した文に戻れるようにする
+        card.dataset.at = word.dataset.at;
+        go(card);
+        card.classList.add('is-hit');
+      }
+      stopAt(word);
+    };
+    // 行の onclick（一文の再生）より先に受け取る。語と札のどちらでもない所は、これまでどおり一文を読む。
+    bodyText.addEventListener('click', e => {
+      const card = e.target.closest('.rd-gram');
+      const word = e.target.closest('.rd-g')?.querySelector('.rd-w');
+      if (card) {
+        e.stopPropagation();
+        // ブラウザーの「戻る」でも同じ文に戻る
+        try { history.replaceState(history.state, '', '#' + card.dataset.at + '_ch'); } catch (_) { /* 記録できない端末では本文の先頭に戻る */ }
+      } else if (e.target.closest('.rd-grams')) {
+        e.stopPropagation();
+      } else if (sounds.has(word)) {
+        e.stopPropagation();
+        read(word);
+      }
+    }, true);
+    bodyText.addEventListener('keydown', e => {
+      const word = e.target;
+      if (!sounds.has(word) || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter' || e.key === ' ') {
+        read(word);
+      } else {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        const to = step && words[words.indexOf(word) + step];
+        if (!to) return;
+        stopAt(to);
+        to.focus();
+      }
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+    // 札に触れると、どの語のことかが分かる
+    const show = (e, on) => {
+      const card = e.target.closest?.('.rd-gram');
+      if (card) refs.forEach((list, word) => word.classList.toggle('is-ref', on && list.includes(card)));
+    };
+    for (const [type, on] of [['pointerover', true], ['focusin', true], ['pointerout', false], ['focusout', false]]) {
+      bodyText.addEventListener(type, e => show(e, on));
+    }
+    const hint = document.querySelector('.dlg-state small');
+    if (hint) hint.textContent = '単語をタップで発音';
   }
   addRuby();
   const heading = make('header', 'rd-heading');
@@ -230,15 +380,13 @@
   }
   toolbar.append(aids);
   if (isTalk) {
-    for (const button of lines) {
-      const bubble = button.querySelector('.dlg-bubble');
-      let symbol = bubble.querySelector('.dlg-sound');
-      if (!symbol) {
-        bubble.insertAdjacentHTML('afterbegin', '<svg class="dlg-sound" aria-hidden="true" viewBox="0 0 24 24"></svg>');
-        symbol = bubble.querySelector('.dlg-sound');
+    for (const [n, line] of lines.entries()) {
+      const bubble = line.querySelector('.dlg-bubble');
+      if (!bubble.querySelector('.dlg-say')) {
+        bubble.insertAdjacentHTML('afterbegin', '<button type="button" class="dlg-say" aria-label="' + (n + 1) +
+          ' 文目を聞く"><svg class="dlg-sound" aria-hidden="true" viewBox="0 0 24 24"></svg></button>');
       }
-      symbol.innerHTML = '<path class="dlg-speaker" d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 010 8M19 5a10 10 0 010 14"/>' +
-        '<path class="dlg-wave" d="M3 10v4M7.5 5v14M12 8v8M16.5 3v18M21 9v6"/>';
+      bubble.querySelector('.dlg-sound').innerHTML = SPEAKER;
       bubble.querySelector('[id$="_py"]').lang = 'zh-Latn';
     }
   }
@@ -254,6 +402,18 @@
   stage.replaceChildren(select, heading, toolbar, bodyText);
   if (tail.childElementCount) stage.append(tail);
   if (further) stage.append(further);
+  // 文法ページから戻ってきたら、元の文を見せる
+  const back = lines.find(line => '#' + line.id === location.hash);
+  if (back) {
+    const place = () => back.scrollIntoView({ block: 'center' });
+    requestAnimationFrame(() => {
+      place();
+      const at = stage.scrollTop;
+      document.fonts?.ready.then(() => { if (stage.scrollTop === at) place(); });
+    });
+    back.classList.add('rd-here');
+    setTimeout(() => back.classList.remove('rd-here'), 2600);
+  }
   body.classList.add('hb-reader', isTalk ? 'hb-talk' : 'hb-prose');
 
   // 第2課には同じ構成の操作欄があるため、再生状態の監視を重複させない。
@@ -291,7 +451,7 @@
       if (focused) (current ? stop : play).focus({ preventScroll: true });
       if (!current) {
         status.textContent = '全 ' + lines.length + ' 文';
-        status.append(make('small', '', 'タップで一文ずつ'));
+        status.append(make('small', '', bodyText.classList.contains('rd-tap') ? '単語をタップで発音' : 'タップで一文ずつ'));
         return;
       }
       if (player.state().pos < 0) current.scrollIntoView({ block: 'nearest' });
