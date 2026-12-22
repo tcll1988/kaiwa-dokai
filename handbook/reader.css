@@ -88,7 +88,7 @@ html body.hb-talk .dlg-zh {
 .hb-talk .dlg-bubble [id^="td_jp"] {
   display: block; margin-top: 4px; color: var(--ink-2); font: 500 .89rem/1.45 var(--font-ja);
 }
-.hb-talk .dlg-sound { top: 16px; right: 13px; color: var(--accent-ink); }
+.hb-talk .dlg-sound { position: absolute; float: none; margin: 0; top: 16px; right: 13px; color: var(--accent-ink); }
 .hb-talk [data-role=B] .dlg-sound { color: var(--c-talk-ink); }
 .hb-talk .dlg-wave, .hb-talk .kd-playing .dlg-speaker { display: none; }
 .hb-talk .kd-playing .dlg-wave { display: block; stroke: currentColor; stroke-width: 2.4; }
