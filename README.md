@@ -58,7 +58,7 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。
 一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261222a ui.css=20261222a`（只写要改的文件）。
 `handbook/` 里的文件自动使用 `ui.js` 的 `?v=`，所以改了 `handbook/` 也要把 `ui.js` 的值换新。
-现在 `ui.js`、`player.js` 为 `20261222g`，`dialogue.css`、`dialogue.js` 为 `20261222f`，`ui.css`、`role-play.css` 为 `20261222d`，`role-play.js` 为 `20261222a`，`lessons.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.js` 为 `20261222g`，`gacha.css` 为 `20261222e`，`vocab-data.js` 为 `20261210`。
+现在 `ui.js`、`role-play.js`、`role-play.css` 为 `20261224a`，`player.js` 为 `20261222g`，`dialogue.css`、`dialogue.js` 为 `20261222f`，`ui.css` 为 `20261222d`，`lessons.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.js` 为 `20261222g`，`gacha.css` 为 `20261222e`，`vocab-data.js` 为 `20261210`。
 
 所有页面的 `<head>` 开头都有两行（`tools/head_meta.py` 写入，新页面也请运行一次）：
 `<meta name="robots" content="noindex">`（不让搜索引擎收录）和 favicon
@@ -87,6 +87,17 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 - `tools/word_cuts.tsv`：那些剪出来的词从哪个录音的第几秒剪到第几秒。改了秒数，运行 `python3 tools/cut_words.py`（需要 ffmpeg 和 numpy）重新剪。想换成自己录的，把 mp3 放成同样的名字，「もとの録音」一栏写 `-`。
 - 改了表以后运行 `python3 tools/tap_data.py`，再把 `ui.js` 的 `?v=` 换新。改了本文的汉字或拼音，`--check` 会报出缺哪个词的录音、哪条标记对不上。
 - 标记是对照每课文法页的说明逐句标的；剪出来的词对着声谱图看过切口，还没有人逐个听过。
+
+### 口語練習（会話本文，2026-12-24）
+
+会話每个本文页右上角的「口語練習」按钮，由 `kaiwa/assets/ui/role-play.js`、`role-play.css` 做（只有会話用，読解没有）。
+
+- **まねして言う**：听一句、说一句，录完马上接着放原声和自己的声音。
+- **役割練習**：选 A 或 B，相手的话放完后轮到自己。日语提示、中文和拼音、示范录音和以前一样；录了音的话，最后可以「会話を通して聞く」，自己的部分放自己的声音。
+- 不打分，也不自动判断。录音只放在页面的内存里，不保存、不上传；练习结束、回到本文或关掉页面就没有了。不录音也能把练习做完；没有麦克风或学生没允许时，页面会用日语说明，其他功能照常用。
+- 原声用 `sound/` 里现有的 mp3，按学生选的速度放；自己的声音总是原速。拼音和「读到哪个词」用 `handbook/text/` 的数据，字对不上时拼音另起一行。
+- 哪个场面的说话人还没定，就在那一页的 `role-play.js` 那行 `<script>` 里写 `data-roles="none"`，只出「まねして言う」。现在只有第14課场面4（最后一句标的是 B，见 `docs/content_fixes_for_teacher.md`）；改好说话人以后把 `data-roles="none"` 删掉就行。
+- 麦克风只能在 https 的页面里用（GitHub Pages 是 https）；LINE 等应用里打开时可能录不了，要用 Chrome、Edge、Safari 打开。
 
 ### 录音（mp3）
 

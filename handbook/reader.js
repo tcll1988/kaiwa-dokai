@@ -367,8 +367,12 @@
   title.lang = 'zh-CN';
   heading.append(title);
   if (practice) {
-    practice.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h17l-4-4M21 16H4l4 4"/></svg>役割練習';
-    practice.setAttribute('aria-label', '役割練習　A・B に分かれて話す');
+    // 端末に残った古い role-play.js には名前がないので、そのときは前の名前のまま
+    const name = practice.dataset.name;
+    practice.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+      (name ? 'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21' : 'M3 8h17l-4-4M21 16H4l4 4') +
+      '"/></svg>' + (name || '役割練習');
+    practice.setAttribute('aria-label', name ? name + '　まねして言う・役割練習' : '役割練習　A・B に分かれて話す');
     heading.append(practice);
   }
   const toolbar = make('div', 'rd-tools');
