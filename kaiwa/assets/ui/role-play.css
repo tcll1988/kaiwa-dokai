@@ -31,7 +31,7 @@ html body.rp-active:not(.dlg-reader) { min-height: 0; }
 }
 .rp-stage p, .rp-stage h2 { margin: 0; }
 .rp-stage h2 { color: var(--ink); font: 700 1.18rem/1.45 var(--font-ja); }
-.rp-stage h2:focus { outline: none !important; }
+html body.rp-reader .rp-stage h2:focus { outline: none !important; box-shadow: none; }
 .rp-nav, .rp-row, .rp-heading, .rp-controls { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .rp-nav { padding-bottom: 8px; border-bottom: 2px solid var(--surface-subtle); }
 .rp-stage .kd-pager-grp a {
@@ -67,7 +67,7 @@ html body .rp-choices button[data-as="A"] { background: var(--accent-soft); bord
 .rp-counter { color: var(--muted); font-weight: 600; font-size: .82rem; white-space: nowrap; }
 .rp-meter { height: 9px; border-radius: var(--radius-pill); background: linear-gradient(to right, var(--accent) var(--position), var(--line) var(--position)); }
 .rp-row { gap: 4px; color: var(--accent-ink); font-size: .91rem; margin-bottom: 5px; min-height: 44px; }
-.rp-partner { padding: 9px 2px 0; }
+.rp-partner { margin-top: 10px; padding: 4px 2px 6px; }
 .rp-self, .rp-finish {
   padding: 8px 15px 15px; margin-top: 15px;
   border-radius: var(--radius-lg); background: var(--rp-paper); color: var(--ink-2);
@@ -112,7 +112,7 @@ html body.rp-reader .rp-stage button.rp-mic {
   position: relative; display: flex; width: 84px !important; height: 84px !important; margin: 6px auto 8px; padding: 0 !important;
   border-radius: 50%; background: var(--c-talk); border-color: var(--c-talk-deep); color: var(--c-talk-on);
 }
-html body.rp-reader .rp-stage button.rp-mic:disabled { background: var(--surface-subtle); border-color: var(--line); color: var(--muted); cursor: default; }
+html body.rp-reader .rp-stage button.rp-mic[aria-disabled] { background: var(--surface-subtle); border-color: var(--line); color: var(--muted); cursor: default; }
 html body.rp-reader .rp-stage button.rp-mic.is-live { background: var(--hl); border-color: var(--hl-bar); color: var(--hl-on); }
 .rp-mic svg { position: relative; width: 38px; height: 38px; }
 .rp-mic i { position: absolute; inset: 0; border-radius: 50%; background: var(--hl); opacity: .38; pointer-events: none; }
