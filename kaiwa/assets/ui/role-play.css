@@ -131,7 +131,8 @@ html body .rp-stage .rp-zh.rd-ruby { font-size: 1.55rem !important; line-height:
 .rp-now :is(.rd-r,.rp-py) { color: inherit; }
 
 /* 終わりの画面 */
-.rp-through { margin-top: 16px; }
+.rp-through { margin-top: 8px; padding: 8px 0; }
+.rp-through:has(.rp-playing) { position: sticky; top: -8px; z-index: 2; background: var(--bg); }   /* 流れている間、停止ボタンを見える所に残す */
 html body.rp-reader .rp-stage button.rp-all { display: flex; width: 100% !important; min-height: 52px !important; margin-bottom: 6px; background: var(--c-talk); border-color: var(--c-talk-deep); color: var(--c-talk-on); font-size: 1.02rem !important; }
 .rp-review { display: grid; gap: 14px; margin-top: 18px; }
 .rp-line { display: flex; align-items: flex-start; gap: 11px; padding: 11px 12px; background: var(--surface-tint); }
