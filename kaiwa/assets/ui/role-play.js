@@ -105,6 +105,7 @@
     if (active) {
       active.classList.remove('rp-playing');
       active.textContent = active.dataset.label;
+      active.style.minWidth = '';
       active.removeAttribute('aria-pressed');
     }
   }
@@ -140,6 +141,7 @@
     const token = session;
     if (after) syncBar();
     btn.dataset.label = btn.textContent;
+    btn.style.minWidth = btn.getBoundingClientRect().width + 'px';     // 「停止」に変わっても、となりのボタンを動かさない
     btn.classList.add('rp-playing');
     btn.textContent = '■ 停止';
     btn.setAttribute('aria-pressed', 'true');
@@ -260,7 +262,7 @@
       const live = button('rp-mic' + (phase === 'rec' ? ' is-live' : ''), '', finish);
       live.innerHTML = (phase === 'rec' ? '<i></i>' + STOP_ICON : MIC_ICON);
       live.setAttribute('aria-label', '録音を終わる');
-      live.disabled = phase !== 'rec';
+      if (phase !== 'rec') live.setAttribute('aria-disabled', 'true');   // disabled にすると、キーボードの位置が失われる
       const cue = make('p', 'rp-cap', phase === 'rec' ? '録音中です。言い終わったら、もう一度タップ'
         : phase === 'busy' ? '録音をまとめています…' : 'マイクを準備しています…　許可を聞かれたら「許可」を選んでください');
       cue.setAttribute('role', 'status');
@@ -295,7 +297,7 @@
     const through = content.querySelector('.rp-through');
     if (through) through.hidden = !takes.size;
     syncBar();
-    if (hadFocus) (box.querySelector('.rp-mic:not(:disabled), .rp-both, .rp-redo') || next).focus({ preventScroll: true });
+    if (hadFocus) (box.querySelector('.rp-mic, .rp-both, .rp-redo') || next).focus({ preventScroll: true });
     if (phase || rec.msg) box.scrollIntoView({ block: 'nearest' });
   }
 
