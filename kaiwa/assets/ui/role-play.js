@@ -452,7 +452,7 @@
       '<div class="rp-meter" aria-hidden="true"></div>';
     const cue = done ? '練習終了' : myTurn() ? 'あなたの番です' : '相手の番です';
     content.querySelector('h2').textContent = !saying() ? (done ? role : lines[index].role) + ' 役　' + cue
-      : done ? 'まねして言う　練習終了' : 'お手本を聞いて、まねしよう';
+      : done ? 'まねして言う　練習終了' : '聞いて、まねしよう';
     const n = Math.min(index + 1, lines.length);
     content.querySelector('.rp-counter').textContent = n + ' / ' + lines.length + ' 文';
     content.querySelector('.rp-meter').style.setProperty('--position', (100 * n / lines.length) + '%');

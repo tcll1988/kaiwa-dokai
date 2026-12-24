@@ -192,20 +192,6 @@ Zánmen zěnme gěi tā qìngzhù ne?
 <script src="../../../assets/ui/lessons.js?v=20261210b"></script>
 <script src="../../../assets/ui/ui.js?v=20261224a"></script>
 <!-- ui-skin:end -->
-<script>
-/* test only: a pretend microphone that plays a sentence of the lesson */
-(() => {
-  const box = document.createElement('div'); box.id = 'log'; box.style.cssText = 'position:fixed;left:0;bottom:75px;z-index:99;font:11px monospace;background:#0008;color:#fff;max-width:100%;pointer-events:none'; document.body.append(box);
-  const say = t => { const p = document.createElement('div'); p.textContent = t; box.append(p); while (box.children.length > 5) box.firstChild.remove(); };
-  let files = [...document.querySelectorAll('[id$="_ch"]')].map(e => 'sound/' + e.id.slice(0, -3) + '.mp3'), n = 0;
-  navigator.mediaDevices.getUserMedia = async () => {
-    const c = new AudioContext(), d = c.createMediaStreamDestination(), a = await c.decodeAudioData(await (await fetch(files[n++ % files.length])).arrayBuffer());
-    const s = c.createBufferSource(), g = c.createGain(); s.buffer = a; g.gain.value = .25; s.connect(g).connect(d); s.start(c.currentTime + .4); say('mic on ' + a.duration.toFixed(2) + 's'); return d.stream;
-  };
-  const p = HTMLMediaElement.prototype.play;
-  HTMLMediaElement.prototype.play = function () { if (!this.seen) { this.seen = 1; this.addEventListener('ended', () => say((this.src.startsWith('blob') ? 'own ' : 'model ') + this.duration.toFixed(2) + 's x' + this.playbackRate + ' ended')); this.addEventListener('error', () => say('error')); } return p.call(this).catch(e => { say(e.name); throw e; }); };
-})();
-</script>
 <script src="../../../assets/ui/role-play.js?v=20261224a" data-roles="none"></script>
 </body>
 </html>
