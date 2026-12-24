@@ -11,7 +11,7 @@ var answerFourthArr = ["1#B@咱们一起去打网球，好不好？","2#C@我有
 // 大問題5
 var answerFivethArr = ["1#C","2#A","3#E","4#D","5#B","6#F"];
 // 大問題6
-var answerSixthArr = ["1#136254","2#72318546","3#16432857","4#314562","5#125436"];
+var answerSixthArr = ["1#136254","2#72318546","3#16432854","4#314562","5#125436"];
 // 問題配列　,の後に貼り付け
 var answerArray = [answerFirstArr, answerSecondArr, answerThirdArr, answerFourthArr, answerFivethArr, answerSixthArr];
 
