@@ -89,7 +89,7 @@ html body.rp-reader .rp-stage button.rp-playing { background: var(--hl); color: 
   background: var(--card); border-top: 2px solid var(--surface-subtle); }
 html body.rp-reader .rp-controls button { min-height: 48px !important; }
 html body.rp-reader .rp-controls .rp-primary { flex: 1; background: var(--accent); border-color: var(--accent-deep); color: var(--on-accent); }
-html body.rp-reader .rp-controls .rp-primary:disabled {
+html body.rp-reader .rp-controls button:disabled {
   background: var(--surface-subtle); border-color: var(--line); color: var(--muted); transform: none; cursor: default;
 }
 
