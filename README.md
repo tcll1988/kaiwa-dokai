@@ -58,7 +58,7 @@ docs/archive/dokai_dokai_xlsx/     旧副本 dokai/dokai/ 的 6 个 xlsx（保�
 改了共通 JS/CSS 后，请把页面里对应文件的 `?v=…` 改成新的值（防止学生手机读旧缓存）。例：`20261024` → 当天第二次改就用 `20261024b`。
 一次改全部页面：`python3 tools/head_meta.py --bump ui.js=20261222a ui.css=20261222a`（只写要改的文件）。
 `handbook/` 里的文件自动使用 `ui.js` 的 `?v=`，所以改了 `handbook/` 也要把 `ui.js` 的值换新。
-现在 `ui.js`、`role-play.js`、`role-play.css` 为 `20261224a`，`player.js` 为 `20261222g`，`dialogue.css`、`dialogue.js` 为 `20261222f`，`ui.css` 为 `20261222d`，`lessons.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.js` 为 `20261222g`，`gacha.css` 为 `20261222e`，`vocab-data.js` 为 `20261210`。
+现在 `ui.js` 为 `20261224b`，`role-play.js`、`role-play.css` 为 `20261224a`，`player.js` 为 `20261222g`，`dialogue.css`、`dialogue.js` 为 `20261222f`，`ui.css` 为 `20261222d`，`lessons.js`、`quiz.js` 为 `20261210b`；扭蛋页 `gacha.js` 为 `20261222g`，`gacha.css` 为 `20261222e`，`vocab-data.js` 为 `20261210`。
 
 所有页面的 `<head>` 开头都有两行（`tools/head_meta.py` 写入，新页面也请运行一次）：
 `<meta name="robots" content="noindex">`（不让搜索引擎收录）和 favicon
